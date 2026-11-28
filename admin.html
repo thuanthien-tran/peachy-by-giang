@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Peachy Studio Journal — Admin</title>
+  <title>Peachy Tiny Studio — CMS Admin</title>
   <link rel="icon" type="image/png" href="./assets/peachy-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,14 +12,15 @@
     :root {
       --bg: #0B0F1A;
       --surface: #141B2D;
-      --surface-2: #1B243B;
+      --surface-2: #1A2338;
       --ink: #F6EFE6;
       --muted: #AAB3C9;
       --accent: #F4B95A;
       --accent-strong: #FFCB74;
       --danger: #F07A7A;
+      --ok: #7EE0A3;
       --border: rgba(246, 239, 230, 0.13);
-      --radius-lg: 1.35rem;
+      --radius-lg: 1.25rem;
       --radius-pill: 999px;
     }
 
@@ -30,59 +31,31 @@
       color: var(--ink);
       min-height: 100vh;
       line-height: 1.55;
-      padding: 1.25rem;
+      padding: 1.15rem;
     }
 
-    .wrap {
-      width: min(940px, 100%);
-      margin: 0 auto;
-    }
+    .wrap { width: min(1140px, 100%); margin: 0 auto; }
 
     .topbar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.75rem;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
     }
 
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      text-decoration: none;
-      color: var(--ink);
-    }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; color: var(--ink); }
+    .brand img { width: 26px; height: 26px; object-fit: contain; }
+    .brand-text { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.4rem; font-weight: 600; }
+    .brand-text em { font-style: italic; font-weight: 500; opacity: 0.9; }
 
-    .brand img {
-      width: 26px;
-      height: 26px;
-      object-fit: contain;
-    }
-
-    .brand-text {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.35rem;
-      font-weight: 600;
-    }
-
-    .brand-text em {
-      font-style: italic;
-      font-weight: 500;
-      opacity: 0.9;
-    }
-
-    .topbar-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-    }
-
+    .topbar-actions { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
     .pill-link, .pill-btn {
       font: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 0.45rem 0.9rem;
+      padding: 0.44rem 0.88rem;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.05);
@@ -91,275 +64,396 @@
       cursor: pointer;
       transition: border-color 0.2s ease, color 0.2s ease;
     }
-
-    .pill-link:hover, .pill-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .pill-link:hover, .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
 
     .banner {
-      padding: 0.75rem 1rem;
+      padding: 0.72rem 1rem;
       border-radius: 0.95rem;
-      font-size: 0.84rem;
-      margin-bottom: 1.25rem;
+      font-size: 0.82rem;
+      margin-bottom: 1.15rem;
       border: 1px solid rgba(244, 185, 90, 0.35);
       background: rgba(244, 185, 90, 0.1);
       color: #FFE4B0;
     }
 
-    .banner.is-hidden, .is-hidden { display: none !important; }
+    .is-hidden { display: none !important; }
+
+    /* Tabs */
+    .cms-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.3rem;
+      padding: 0.38rem;
+      border-radius: 1.1rem;
+      background: rgba(20, 27, 45, 0.85);
+      border: 1px solid var(--border);
+    }
+
+    .cms-tab {
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.55rem 0.95rem;
+      border-radius: 0.8rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cms-tab:hover { color: var(--ink); background: rgba(255, 255, 255, 0.04); }
+    .cms-tab.is-active { background: var(--accent); color: #16100C; }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 1.65rem;
+      padding: 1.45rem;
       box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.65);
     }
 
-    .auth-card {
-      max-width: 420px;
-      margin: 4rem auto;
-      text-align: center;
-    }
+    .auth-card { max-width: 420px; margin: 4rem auto; text-align: center; }
 
     .kicker {
       font-family: 'DM Mono', monospace;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.35rem;
     }
 
-    h1, h2 {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-weight: 500;
-      line-height: 1.15;
-    }
+    h1, h2, h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; line-height: 1.15; }
+    .card-title { font-size: 1.65rem; margin-bottom: 1rem; }
 
-    .auth-card h1 { font-size: 2rem; margin-bottom: 0.5rem; }
-    .auth-card p { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.35rem; }
-
-    .admin-grid {
+    .grid-2 {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
-      gap: 1.5rem;
+      gap: 1.35rem;
       align-items: start;
     }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      margin-bottom: 1rem;
-      text-align: left;
+    .grid-creations {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1.35rem;
+      align-items: start;
     }
 
+    .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.9rem; text-align: left; }
     .field label {
       font-family: 'DM Mono', monospace;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
     }
 
     input[type="text"],
+    input[type="url"],
     input[type="password"],
     input[type="date"],
     select,
     textarea {
       width: 100%;
-      padding: 0.78rem 0.95rem;
-      border-radius: 0.85rem;
+      padding: 0.7rem 0.88rem;
+      border-radius: 0.8rem;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--ink);
       font: inherit;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
     }
 
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.8rem;
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 0.95rem;
+      font-size: 0.85rem;
+      color: var(--ink);
     }
+    .check-row label { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; }
+    .check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
 
     .dropzone {
       position: relative;
       border: 1.5px dashed rgba(244, 185, 90, 0.45);
-      border-radius: 1rem;
-      padding: 1.4rem 1rem;
+      border-radius: 0.95rem;
+      padding: 1.15rem 0.9rem;
       text-align: center;
       background: rgba(244, 185, 90, 0.04);
       cursor: pointer;
+      margin-bottom: 0.9rem;
       transition: border-color 0.2s ease, background-color 0.2s ease;
-      margin-bottom: 1rem;
     }
-
-    .dropzone:hover, .dropzone.is-dragover {
-      border-color: var(--accent);
-      background: rgba(244, 185, 90, 0.1);
-    }
-
-    .dropzone input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    .dropzone-title {
-      font-weight: 600;
-      font-size: 0.92rem;
-      margin-bottom: 0.25rem;
-    }
-
-    .dropzone-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .dropzone:hover, .dropzone.is-dragover { border-color: var(--accent); background: rgba(244, 185, 90, 0.1); }
+    .dropzone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .dropzone-title { font-weight: 600; font-size: 0.88rem; margin-bottom: 0.2rem; }
+    .dropzone-sub { font-size: 0.74rem; color: var(--muted); }
 
     .preview-box {
-      margin-bottom: 1rem;
-      border-radius: 0.95rem;
+      margin-bottom: 0.9rem;
+      border-radius: 0.9rem;
       overflow: hidden;
       background: #070A13;
       border: 1px solid var(--border);
-      max-height: 290px;
+      max-height: 260px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+    .preview-box img, .preview-box video { width: 100%; max-height: 260px; object-fit: contain; display: block; }
 
-    .preview-box img, .preview-box video {
-      width: 100%;
-      max-height: 290px;
-      object-fit: contain;
-      display: block;
-    }
-
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
     .btn-primary {
-      width: 100%;
-      padding: 0.85rem 1.25rem;
+      padding: 0.78rem 1.25rem;
       border: none;
       border-radius: var(--radius-pill);
       background: var(--accent);
       color: #16100C;
       font: inherit;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       cursor: pointer;
       transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
     }
-
     .btn-primary:hover { background: var(--accent-strong); transform: translateY(-1px); }
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-full { width: 100%; }
 
-    .status-msg {
-      margin-top: 0.75rem;
-      font-size: 0.84rem;
-      min-height: 1.25rem;
-      color: var(--accent);
+    .btn-ghost {
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
     }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
 
+    .btn-sm {
+      padding: 0.34rem 0.64rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm.is-on { border-color: var(--accent); background: rgba(244, 185, 90, 0.16); color: var(--accent); }
+    .btn-sm.is-danger { border-color: rgba(240, 122, 122, 0.38); color: var(--danger); background: rgba(240, 122, 122, 0.08); }
+    .btn-sm.is-danger:hover { background: rgba(240, 122, 122, 0.2); }
+
+    .status-msg { margin-top: 0.65rem; font-size: 0.82rem; min-height: 1.2rem; color: var(--ok); }
     .status-msg.is-error { color: var(--danger); }
 
-    .posts-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-      margin-top: 1rem;
-    }
+    .list-stack { display: flex; flex-direction: column; gap: 0.75rem; }
 
-    .post-item {
+    .item-row {
       display: grid;
-      grid-template-columns: 72px 1fr auto;
-      gap: 0.85rem;
+      grid-template-columns: 64px 1fr;
+      gap: 0.8rem;
       align-items: center;
       padding: 0.65rem;
-      border-radius: 0.95rem;
+      border-radius: 0.9rem;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.025);
     }
+    .item-row.is-hidden-post { opacity: 0.58; }
 
-    .post-thumb {
-      width: 72px;
-      height: 72px;
-      border-radius: 0.65rem;
+    .item-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 0.6rem;
       overflow: hidden;
       background: #070A13;
       position: relative;
     }
+    .item-thumb img, .item-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item-meta { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); margin-bottom: 0.18rem; }
+    .item-cap { font-size: 0.82rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0.4rem; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 
-    .post-thumb img, .post-thumb video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    /* Inbox Tab Styles */
+    .inbox-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 0.38rem;
+      margin-left: 0.35rem;
+      border-radius: 999px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 700;
+      background: var(--accent);
+      color: #16100A;
     }
-
-    .post-thumb-badge {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      font-size: 0.6rem;
-      padding: 1px 5px;
-      border-radius: 99px;
-      background: rgba(11, 15, 26, 0.82);
+    .cms-tab.is-active .inbox-badge {
+      background: #16100A;
       color: var(--accent);
     }
-
-    .post-meta {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.64rem;
-      color: var(--muted);
-      margin-bottom: 0.2rem;
+    .inbox-card {
+      padding: 1rem 1.1rem;
+      border-radius: 0.95rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
     }
-
-    .post-cap {
-      font-size: 0.84rem;
-      color: var(--ink);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    .inbox-card.is-replied {
+      opacity: 0.65;
     }
-
-    .btn-del {
-      padding: 0.36rem 0.68rem;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(240, 122, 122, 0.38);
-      background: rgba(240, 122, 122, 0.08);
-      color: var(--danger);
-      font: inherit;
-      font-size: 0.74rem;
+    .inbox-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .inbox-sender {
       font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .inbox-email {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.82rem;
+      margin-left: 0.5rem;
+    }
+    .inbox-email:hover { text-decoration: underline; }
+    .inbox-pill {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 185, 90, 0.35);
+      background: rgba(244, 185, 90, 0.12);
+      color: var(--accent);
+    }
+    .inbox-pill.is-done {
+      border-color: rgba(110, 217, 155, 0.35);
+      background: rgba(110, 217, 155, 0.12);
+      color: var(--ok);
+    }
+    .inbox-meta {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .inbox-msg {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      padding: 0.7rem 0.85rem;
+      border-radius: 0.75rem;
+      background: rgba(7, 10, 19, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Creations Piece List */
+    .piece-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.6rem 0.7rem;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+    }
+    .piece-item-btn.is-active { border-color: var(--accent); background: rgba(244, 185, 90, 0.12); }
+    .piece-item-btn img { width: 42px; height: 42px; border-radius: 0.5rem; object-fit: cover; flex-shrink: 0; }
+    .piece-item-name { font-weight: 600; font-size: 0.86rem; }
+    .piece-item-sub { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--muted); }
+
+    /* Visual Pin Editor */
+    .sub-block {
+      margin-top: 1.15rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .pin-canvas-wrap {
+      position: relative;
+      width: min(440px, 100%);
+      aspect-ratio: 4 / 3.6;
+      border-radius: 1rem;
+      overflow: hidden;
+      background: #070A13;
+      border: 1px solid var(--border);
+      cursor: crosshair;
+      margin-bottom: 0.85rem;
+    }
+    .pin-canvas-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .pin-dot {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: rgba(255, 251, 246, 0.92);
+      color: #16100C;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      border: 2px solid transparent;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
       cursor: pointer;
     }
+    .pin-dot.is-active { background: var(--accent); border-color: #FFFBF6; transform: translate(-50%, -50%) scale(1.16); }
 
-    .btn-del:hover {
-      background: rgba(240, 122, 122, 0.2);
+    .angle-row, .faq-card {
+      padding: 0.75rem;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+      margin-bottom: 0.65rem;
     }
+
+    .angle-row {
+      display: grid;
+      grid-template-columns: 58px 1fr auto;
+      gap: 0.7rem;
+      align-items: center;
+    }
+    .angle-row img, .angle-row video { width: 58px; height: 48px; border-radius: 0.45rem; object-fit: cover; background: #070A13; }
 
     .empty-note {
       color: var(--muted);
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       padding: 1.25rem;
       text-align: center;
       border: 1px dashed var(--border);
       border-radius: 0.9rem;
     }
 
-    @media (max-width: 760px) {
-      .admin-grid { grid-template-columns: 1fr; }
-      .field-row { grid-template-columns: 1fr; }
-      .card { padding: 1.2rem; }
+    @media (max-width: 840px) {
+      .grid-2, .grid-creations, .field-row { grid-template-columns: 1fr; }
+      .card { padding: 1.1rem; }
     }
   </style>
 </head>
@@ -368,398 +462,391 @@
     <header class="topbar">
       <a href="./index.html" class="brand">
         <img src="./assets/peachy-icon.png" alt="" />
-        <span class="brand-text">Peachy <em>Journal Admin</em></span>
+        <span class="brand-text">Peachy <em>Studio CMS</em></span>
       </a>
       <div class="topbar-actions">
-        <a href="./index.html#journal" class="pill-link">← Xem trang web</a>
+        <a href="./?cms=1" class="pill-link" id="view-site-link">← Xem trang chủ</a>
         <button type="button" class="pill-btn is-hidden" id="logout-btn">Đăng xuất</button>
       </div>
     </header>
 
     <div class="banner is-hidden" id="env-banner"></div>
 
-    <!-- Login Card (shown on Vercel production) -->
+    <!-- Login Card (Vercel Production) -->
     <section class="card auth-card" id="auth-section">
-      <p class="kicker">PEACHY STUDIO · PRIVATE ACCESS</p>
-      <h1>Đăng nhập đăng bài</h1>
-      <p>Nhập mật khẩu quản trị (<code>ADMIN_PASSWORD</code>) để tải ảnh/video lên Studio Journal.</p>
+      <p class="kicker">PEACHY STUDIO · PRIVATE CMS</p>
+      <h1 style="font-size: 2rem; margin-bottom: 0.45rem;">Đăng nhập quản trị</h1>
+      <p style="color: var(--muted); font-size: 0.86rem; margin-bottom: 1.25rem;">
+        Nhập mật khẩu (<code>ADMIN_PASSWORD</code>) để quản lý bài viết, tác phẩm, clip sắp ra mắt, FAQ và hồ sơ Giang.
+      </p>
       <form id="login-form">
         <div class="field">
           <label for="admin-pass-input">Mật khẩu quản trị</label>
           <input type="password" id="admin-pass-input" required placeholder="Nhập mật khẩu..." autocomplete="current-password" />
         </div>
-        <button type="submit" class="btn-primary" id="login-btn">Vào trang đăng bài ✦</button>
+        <button type="submit" class="btn-primary btn-full" id="login-btn">Vào Peachy CMS ✦</button>
         <p class="status-msg" id="login-status" role="status"></p>
       </form>
     </section>
 
-    <!-- Main Admin Dashboard -->
-    <main class="admin-grid is-hidden" id="admin-main">
-      <!-- Left: Create New Journal Post -->
-      <section class="card">
-        <p class="kicker">NEW ENTRY</p>
-        <h2 style="font-size: 1.75rem; margin-bottom: 1rem;">Đăng bài viết ngắn mới</h2>
+    <!-- Main 5-Tab CMS Workspace -->
+    <main class="is-hidden" id="cms-workspace">
+      <nav class="cms-tabs" role="tablist" aria-label="Quản lý nội dung Peachy">
+        <button type="button" class="cms-tab is-active" data-tab="journal" role="tab" aria-selected="true">Studio Journal</button>
+        <button type="button" class="cms-tab" data-tab="creations" role="tab" aria-selected="false">Tác phẩm (02)</button>
+        <button type="button" class="cms-tab" data-tab="next" role="tab" aria-selected="false">Sắp ra mắt (07)</button>
+        <button type="button" class="cms-tab" data-tab="faq" role="tab" aria-selected="false">FAQ (08)</button>
+        <button type="button" class="cms-tab" data-tab="maker" role="tab" aria-selected="false">Giang &amp; Studio (05–06)</button>
+        <button type="button" class="cms-tab" data-tab="inbox" role="tab" aria-selected="false">Hộp thư <span class="inbox-badge is-hidden" id="inbox-badge">0</span></button>
+      </nav>
 
-        <form id="post-form">
-          <div class="dropzone" id="media-dropzone">
-            <input type="file" id="media-file" accept="image/*,video/mp4,video/quicktime,video/webm" required />
-            <div class="dropzone-title">📸 Chọn ảnh hoặc video từ máy / điện thoại</div>
-            <div class="dropzone-sub" id="file-info">Hỗ trợ JPG, PNG, WebP, MP4, MOV (tối đa 50 MB)</div>
+      <!-- TAB 1: STUDIO JOURNAL (FULL CRUD + PIN + HIDE) -->
+      <section class="tab-panel" id="tab-journal">
+        <div class="grid-2">
+          <div class="card">
+            <p class="kicker" id="j-form-kicker">NEW ENTRY</p>
+            <h2 class="card-title" id="j-form-title">Đăng bài viết ngắn mới</h2>
+            <form id="journal-form">
+              <input type="hidden" id="j-edit-id" value="" />
+              <div class="dropzone" id="j-dropzone">
+                <input type="file" id="j-file" accept="image/*,video/mp4,video/quicktime,video/webm" />
+                <div class="dropzone-title">Chọn ảnh hoặc video (để trống nếu giữ file cũ khi sửa)</div>
+                <div class="dropzone-sub" id="j-file-info">Hỗ trợ JPG, PNG, WebP, MP4, MOV (tối đa 50 MB)</div>
+              </div>
+              <div class="preview-box is-hidden" id="j-preview"></div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="j-tag">Nhãn chủ đề</label>
+                  <select id="j-tag">
+                    <option value="Behind the Clay">Behind the Clay</option>
+                    <option value="Meet the Piece">Meet the Piece</option>
+                    <option value="Studio Note">Studio Note</option>
+                    <option value="Work in Progress">Work in Progress</option>
+                    <option value="Packing & Shipping">Packing & Shipping</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="j-date">Ngày đăng</label>
+                  <input type="date" id="j-date" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="j-cap-vi">Caption Tiếng Việt *</label>
+                <textarea id="j-cap-vi" rows="3" required placeholder="Chia sẻ đôi dòng về tác phẩm hoặc góc bàn hôm nay..."></textarea>
+              </div>
+              <div class="field">
+                <label for="j-cap-en">Caption English (tùy chọn)</label>
+                <textarea id="j-cap-en" rows="2" placeholder="Để trống nếu muốn dùng chung caption trên..."></textarea>
+              </div>
+              <div class="check-row">
+                <label><input type="checkbox" id="j-pinned" /> Ghim lên đầu trang</label>
+                <label><input type="checkbox" id="j-hidden" /> Ẩn bài (Lưu nháp)</label>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn-primary" id="j-submit-btn">Đăng lên Studio Journal ✦</button>
+                <button type="button" class="btn-ghost is-hidden" id="j-cancel-edit">Hủy chỉnh sửa</button>
+              </div>
+              <p class="status-msg" id="j-status" role="status"></p>
+            </form>
           </div>
 
-          <div class="preview-box is-hidden" id="media-preview"></div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="post-tag">Nhãn chủ đề</label>
-              <select id="post-tag">
-                <option value="Behind the Clay">Behind the Clay</option>
-                <option value="Meet the Piece">Meet the Piece</option>
-                <option value="Studio Note">Studio Note</option>
-                <option value="Work in Progress">Work in Progress</option>
-                <option value="Packing & Shipping">Packing & Shipping</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="post-date">Ngày đăng</label>
-              <input type="date" id="post-date" required />
-            </div>
+          <div class="card">
+            <p class="kicker">PUBLISHED & DRAFTS</p>
+            <h2 class="card-title">Quản lý bài viết</h2>
+            <div class="list-stack" id="j-list"></div>
           </div>
-
-          <div class="field">
-            <label for="caption-vi">Caption Tiếng Việt *</label>
-            <textarea id="caption-vi" rows="3" required placeholder="Chia sẻ đôi dòng về tác phẩm hoặc góc bàn hôm nay..."></textarea>
-          </div>
-
-          <div class="field">
-            <label for="caption-en">Caption English (tùy chọn)</label>
-            <textarea id="caption-en" rows="2" placeholder="Để trống nếu muốn dùng chung caption phía trên..."></textarea>
-          </div>
-
-          <button type="submit" class="btn-primary" id="publish-btn">Đăng lên Studio Journal ✦</button>
-          <p class="status-msg" id="publish-status" role="status"></p>
-        </form>
+        </div>
       </section>
 
-      <!-- Right: Published Posts List -->
-      <section class="card">
-        <p class="kicker">PUBLISHED NOTES</p>
-        <h2 style="font-size: 1.75rem;">Các bài đã đăng</h2>
-        <div class="posts-list" id="posts-list"></div>
+      <!-- TAB 2: CREATIONS (02 / AVAILABLE FOR ADOPTION) -->
+      <section class="tab-panel is-hidden" id="tab-creations">
+        <div class="grid-creations">
+          <div class="card">
+            <p class="kicker">02 / PIECES</p>
+            <h2 class="card-title">Danh sách tác phẩm</h2>
+            <div class="list-stack" id="c-piece-list" style="margin-bottom: 0.9rem;"></div>
+            <button type="button" class="btn-ghost btn-full" id="c-add-piece">+ Thêm tác phẩm mới</button>
+            <button type="button" class="btn-sm is-danger btn-full" id="c-reset-default" style="margin-top: 0.55rem;">Khôi phục 2 mẫu gốc</button>
+          </div>
+
+          <div class="card" id="c-editor-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+              <div>
+                <p class="kicker">EDIT CREATION</p>
+                <h2 class="card-title" style="margin-bottom:0;" id="c-editor-heading">Chỉnh sửa tác phẩm</h2>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn-sm is-danger" id="c-delete-piece">Xóa tác phẩm này</button>
+                <button type="button" class="btn-primary" id="c-save-all">Lưu tất cả Tác phẩm ✦</button>
+              </div>
+            </div>
+            <p class="status-msg" id="c-status" role="status" style="margin-top:0; margin-bottom:0.8rem;"></p>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="c-name-vi">Tên tác phẩm (Tiếng Việt)</label>
+                <input type="text" id="c-name-vi" />
+              </div>
+              <div class="field">
+                <label for="c-name-en">Tên tác phẩm (English)</label>
+                <input type="text" id="c-name-en" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="c-status-sel">Trạng thái bán</label>
+                <select id="c-status-sel">
+                  <option value="available">Đang mở bán trên Etsy (Available)</option>
+                  <option value="adopted">Đã có chủ (Adopted / Sold)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="c-etsy-url">Link sản phẩm Etsy</label>
+                <input type="text" id="c-etsy-url" placeholder="https://www.etsy.com/shop/PeachyByGiang" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="c-story-vi">Mô tả ngắn (Tiếng Việt)</label>
+                <textarea id="c-story-vi" rows="3"></textarea>
+              </div>
+              <div class="field">
+                <label for="c-story-en">Mô tả ngắn (English)</label>
+                <textarea id="c-story-en" rows="3"></textarea>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="c-lead-vi">Thời gian chuẩn bị / giao hàng (VI)</label>
+                <input type="text" id="c-lead-vi" placeholder="GỬI HÀNG TRONG 3–5 NGÀY · ĐỘC BẢN 1 / 1" />
+              </div>
+              <div class="field">
+                <label for="c-lead-en">Lead Time / Shipping Note (EN)</label>
+                <input type="text" id="c-lead-en" placeholder="READY TO SHIP IN 3–5 DAYS · HANDMADE 1 OF 1" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="c-edition-vi">Nhãn phiên bản (VI)</label>
+                <input type="text" id="c-edition-vi" placeholder="ĐỘC BẢN 1 / 1" />
+              </div>
+              <div class="field">
+                <label for="c-edition-en">Edition Label (EN)</label>
+                <input type="text" id="c-edition-en" placeholder="EDITION 1 OF 1" />
+              </div>
+            </div>
+
+            <!-- Specs Manager -->
+            <div class="sub-block">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem;">
+                <p class="kicker" style="margin:0;">THÔNG SỐ KỸ THUẬT HIỂN THỊ (Chất liệu, Đèn, Kích thước, Xuất xứ)</p>
+                <button type="button" class="btn-sm" id="c-add-spec">+ Thêm thông số</button>
+              </div>
+              <div id="c-specs-list"></div>
+            </div>
+
+            <!-- Angles Manager -->
+            <div class="sub-block">
+              <p class="kicker">ALBUM GÓC CHỤP & CLIP (Góc 1 là ảnh chính để chấm Pin)</p>
+              <div id="c-angles-list"></div>
+              <div class="dropzone" id="c-angle-dropzone" style="padding:0.8rem;">
+                <input type="file" id="c-angle-file" accept="image/*,video/mp4,video/quicktime,video/webm" />
+                <div class="dropzone-title">+ Tải thêm góc ảnh hoặc video clip</div>
+                <div class="dropzone-sub" id="c-angle-upload-info">Ảnh JPG/PNG/WebP hoặc Video MP4/MOV</div>
+              </div>
+            </div>
+
+            <!-- Visual Pin Editor -->
+            <div class="sub-block">
+              <p class="kicker">BỘ CHẤM PIN CHI TIẾT (Chọn số Pin rồi bấm trực tiếp lên ảnh để đổi vị trí)</p>
+              <div class="grid-2" style="margin-top:0.65rem;">
+                <div>
+                  <div class="pin-canvas-wrap" id="c-pin-canvas">
+                    <img src="./assets/shrine-main.webp" alt="Pin preview" id="c-pin-img" />
+                    <div id="c-pin-dots"></div>
+                  </div>
+                  <div class="btn-row">
+                    <button type="button" class="btn-sm" id="c-add-pin">+ Thêm Pin mới</button>
+                    <button type="button" class="btn-sm is-danger" id="c-del-pin">Xóa Pin đang chọn</button>
+                  </div>
+                </div>
+                <div id="c-pin-form">
+                  <div class="field">
+                    <label>Pin đang chọn: <strong id="c-pin-active-label" style="color:var(--accent);">01</strong> (<span id="c-pin-coords">50%, 50%</span>)</label>
+                  </div>
+                  <div class="field">
+                    <label for="c-pin-title-vi">Tiêu đề Pin (Tiếng Việt)</label>
+                    <input type="text" id="c-pin-title-vi" />
+                  </div>
+                  <div class="field">
+                    <label for="c-pin-desc-vi">Mô tả Pin (Tiếng Việt)</label>
+                    <textarea id="c-pin-desc-vi" rows="2"></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="c-pin-title-en">Tiêu đề Pin (English)</label>
+                    <input type="text" id="c-pin-title-en" />
+                  </div>
+                  <div class="field">
+                    <label for="c-pin-desc-en">Mô tả Pin (English)</label>
+                    <textarea id="c-pin-desc-en" rows="2"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: NEXT STORY (07 / #waitlist) -->
+      <section class="tab-panel is-hidden" id="tab-next">
+        <div class="card" style="max-width: 780px;">
+          <p class="kicker">07 / NEXT STORY COMING SOON</p>
+          <h2 class="card-title">Quản lý mục “Câu chuyện sắp ra mắt”</h2>
+          <form id="next-form">
+            <div class="check-row">
+              <label><input type="checkbox" id="n-visible" checked /> Hiển thị mục 07 trên trang chủ</label>
+            </div>
+            <div class="dropzone" id="n-dropzone">
+              <input type="file" id="n-file" accept="video/mp4,video/quicktime,video/webm" />
+              <div class="dropzone-title">Tải video teaser 9:16 mới (để trống nếu giữ video hiện tại)</div>
+              <div class="dropzone-sub" id="n-file-info">Định dạng MP4/MOV/WebM (tối đa 50 MB)</div>
+            </div>
+            <div class="preview-box" id="n-preview"></div>
+            <div class="field-row">
+              <div class="field"><label for="n-badge-vi">Nhãn (VI)</label><input type="text" id="n-badge-vi" /></div>
+              <div class="field"><label for="n-badge-en">Nhãn (EN)</label><input type="text" id="n-badge-en" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="n-title-vi">Tiêu đề (VI)</label><input type="text" id="n-title-vi" /></div>
+              <div class="field"><label for="n-title-en">Tiêu đề (EN)</label><input type="text" id="n-title-en" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="n-desc-vi">Mô tả (VI)</label><textarea id="n-desc-vi" rows="3"></textarea></div>
+              <div class="field"><label for="n-desc-en">Mô tả (EN)</label><textarea id="n-desc-en" rows="3"></textarea></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="n-cta-vi">Chữ nút bấm (VI)</label><input type="text" id="n-cta-vi" /></div>
+              <div class="field"><label for="n-cta-en">Chữ nút bấm (EN)</label><input type="text" id="n-cta-en" /></div>
+            </div>
+            <div class="field">
+              <label for="n-cta-url">Đường dẫn nút bấm (Instagram / Etsy)</label>
+              <input type="text" id="n-cta-url" />
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn-primary" id="n-save-btn">Lưu mục Sắp ra mắt ✦</button>
+              <button type="button" class="btn-sm is-danger" id="n-reset-btn">Khôi phục mặc định</button>
+            </div>
+            <p class="status-msg" id="n-status" role="status"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 4: COLLECTOR FAQ (08 / #faq) -->
+      <section class="tab-panel is-hidden" id="tab-faq">
+        <div class="card" style="max-width: 860px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <div>
+              <p class="kicker">08 / COLLECTOR FAQ</p>
+              <h2 class="card-title" style="margin-bottom:0;">Quản lý câu hỏi thường gặp</h2>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" id="f-add-btn">+ Thêm câu hỏi</button>
+              <button type="button" class="btn-primary" id="f-save-btn">Lưu danh sách FAQ ✦</button>
+            </div>
+          </div>
+          <p class="status-msg" id="f-status" role="status" style="margin-top:0; margin-bottom:0.85rem;"></p>
+          <div id="f-list"></div>
+          <button type="button" class="btn-sm is-danger" id="f-reset-btn" style="margin-top:0.5rem;">Khôi phục 4 câu hỏi gốc</button>
+        </div>
+      </section>
+
+      <!-- TAB 5: MEET GIANG (05) & TINY STUDIO CORNER (06) -->
+      <section class="tab-panel is-hidden" id="tab-maker">
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <p class="kicker">05 / MEET THE MAKER</p>
+            <h2 class="card-title">Hồ sơ Giang &amp; Ảnh chân dung khung vòm</h2>
+            <form id="maker-form">
+              <div class="dropzone" id="m-dropzone">
+                <input type="file" id="m-file" accept="image/*" />
+                <div class="dropzone-title">Tải ảnh chân dung mới (khuyên dùng ảnh sạch không dính chữ phụ đề)</div>
+                <div class="dropzone-sub" id="m-file-info">Hỗ trợ JPG, PNG, WebP</div>
+              </div>
+              <div class="preview-box" id="m-preview"></div>
+              <div class="field-row">
+                <div class="field"><label for="m-tag-vi">Nhãn dưới ảnh (VI)</label><input type="text" id="m-tag-vi" /></div>
+                <div class="field"><label for="m-tag-en">Nhãn dưới ảnh (EN)</label><input type="text" id="m-tag-en" /></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="m-title-vi">Tiêu đề (VI)</label><input type="text" id="m-title-vi" /></div>
+                <div class="field"><label for="m-title-en">Tiêu đề (EN)</label><input type="text" id="m-title-en" /></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="m-quote-vi">Lời tự sự (VI)</label><textarea id="m-quote-vi" rows="4"></textarea></div>
+                <div class="field"><label for="m-quote-en">Lời tự sự (EN)</label><textarea id="m-quote-en" rows="4"></textarea></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="m-sign-vi">Chữ ký (VI)</label><input type="text" id="m-sign-vi" /></div>
+                <div class="field"><label for="m-sign-en">Chữ ký (EN)</label><input type="text" id="m-sign-en" /></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="m-etsy">Link Etsy</label><input type="text" id="m-etsy" /></div>
+                <div class="field"><label for="m-ig">Link Instagram</label><input type="text" id="m-ig" /></div>
+              </div>
+              <div class="field">
+                <label for="m-threads">Link Threads</label>
+                <input type="text" id="m-threads" />
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn-primary" id="m-save-btn">Lưu hồ sơ Meet Giang ✦</button>
+                <button type="button" class="btn-sm is-danger" id="m-reset-btn">Khôi phục mặc định</button>
+              </div>
+              <p class="status-msg" id="m-status" role="status"></p>
+            </form>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+              <div>
+                <p class="kicker">06 / MY TINY CREATIVE CORNER</p>
+                <h2 class="card-title" style="margin-bottom:0;">Slideshow 3 ảnh góc Studio</h2>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn-primary" id="s-save-btn">Lưu ảnh Studio ✦</button>
+                <button type="button" class="btn-sm is-danger" id="s-reset-btn">Mặc định</button>
+              </div>
+            </div>
+            <p class="status-msg" id="s-status" role="status" style="margin-top:0; margin-bottom:0.85rem;"></p>
+            <div class="list-stack" id="s-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: CUSTOMER INBOX (CONTACT & CUSTOM INQUIRIES) -->
+      <section class="tab-panel is-hidden" id="tab-inbox">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+            <div>
+              <p class="kicker">04 &amp; 09 / CUSTOMER INQUIRIES</p>
+              <h2 class="card-title" style="margin-bottom:0;">Hộp thư liên hệ &amp; Đặt làm riêng</h2>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-sm is-on" id="inbox-filter-all">Tất cả</button>
+              <button type="button" class="btn-sm" id="inbox-filter-unread">Chưa trả lời</button>
+              <button type="button" class="btn-ghost" id="inbox-refresh-btn">Tải lại hộp thư</button>
+            </div>
+          </div>
+          <p class="status-msg" id="inbox-status" role="status" style="margin-top:0; margin-bottom:0.85rem;"></p>
+          <div class="list-stack" id="inbox-list"></div>
+        </div>
       </section>
     </main>
   </div>
 
-  <script type="module">
-    const authSection = document.getElementById('auth-section');
-    const adminMain = document.getElementById('admin-main');
-    const envBanner = document.getElementById('env-banner');
-    const logoutBtn = document.getElementById('logout-btn');
-    const loginForm = document.getElementById('login-form');
-    const passInput = document.getElementById('admin-pass-input');
-    const loginStatus = document.getElementById('login-status');
-
-    const postForm = document.getElementById('post-form');
-    const fileInput = document.getElementById('media-file');
-    const fileInfo = document.getElementById('file-info');
-    const previewBox = document.getElementById('media-preview');
-    const dropzone = document.getElementById('media-dropzone');
-    const tagInput = document.getElementById('post-tag');
-    const dateInput = document.getElementById('post-date');
-    const capViInput = document.getElementById('caption-vi');
-    const capEnInput = document.getElementById('caption-en');
-    const publishBtn = document.getElementById('publish-btn');
-    const publishStatus = document.getElementById('publish-status');
-    const postsList = document.getElementById('posts-list');
-
-    dateInput.value = new Date().toISOString().slice(0, 10);
-
-    let apiAvailable = false;
-    let adminPassword = '';
-    let selectedFile = null;
-    let previewObjectUrl = null;
-
-    function setStatus(el, msg, isError = false) {
-      el.textContent = msg;
-      el.classList.toggle('is-error', isError);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function getLocalPosts() {
-      try {
-        const raw = localStorage.getItem('peachy-local-journal');
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveLocalPosts(posts) {
-      localStorage.setItem('peachy-local-journal', JSON.stringify(posts));
-    }
-
-    function renderPosts(posts) {
-      if (!posts || !posts.length) {
-        postsList.innerHTML = '<div class="empty-note">Chưa có bài đăng nào. Hãy tải ảnh hoặc video đầu tiên ở khung bên trái nhé!</div>';
-        return;
-      }
-
-      postsList.innerHTML = '';
-      posts.forEach((post) => {
-        const row = document.createElement('div');
-        row.className = 'post-item';
-        const mediaHtml = post.mediaType === 'video'
-          ? `<video src="${escapeHtml(post.mediaUrl)}#t=0.2" muted playsinline preload="metadata"></video><span class="post-thumb-badge">▶</span>`
-          : `<img src="${escapeHtml(post.mediaUrl)}" alt="" loading="lazy" />`;
-
-        row.innerHTML = `
-          <div class="post-thumb">${mediaHtml}</div>
-          <div>
-            <div class="post-meta">${escapeHtml(post.tag || 'Studio Note')} · ${escapeHtml(post.date || '')}</div>
-            <div class="post-cap">${escapeHtml(post.captionVi || post.captionEn || '')}</div>
-          </div>
-          <button type="button" class="btn-del" data-id="${escapeHtml(post.id)}">Xóa</button>
-        `;
-
-        row.querySelector('.btn-del').addEventListener('click', () => deletePost(post.id));
-        postsList.appendChild(row);
-      });
-    }
-
-    async function loadPosts() {
-      if (!apiAvailable) {
-        renderPosts(getLocalPosts());
-        return;
-      }
-      try {
-        const res = await fetch('/api/journal', { cache: 'no-store' });
-        const data = await res.json();
-        renderPosts(data.posts || []);
-      } catch (_) {
-        renderPosts([]);
-      }
-    }
-
-    async function deletePost(id) {
-      if (!confirm('Xóa bài viết này khỏi Studio Journal?')) return;
-      if (!apiAvailable) {
-        const updated = getLocalPosts().filter((p) => p.id !== id);
-        saveLocalPosts(updated);
-        renderPosts(updated);
-        setStatus(publishStatus, 'Đã xóa bài viết (Local Preview).');
-        return;
-      }
-
-      try {
-        const res = await fetch(`/api/journal?id=${encodeURIComponent(id)}`, {
-          method: 'DELETE',
-          headers: { 'x-admin-password': adminPassword },
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Delete failed');
-        renderPosts(data.posts || []);
-        setStatus(publishStatus, 'Đã xóa bài viết thành công.');
-      } catch (err) {
-        setStatus(publishStatus, err.message, true);
-      }
-    }
-
-    function openDashboard() {
-      authSection.classList.add('is-hidden');
-      adminMain.classList.remove('is-hidden');
-      if (apiAvailable) logoutBtn.classList.remove('is-hidden');
-      loadPosts();
-    }
-
-    async function verifyAndLogin(password) {
-      setStatus(loginStatus, 'Đang kiểm tra mật khẩu...');
-      try {
-        const res = await fetch('/api/journal?action=verify', {
-          method: 'POST',
-          headers: { 'x-admin-password': password },
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || 'Sai mật khẩu quản trị.');
-        }
-        adminPassword = password;
-        try { sessionStorage.setItem('peachy-admin-pass', password); } catch (_) {}
-        setStatus(loginStatus, '');
-        if (!data.blobConfigured) {
-          envBanner.innerHTML = '⚠️ <strong>Chưa gắn Vercel Blob Storage:</strong> Hãy vào Vercel Dashboard → Storage → Create Blob Store và kết nối với dự án để bật lưu ảnh/video.';
-          envBanner.classList.remove('is-hidden');
-        }
-        openDashboard();
-      } catch (err) {
-        setStatus(loginStatus, err.message, true);
-      }
-    }
-
-    loginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      verifyAndLogin(passInput.value.trim());
-    });
-
-    logoutBtn.addEventListener('click', () => {
-      adminPassword = '';
-      try { sessionStorage.removeItem('peachy-admin-pass'); } catch (_) {}
-      adminMain.classList.add('is-hidden');
-      logoutBtn.classList.add('is-hidden');
-      authSection.classList.remove('is-hidden');
-      passInput.value = '';
-    });
-
-    function handleFileChange(file) {
-      selectedFile = file || null;
-      if (previewObjectUrl) {
-        URL.revokeObjectURL(previewObjectUrl);
-        previewObjectUrl = null;
-      }
-      if (!selectedFile) {
-        previewBox.classList.add('is-hidden');
-        previewBox.innerHTML = '';
-        fileInfo.textContent = 'Hỗ trợ JPG, PNG, WebP, MP4, MOV (tối đa 50 MB)';
-        return;
-      }
-
-      const mb = (selectedFile.size / (1024 * 1024)).toFixed(2);
-      fileInfo.textContent = `${selectedFile.name} (${mb} MB)`;
-      previewObjectUrl = URL.createObjectURL(selectedFile);
-      const isVideo = selectedFile.type.startsWith('video/');
-      previewBox.innerHTML = isVideo
-        ? `<video src="${previewObjectUrl}" controls playsinline muted></video>`
-        : `<img src="${previewObjectUrl}" alt="Preview" />`;
-      previewBox.classList.remove('is-hidden');
-    }
-
-    fileInput.addEventListener('change', (e) => handleFileChange(e.target.files[0]));
-    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('is-dragover'); });
-    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
-    dropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('is-dragover');
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        fileInput.files = e.dataTransfer.files;
-        handleFileChange(e.dataTransfer.files[0]);
-      }
-    });
-
-    function fileToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Không thể đọc tệp cục bộ.'));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    postForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!selectedFile) {
-        setStatus(publishStatus, 'Vui lòng chọn 1 hình ảnh hoặc video.', true);
-        return;
-      }
-
-      const isVideo = selectedFile.type.startsWith('video/');
-      publishBtn.disabled = true;
-
-      try {
-        if (!apiAvailable) {
-          // Local static preview fallback using localStorage
-          if (selectedFile.size > 3.5 * 1024 * 1024) {
-            throw new Error('Ở chế độ xem thử Local, chỉ hỗ trợ tệp dưới 3.5 MB (lên Vercel Blob hỗ trợ đến 50 MB).');
-          }
-          setStatus(publishStatus, 'Đang lưu bài xem thử cục bộ...');
-          const dataUrl = await fileToDataUrl(selectedFile);
-          const localPost = {
-            id: `local_${Date.now()}`,
-            mediaUrl: dataUrl,
-            mediaType: isVideo ? 'video' : 'image',
-            captionVi: capViInput.value.trim(),
-            captionEn: capEnInput.value.trim() || capViInput.value.trim(),
-            tag: tagInput.value,
-            date: dateInput.value,
-          };
-          const updated = [localPost, ...getLocalPosts()];
-          saveLocalPosts(updated);
-          renderPosts(updated);
-          postForm.reset();
-          dateInput.value = new Date().toISOString().slice(0, 10);
-          handleFileChange(null);
-          setStatus(publishStatus, '✦ Đã đăng bản xem thử Local! Mở lại trang chủ để xem ngay.');
-          return;
-        }
-
-        // Production Vercel Blob Direct Client Upload (supports up to 50 MB)
-        setStatus(publishStatus, 'Đang tải tệp lên Vercel Blob...');
-        const { upload } = await import('https://esm.sh/@vercel/blob@2/client');
-        const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const blob = await upload(`journal/media/${Date.now()}-${safeName}`, selectedFile, {
-          access: 'public',
-          handleUploadUrl: '/api/journal-upload',
-          clientPayload: JSON.stringify({ password: adminPassword }),
-        });
-
-        setStatus(publishStatus, 'Đang lưu bài viết vào Studio Journal...');
-        const res = await fetch('/api/journal', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-password': adminPassword,
-          },
-          body: JSON.stringify({
-            mediaUrl: blob.url,
-            mediaType: isVideo ? 'video' : 'image',
-            captionVi: capViInput.value.trim(),
-            captionEn: capEnInput.value.trim(),
-            tag: tagInput.value,
-            date: dateInput.value,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'Không thể lưu bài viết.');
-
-        renderPosts(data.posts || []);
-        postForm.reset();
-        dateInput.value = new Date().toISOString().slice(0, 10);
-        handleFileChange(null);
-        setStatus(publishStatus, '✦ Đã đăng bài thành công lên Peachy Studio Journal!');
-      } catch (err) {
-        setStatus(publishStatus, err.message || 'Có lỗi xảy ra khi đăng bài.', true);
-      } finally {
-        publishBtn.disabled = false;
-      }
-    });
-
-    // Startup: probe /api/journal to distinguish Vercel runtime vs local static preview
-    (async function boot() {
-      try {
-        const probe = await fetch('/api/journal', { cache: 'no-store' });
-        const ct = probe.headers.get('content-type') || '';
-        if (probe.ok && ct.includes('application/json')) {
-          apiAvailable = true;
-          const savedPass = sessionStorage.getItem('peachy-admin-pass');
-          if (savedPass) {
-            verifyAndLogin(savedPass);
-          }
-          return;
-        }
-      } catch (_) {}
-
-      // Local static server mode (python -m http.server)
-      apiAvailable = false;
-      envBanner.innerHTML = '🧪 <strong>Chế độ xem thử nội bộ (Local):</strong> Bạn có thể thử chọn ảnh & đăng bài xem ngay trên máy. Khi đẩy lên Vercel + gắn <strong>Vercel Blob</strong> và biến <code>ADMIN_PASSWORD</code>, trang này sẽ tự kích hoạt đăng nhập mật khẩu và lưu cloud thật (hỗ trợ video đến 50 MB).';
-      envBanner.classList.remove('is-hidden');
-      openDashboard();
-    })();
-  </script>
+  <script type="module" src="./admin.js?v=5"></script>
 </body>
 </html>

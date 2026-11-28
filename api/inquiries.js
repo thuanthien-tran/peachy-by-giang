@@ -1,0 +1,139 @@
+import crypto from 'node:crypto';
+import { list, put } from '@vercel/blob';
+
+const INQUIRIES_PATH = 'cms/inquiries.json';
+
+function safeCompare(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !b.length) return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function checkAuth(req) {
+  const expected = process.env.ADMIN_PASSWORD || '';
+  if (!expected) {
+    return { ok: false, status: 503, error: 'ADMIN_PASSWORD is not configured in Vercel Environment Variables.' };
+  }
+  const provided = String(req.headers['x-admin-password'] || '');
+  if (!safeCompare(provided, expected)) {
+    return { ok: false, status: 401, error: 'Incorrect admin password.' };
+  }
+  return { ok: true };
+}
+
+async function readInquiries() {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    return { configured: false, inquiries: [] };
+  }
+  const { blobs } = await list({ prefix: INQUIRIES_PATH, limit: 5 });
+  const manifest = blobs.find((b) => b.pathname === INQUIRIES_PATH) || blobs[0];
+  if (!manifest) {
+    return { configured: true, inquiries: [] };
+  }
+  const resp = await fetch(`${manifest.url}?t=${Date.now()}`, { cache: 'no-store' });
+  if (!resp.ok) {
+    return { configured: true, inquiries: [] };
+  }
+  const data = await resp.json();
+  return { configured: true, inquiries: Array.isArray(data) ? data : [] };
+}
+
+async function saveInquiries(inquiries) {
+  await put(INQUIRIES_PATH, JSON.stringify(inquiries, null, 2), {
+    access: 'public',
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: 'application/json',
+  });
+  return inquiries;
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+
+    // Public POST: Customer submits Contact Studio or Custom Piece Inquiry
+    if (req.method === 'POST') {
+      const name = String(body.name || '').trim().slice(0, 120);
+      const email = String(body.email || '').trim().slice(0, 160);
+      const message = String(body.message || '').trim().slice(0, 2000);
+      const source = body.source === 'custom' ? 'custom' : 'contact';
+      const topic = String(body.topic || '').trim().slice(0, 80);
+      const piece = String(body.piece || '').trim().slice(0, 80);
+      const finish = String(body.finish || '').trim().slice(0, 40);
+      const plaqueName = String(body.plaqueName || '').trim().slice(0, 60);
+
+      if (!name || !email || !message) {
+        return res.status(400).json({ ok: false, error: 'Name, email, and message are required.' });
+      }
+
+      if (!process.env.BLOB_READ_WRITE_TOKEN) {
+        return res.status(200).json({ ok: true, stored: false });
+      }
+
+      const { inquiries } = await readInquiries();
+      const entry = {
+        id: `inq_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+        source,
+        name,
+        email,
+        topic,
+        piece,
+        finish,
+        plaqueName,
+        message,
+        replied: false,
+        createdAt: new Date().toISOString(),
+      };
+
+      const next = [entry, ...inquiries].slice(0, 300);
+      await saveInquiries(next);
+      return res.status(201).json({ ok: true, stored: true, inquiry: entry });
+    }
+
+    // Admin-only GET / PUT / DELETE
+    const auth = checkAuth(req);
+    if (!auth.ok) {
+      return res.status(auth.status).json({ ok: false, error: auth.error });
+    }
+
+    if (req.method === 'GET') {
+      const { configured, inquiries } = await readInquiries();
+      return res.status(200).json({ ok: true, configured, inquiries });
+    }
+
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      return res.status(503).json({ ok: false, error: 'BLOB_READ_WRITE_TOKEN is not configured.' });
+    }
+
+    if (req.method === 'PUT' || req.method === 'PATCH') {
+      const id = String(body.id || (req.query && req.query.id) || '').trim();
+      if (!id) return res.status(400).json({ ok: false, error: 'Missing inquiry id.' });
+      const { inquiries } = await readInquiries();
+      const next = inquiries.map((item) =>
+        item.id === id ? { ...item, replied: body.replied !== undefined ? Boolean(body.replied) : !item.replied } : item
+      );
+      await saveInquiries(next);
+      return res.status(200).json({ ok: true, inquiries: next });
+    }
+
+    if (req.method === 'DELETE') {
+      const id = String((req.query && req.query.id) || '').trim();
+      if (!id) return res.status(400).json({ ok: false, error: 'Missing inquiry id.' });
+      const { inquiries } = await readInquiries();
+      const next = inquiries.filter((item) => item.id !== id);
+      await saveInquiries(next);
+      return res.status(200).json({ ok: true, inquiries: next });
+    }
+
+    res.setHeader('Allow', 'GET, POST, PUT, PATCH, DELETE');
+    return res.status(405).json({ ok: false, error: 'Method not allowed.' });
+  } catch (err) {
+    console.error('[api/inquiries]', err);
+    return res.status(500).json({ ok: false, error: err.message || 'Internal server error.' });
+  }
+}

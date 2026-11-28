@@ -1,0 +1,118 @@
+import crypto from 'node:crypto';
+import { list, put } from '@vercel/blob';
+
+const CONTENT_PATH = 'cms/site-content.json';
+const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio']);
+
+function safeCompare(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !b.length) return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function checkAuth(req) {
+  const expected = process.env.ADMIN_PASSWORD || '';
+  if (!expected) {
+    return { ok: false, status: 503, error: 'ADMIN_PASSWORD is not configured in Vercel Environment Variables.' };
+  }
+  const provided = String(req.headers['x-admin-password'] || '');
+  if (!safeCompare(provided, expected)) {
+    return { ok: false, status: 401, error: 'Incorrect admin password.' };
+  }
+  return { ok: true };
+}
+
+async function readContentFromBlob() {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    return { configured: false, content: {} };
+  }
+  const { blobs } = await list({ prefix: CONTENT_PATH, limit: 5 });
+  const manifest = blobs.find((b) => b.pathname === CONTENT_PATH) || blobs[0];
+  if (!manifest) {
+    return { configured: true, content: {} };
+  }
+  const resp = await fetch(`${manifest.url}?t=${Date.now()}`, { cache: 'no-store' });
+  if (!resp.ok) {
+    return { configured: true, content: {} };
+  }
+  const data = await resp.json();
+  return { configured: true, content: data && typeof data === 'object' ? data : {} };
+}
+
+async function saveContentToBlob(content) {
+  await put(CONTENT_PATH, JSON.stringify(content, null, 2), {
+    access: 'public',
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: 'application/json',
+  });
+  return content;
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
+  try {
+    if (req.method === 'GET') {
+      const { configured, content } = await readContentFromBlob();
+      return res.status(200).json({ ok: true, configured, content });
+    }
+
+    const auth = checkAuth(req);
+    if (!auth.ok) {
+      return res.status(auth.status).json({ ok: false, error: auth.error });
+    }
+
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      return res.status(503).json({
+        ok: false,
+        error: 'BLOB_READ_WRITE_TOKEN is not configured. Connect a Vercel Blob store in your Vercel Dashboard.',
+      });
+    }
+
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+
+    if (req.method === 'PUT' || req.method === 'POST') {
+      const { content } = await readContentFromBlob();
+      const next = { ...content };
+
+      if (body.section && ALLOWED_SECTIONS.has(body.section)) {
+        next[body.section] = body.data;
+      } else if (body.content && typeof body.content === 'object') {
+        for (const key of ALLOWED_SECTIONS) {
+          if (body.content[key] !== undefined) {
+            next[key] = body.content[key];
+          }
+        }
+      } else {
+        return res.status(400).json({ ok: false, error: 'Provide a valid section or content payload.' });
+      }
+
+      next.updatedAt = new Date().toISOString();
+      await saveContentToBlob(next);
+      return res.status(200).json({ ok: true, content: next });
+    }
+
+    if (req.method === 'DELETE') {
+      const section = String((req.query && req.query.section) || '').trim();
+      const { content } = await readContentFromBlob();
+      const next = { ...content };
+      if (section && ALLOWED_SECTIONS.has(section)) {
+        delete next[section];
+      } else {
+        for (const key of ALLOWED_SECTIONS) delete next[key];
+      }
+      next.updatedAt = new Date().toISOString();
+      await saveContentToBlob(next);
+      return res.status(200).json({ ok: true, content: next });
+    }
+
+    res.setHeader('Allow', 'GET, POST, PUT, DELETE');
+    return res.status(405).json({ ok: false, error: 'Method not allowed.' });
+  } catch (err) {
+    console.error('[api/content]', err);
+    return res.status(500).json({ ok: false, error: err.message || 'Internal server error.' });
+  }
+}

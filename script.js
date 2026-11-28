@@ -49,7 +49,7 @@
     if (drawerThemeToggle) {
       drawerThemeToggle.innerHTML = d
         ? `<span>${isNight ? d.theme.drawerToDay : d.theme.drawerToNight}</span>`
-        : (isNight ? '<span>☀️ Switch to Daylight</span>' : '<span>🌙 Switch to Night Glow</span>');
+        : (isNight ? '<span>Switch to Daylight</span>' : '<span>Switch to Night Glow</span>');
     }
   }
 
@@ -676,7 +676,7 @@
     if (!hotspotCard) return;
     const piece = DIORAMAS[activePieceKey];
     const d = getDict();
-    const locPiece = d && d.creations && d.creations.pieces[activePieceKey];
+    const locPiece = (!piece || !piece._fromCms) && d && d.creations && d.creations.pieces[activePieceKey];
     const total = piece ? piece.hotspots.length : 4;
     let idx = 0;
     if (piece) {
@@ -863,33 +863,72 @@
       mainImg.style.opacity = '0.35';
       setTimeout(() => {
         mainImg.src = angle.src;
-        mainImg.alt = `${piece.name} — ${angle.label}`;
+        const altLabel = angle.label || angle.labelEn || angle.labelVi || '';
+        mainImg.alt = altLabel ? `${piece.name} — ${altLabel}` : piece.name;
         mainImg.style.opacity = '1';
       }, 140);
     }
 
-    // Update info (localized if dictionary loaded)
+    // Update info (localized if dictionary loaded, or CMS bilingual fields)
     const d = getDict();
-    const locPiece = d && d.creations && d.creations.pieces[pieceKey];
-    pieceEdition.textContent = locPiece ? locPiece.edition : piece.edition;
-    pieceName.textContent = locPiece ? locPiece.name : piece.name;
-    pieceStory.textContent = locPiece ? locPiece.story : piece.story;
-    pieceEtsyBtn.href = piece.etsyUrl;
-    const specsList = locPiece ? locPiece.specs : piece.specs;
+    const isVi = currentLang === 'vi';
+    const locPiece = !piece._fromCms && d && d.creations && d.creations.pieces[pieceKey];
+    pieceEdition.textContent = piece._fromCms
+      ? (isVi ? (piece.editionVi || piece.editionEn || 'ĐỘC BẢN 1 / 1') : (piece.editionEn || piece.editionVi || 'EDITION 1 OF 1'))
+      : (locPiece ? locPiece.edition : piece.edition);
+    pieceName.textContent = piece._fromCms
+      ? (isVi ? (piece.nameVi || piece.nameEn) : (piece.nameEn || piece.nameVi))
+      : (locPiece ? locPiece.name : piece.name);
+    pieceStory.textContent = piece._fromCms
+      ? (isVi ? (piece.storyVi || piece.storyEn) : (piece.storyEn || piece.storyVi))
+      : (locPiece ? locPiece.story : piece.story);
+    pieceEtsyBtn.href = piece.etsyUrl || 'https://www.etsy.com/shop/PeachyByGiang';
+
+    const pieceLeadTime = document.getElementById('piece-lead-time');
+    if (pieceLeadTime) {
+      const defaultLead = (d && d.creations && d.creations.defaultLeadTime) || 'READY TO SHIP IN 3–5 DAYS · HANDMADE 1 OF 1';
+      const customLead = piece._fromCms
+        ? (isVi ? (piece.leadTimeVi || piece.leadTimeEn) : (piece.leadTimeEn || piece.leadTimeVi))
+        : '';
+      pieceLeadTime.textContent = (customLead || defaultLead).toUpperCase();
+    }
+
+    const statusBadge = document.querySelector('#creations .status-badge');
+    if (statusBadge) {
+      const isAdopted = piece.status === 'adopted';
+      statusBadge.classList.toggle('is-adopted', isAdopted);
+      const badgeText = isAdopted
+        ? (isVi ? 'ĐÃ CÓ CHỦ · 1 OF 1' : 'ADOPTED · SOLD')
+        : (d && d.creations ? d.creations.available : 'AVAILABLE ON ETSY');
+      statusBadge.innerHTML = `<span class="pulse-dot"></span> ${badgeText}`;
+    }
+
+    const specsList = piece._fromCms
+      ? (piece.specs || []).map((s) => ({
+          label: isVi ? (s.labelVi || s.labelEn || s.label || '') : (s.labelEn || s.labelVi || s.label || ''),
+          value: isVi ? (s.valueVi || s.valueEn || s.value || '') : (s.valueEn || s.valueVi || s.value || ''),
+        }))
+      : (locPiece ? locPiece.specs : piece.specs);
     pieceSpecs.innerHTML = specsList
       .map((s) => `<li><small>${s.label}</small><strong>${s.value}</strong></li>`)
       .join('');
 
-    // Render thumbnails (supports 3 or 4 columns smoothly)
+    // Render thumbnails (balanced 2-4 columns per row regardless of count)
     thumbStrip.innerHTML = '';
-    thumbStrip.style.gridTemplateColumns = `repeat(${piece.angles.length}, 1fr)`;
+    const thumbCols = Math.min(4, Math.max(2, piece.angles.length));
+    thumbStrip.style.gridTemplateColumns = `repeat(${thumbCols}, 1fr)`;
     piece.angles.forEach((ang, idx) => {
-      const angLabel = locPiece && locPiece.angles[idx] ? locPiece.angles[idx] : ang.label;
+      const angLabel = piece._fromCms
+        ? (isVi ? (ang.labelVi || ang.labelEn || ang.label || '') : (ang.labelEn || ang.labelVi || ang.label || ''))
+        : (locPiece && locPiece.angles[idx] ? locPiece.angles[idx] : ang.label);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `thumb-btn${idx === angleIdx ? ' is-active' : ''}`;
       if (ang.type === 'video') {
-        btn.innerHTML = `<img src="${ang.poster}" alt="${angLabel}" class="is-portrait-thumb" loading="lazy" /><em class="thumb-play-badge" aria-hidden="true">▶</em><span class="mono">${angLabel}</span>`;
+        const posterHtml = ang.poster
+          ? `<img src="${ang.poster}" alt="${angLabel}" class="is-portrait-thumb" loading="lazy" />`
+          : `<video src="${ang.src}#t=0.2" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;"></video>`;
+        btn.innerHTML = `${posterHtml}<em class="thumb-play-badge" aria-hidden="true">▶</em><span class="mono">${angLabel}</span>`;
       } else {
         btn.innerHTML = `<img src="${ang.src}" alt="${angLabel}" loading="lazy" /><span class="mono">${angLabel}</span>`;
       }
@@ -899,7 +938,7 @@
 
     // Render hotspots only on primary overview angle (idx === 0)
     hotspotsLayer.innerHTML = '';
-    if (angleIdx === 0) {
+    if (angleIdx === 0 && piece.hotspots && piece.hotspots.length) {
       piece.hotspots.forEach((spot, i) => {
         const pin = document.createElement('button');
         pin.type = 'button';
@@ -907,7 +946,8 @@
         pin.dataset.id = spot.id;
         pin.style.left = `${spot.x}%`;
         pin.style.top = `${spot.y}%`;
-        pin.setAttribute('aria-label', `Inspect ${spot.title}`);
+        const spotTitle = piece._fromCms ? (isVi ? (spot.titleVi || spot.titleEn) : (spot.titleEn || spot.titleVi)) : spot.title;
+        pin.setAttribute('aria-label', `Inspect ${spotTitle}`);
         pin.textContent = spot.id;
         pin.addEventListener('click', () => showHotspot(spot));
         hotspotsLayer.appendChild(pin);
@@ -1256,13 +1296,122 @@
     });
   }
 
+  const copyBriefBtn = document.getElementById('copy-custom-brief');
+  const copyBriefFeedback = document.getElementById('copy-brief-feedback');
+  if (copyBriefBtn) {
+    copyBriefBtn.addEventListener('click', async () => {
+      const d = getDict();
+      const isVi = currentLang === 'vi';
+      const pieceInfo = (d && d.custom && d.custom.pieces && d.custom.pieces[activeCustomPiece]) || {};
+      const pieceTitle = pieceInfo.name || activeCustomPiece;
+      const activeSwatch = document.querySelector('.swatch-btn.is-active');
+      const finishKey = (activeSwatch && activeSwatch.dataset.finish) || 'cream';
+      const finishLabels = isVi
+        ? { cream: 'Gỗ kem ấm', midnight: 'Xanh đêm', oak: 'Gỗ sồi ấm' }
+        : { cream: 'Warm Cream Wood', midnight: 'Midnight Blue', oak: 'Cottage Oak' };
+      const finishText = finishLabels[finishKey] || finishKey;
+      const plaqueText = (customNameInput && customNameInput.value.trim()) || (isVi ? '(chưa nhập)' : '(none)');
+
+      const briefText = isVi
+        ? `Chào Giang, mình muốn đặt làm riêng tại Peachy Tiny Studio:\n- Tác phẩm: ${pieceTitle}\n- Màu nền bảng gỗ: ${finishText}\n- Tên khắc ánh vàng: ${plaqueText}`
+        : `Hi Giang, I'd love to request a personalized piece from Peachy Tiny Studio:\n- Piece: ${pieceTitle}\n- Backplate finish: ${finishText}\n- Engraved gold name: ${plaqueText}`;
+
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(briefText);
+          copied = true;
+        }
+      } catch (_) {}
+
+      if (!copied) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = briefText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          copied = true;
+        } catch (_) {}
+      }
+
+      if (copyBriefFeedback) {
+        copyBriefFeedback.textContent = (d && d.custom && d.custom.copyBriefSuccess)
+          || (isVi
+            ? 'Đã sao chép! Dán trực tiếp vào tin nhắn Etsy hoặc Instagram cho Giang nhé.'
+            : 'Copied! Paste into Etsy or Instagram DM for Giang.');
+        clearTimeout(copyBriefBtn._fbTimer);
+        copyBriefBtn._fbTimer = setTimeout(() => {
+          copyBriefFeedback.textContent = '';
+        }, 4200);
+      }
+    });
+  }
+
+  async function submitStudioInquiry(payload) {
+    const record = {
+      id: `inq_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      source: payload.source === 'custom' ? 'custom' : 'contact',
+      name: String(payload.name || '').trim(),
+      email: String(payload.email || '').trim(),
+      topic: String(payload.topic || '').trim(),
+      piece: String(payload.piece || '').trim(),
+      finish: String(payload.finish || '').trim(),
+      plaqueName: String(payload.plaqueName || '').trim(),
+      message: String(payload.message || '').trim(),
+      replied: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      const res = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record),
+      });
+      if (res.ok) return true;
+    } catch (_) {}
+
+    // Local preview fallback (when /api/inquiries is not running on static localhost)
+    try {
+      const raw = localStorage.getItem('peachy-local-inquiries');
+      const list = raw ? JSON.parse(raw) : [];
+      const next = Array.isArray(list) ? list : [];
+      next.unshift(record);
+      localStorage.setItem('peachy-local-inquiries', JSON.stringify(next.slice(0, 200)));
+    } catch (_) {}
+    return true;
+  }
+
   const customInquiryForm = document.getElementById('custom-inquiry-form');
   const customFeedback = document.getElementById('custom-feedback');
   if (customInquiryForm) {
-    customInquiryForm.addEventListener('submit', (e) => {
+    customInquiryForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const d = getDict();
-      customFeedback.textContent = d ? d.custom.feedbackSuccess : '✨ Thank you! Your custom request has been noted. Giang will reply within 24–48 hours.';
+      const activeSwatch = document.querySelector('.swatch-btn.is-active');
+      const finishKey = (activeSwatch && activeSwatch.dataset.finish) || 'cream';
+      const inqNameEl = document.getElementById('inq-name');
+      const inqEmailEl = document.getElementById('inq-email');
+      const inqIdeaEl = document.getElementById('inq-idea');
+      const submitBtn = customInquiryForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      await submitStudioInquiry({
+        source: 'custom',
+        name: inqNameEl ? inqNameEl.value : '',
+        email: inqEmailEl ? inqEmailEl.value : '',
+        piece: activeCustomPiece,
+        finish: finishKey,
+        plaqueName: inqPlaque ? inqPlaque.value : '',
+        message: inqIdeaEl ? inqIdeaEl.value : '',
+      });
+
+      if (submitBtn) submitBtn.disabled = false;
+      customFeedback.textContent = d ? d.custom.feedbackSuccess : 'Thank you! Your custom request has been noted. Giang will reply within 24–48 hours.';
       customInquiryForm.reset();
       setTimeout(() => {
         if (customModal.open) customModal.close();
@@ -1391,15 +1540,30 @@
 
   const contactForm = document.getElementById('contact-form');
   const contactName = document.getElementById('contact-name');
+  const contactEmail = document.getElementById('contact-email');
+  const contactTopic = document.getElementById('contact-topic');
+  const contactMessage = document.getElementById('contact-message');
   const contactFeedback = document.getElementById('contact-feedback');
   if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const sender = (contactName && contactName.value.trim()) || 'friend';
+      const submitBtn = contactForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      await submitStudioInquiry({
+        source: 'contact',
+        name: sender,
+        email: contactEmail ? contactEmail.value : '',
+        topic: contactTopic ? contactTopic.value : '',
+        message: contactMessage ? contactMessage.value : '',
+      });
+
+      if (submitBtn) submitBtn.disabled = false;
       const d = getDict();
       contactFeedback.textContent = d && d.contact
         ? d.contact.feedbackSuccess(sender)
-        : `✨ Thank you, ${sender}! Your message has been received. Giang will reply within 24 hours.`;
+        : `Thank you, ${sender}! Your message has been received. Giang will reply within 24 hours.`;
       contactForm.reset();
     });
   }
@@ -1409,17 +1573,17 @@
      ------------------------------------------------------------------------ */
   const STUDIO_PHOTOS = [
     {
-      src: './assets/studio-02.jpg',
+      src: './assets/studio-02.webp',
       alt: 'Sunlit window corner of Peachy Tiny Studio with paint jars and graduation bear',
       caption: 'The sunlit window corner — paint jars, daydreams, and morning skies.',
     },
     {
-      src: './assets/studio-03.jpg',
+      src: './assets/studio-03.webp',
       alt: 'Golden hour sunlight across Giang’s clay crafting desk with tiny sunflowers and books',
       caption: 'Golden hour on the crafting desk — tiny clay sunflowers, books, and quiet focus.',
     },
     {
-      src: './assets/studio-01.jpg',
+      src: './assets/studio-01.webp',
       alt: 'Blue sky and clouds seen from Peachy Tiny Studio desk window',
       caption: 'Looking up between sculpting hours — a calm breath under blue clouds.',
     },
@@ -1447,7 +1611,9 @@
     }, 150);
 
     const d = getDict();
-    const locCaption = d && d.studio && d.studio.photos[activeStudioIndex] ? d.studio.photos[activeStudioIndex].caption : item.caption;
+    const isVi = currentLang === 'vi';
+    const cmsCaption = item._fromCms ? (isVi ? (item.captionVi || item.captionEn) : (item.captionEn || item.captionVi)) : '';
+    const locCaption = cmsCaption || (d && d.studio && d.studio.photos[activeStudioIndex] ? d.studio.photos[activeStudioIndex].caption : item.caption);
     if (studioCounter) studioCounter.textContent = `0${activeStudioIndex + 1} / 0${STUDIO_PHOTOS.length}`;
     if (studioCaptionText) studioCaptionText.textContent = locCaption;
 
@@ -1551,7 +1717,7 @@
 
     // Header & Drawer Nav
     const navLinks = document.querySelectorAll('.pill-nav .nav-link');
-    const navKeys = ['creations', 'craft', 'custom', 'story'];
+    const navKeys = ['creations', 'craft', 'custom', 'story', 'journal'];
     navLinks.forEach((el, i) => {
       if (d.nav[navKeys[i]]) el.textContent = d.nav[navKeys[i]];
     });
@@ -1559,7 +1725,7 @@
     if (headerEtsySpan) headerEtsySpan.textContent = d.nav.visitEtsy;
 
     const drawerLinks = document.querySelectorAll('#mobile-drawer .drawer-link');
-    const drawerKeys = ['creations', 'craft', 'drawerCustom', 'drawerDragon', 'drawerGiang'];
+    const drawerKeys = ['creations', 'craft', 'drawerCustom', 'drawerDragon', 'drawerGiang', 'drawerJournal'];
     drawerLinks.forEach((el, i) => {
       if (d.nav[drawerKeys[i]]) el.textContent = d.nav[drawerKeys[i]];
     });
@@ -1589,9 +1755,9 @@
     setText('#creations .section-kicker', d.creations.kicker);
     setHtml('#creations .section-title', d.creations.titleHtml);
     const tabShrine = document.querySelector('.piece-tab[data-piece="shrine"]');
-    if (tabShrine) tabShrine.innerHTML = `<span class="mono">01</span> ${d.creations.tabShrine}`;
+    if (tabShrine) tabShrine.innerHTML = `<span class="mono">01</span> <span class="piece-tab-label">${d.creations.tabShrine}</span>`;
     const tabCottage = document.querySelector('.piece-tab[data-piece="cottage"]');
-    if (tabCottage) tabCottage.innerHTML = `<span class="mono">02</span> ${d.creations.tabCottage}`;
+    if (tabCottage) tabCottage.innerHTML = `<span class="mono">02</span> <span class="piece-tab-label">${d.creations.tabCottage}</span>`;
     const statusBadge = document.querySelector('#creations .status-badge');
     if (statusBadge) statusBadge.innerHTML = `<span class="pulse-dot"></span> ${d.creations.available}`;
     const adoptSpan = document.querySelector('#piece-etsy-btn span:first-child');
@@ -1654,7 +1820,9 @@
     }
     const reqSpan = document.querySelector('#open-custom-modal span:first-child');
     if (reqSpan) reqSpan.textContent = d.custom.ctaRequest;
-    const msgEtsySpan = document.querySelector('.custom-cta-row .btn-outline span:first-child');
+    const copyBriefSpan = document.getElementById('copy-custom-brief-text');
+    if (copyBriefSpan && d.custom.copyBriefBtn) copyBriefSpan.textContent = d.custom.copyBriefBtn;
+    const msgEtsySpan = document.querySelector('.custom-cta-row a.btn-outline span:first-child');
     if (msgEtsySpan) msgEtsySpan.textContent = d.custom.ctaEtsy;
     const perksWrap = document.querySelector('.custom-perks');
     if (perksWrap) perksWrap.innerHTML = d.custom.perks.map((p) => `<span>${p}</span>`).join('');
@@ -1762,6 +1930,10 @@
       }
     }
 
+    if (typeof window.__applyCmsContent === 'function') {
+      window.__applyCmsContent();
+    }
+
     if (typeof window.ScrollTrigger !== 'undefined') {
       ScrollTrigger.refresh();
     }
@@ -1847,6 +2019,7 @@
       { id: 'custom', href: '#custom' },
       { id: 'story', href: '#story' },
       { id: 'studio', href: '#story' },
+      { id: 'journal', href: '#journal' },
     ];
     const navLinks = document.querySelectorAll('.pill-nav .nav-link');
     if ('IntersectionObserver' in window && navLinks.length) {
@@ -2130,7 +2303,7 @@
       {
         id: 'seed_studio_corner',
         mediaType: 'image',
-        mediaUrl: './assets/studio-02.jpg',
+        mediaUrl: './assets/studio-02.webp',
         tag: 'Studio Note',
         date: '2026-11-18',
         captionVi: 'Một buổi chiều nắng nghiêng qua khung cửa sổ nhỏ — nơi mấy hũ màu acrylic, đất sét mềm và chú gấu tốt nghiệp cùng nhau tạo nên những góc nhỏ phát sáng.',
@@ -2198,7 +2371,10 @@
 
     function renderGrid() {
       const d = getDict();
-      const filtered = allPosts.filter((p) => activeFilter === 'all' || p.mediaType === activeFilter);
+      const visiblePosts = allPosts
+        .filter((p) => !p.hidden)
+        .sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || String(b.date || '').localeCompare(String(a.date || '')));
+      const filtered = visiblePosts.filter((p) => activeFilter === 'all' || p.mediaType === activeFilter);
       const slice = filtered.slice(0, visibleLimit);
 
       if (!slice.length) {
@@ -2222,11 +2398,12 @@
               : `<video src="${escapeHtml(post.mediaUrl)}#t=0.2" muted playsinline preload="metadata"></video><span class="journal-play-pill" aria-hidden="true">▶</span>`)
           : `<img src="${escapeHtml(post.mediaUrl)}" alt="${escapeHtml(post.tag || 'Studio photo')}" loading="lazy" />`;
 
+        const pinPrefix = post.pinned ? (currentLang === 'vi' ? '[GHIM] ' : '[PINNED] ') : '';
         card.innerHTML = `
           <div class="journal-card-media">${mediaHtml}</div>
           <div class="journal-card-body">
             <div class="journal-card-meta mono">
-              <span class="journal-tag-pill">${escapeHtml(post.tag || 'STUDIO NOTE')}</span>
+              <span class="journal-tag-pill">${pinPrefix}${escapeHtml(post.tag || 'STUDIO NOTE')}</span>
               <span>${escapeHtml(post.date || '')}</span>
             </div>
             <p class="journal-card-caption">${escapeHtml(caption)}</p>
@@ -2269,17 +2446,255 @@
       });
     }
 
-    // Immediate render with local demo posts + seeds, then hydrate from /api/journal on Vercel
+    // Immediate render with local demo posts (or seeds if never initialized), then hydrate from /api/journal on Vercel
+    const hasLocalInit = (() => {
+      try { return localStorage.getItem('peachy-local-journal') !== null; } catch (_) { return false; }
+    })();
     const localPosts = getLocalDemoPosts();
-    allPosts = localPosts.length ? [...localPosts, ...SEED_POSTS] : [...SEED_POSTS];
+    allPosts = hasLocalInit ? localPosts : [...SEED_POSTS];
     renderGrid();
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'peachy-local-journal') {
+        allPosts = getLocalDemoPosts();
+        renderGrid();
+      }
+    });
 
     fetch('/api/journal', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data && data.ok && Array.isArray(data.posts) && data.posts.length > 0) {
+        if (data && data.ok && Array.isArray(data.posts) && (data.posts.length > 0 || data.initialized)) {
           allPosts = data.posts;
           renderGrid();
+        }
+      })
+      .catch(() => {});
+  }
+
+  /* ------------------------------------------------------------------------
+     9D. Live CMS Content Hydration (Creations 02, Next Story 07, FAQ 08, Maker 05)
+     ------------------------------------------------------------------------ */
+  function initCmsContent() {
+    let cmsData = {};
+
+    function readLocalCms() {
+      try {
+        const raw = localStorage.getItem('peachy-local-cms');
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyCmsContent() {
+      const isVi = currentLang === 'vi';
+
+      // 1. Creations (02 / Available for Adoption)
+      if (Array.isArray(cmsData.creations) && cmsData.creations.length > 0) {
+        const tablist = document.querySelector('#creations .piece-tabs');
+        const keys = [];
+        Object.keys(DIORAMAS).forEach((k) => delete DIORAMAS[k]);
+
+        cmsData.creations.forEach((item, idx) => {
+          const key = item.id || `piece_${idx + 1}`;
+          keys.push(key);
+          DIORAMAS[key] = {
+            _fromCms: true,
+            id: key,
+            status: item.status === 'adopted' ? 'adopted' : 'available',
+            nameEn: item.nameEn || item.nameVi || 'Untitled Piece',
+            nameVi: item.nameVi || item.nameEn || 'Tác phẩm thủ công',
+            name: item.nameEn || item.nameVi || 'Untitled Piece',
+            editionEn: item.editionEn || 'EDITION 1 OF 1',
+            editionVi: item.editionVi || 'ĐỘC BẢN 1 / 1',
+            leadTimeEn: item.leadTimeEn || '',
+            leadTimeVi: item.leadTimeVi || '',
+            storyEn: item.storyEn || item.storyVi || '',
+            storyVi: item.storyVi || item.storyEn || '',
+            etsyUrl: item.etsyUrl || 'https://www.etsy.com/shop/PeachyByGiang',
+            specs: Array.isArray(item.specs) ? item.specs : [],
+            angles: Array.isArray(item.angles) && item.angles.length
+              ? item.angles
+              : [{ src: './assets/shrine-main.webp', labelEn: 'Main View', labelVi: 'Góc Chính' }],
+            hotspots: Array.isArray(item.hotspots)
+              ? item.hotspots.map((h, hi) => ({
+                  id: String(hi + 1).padStart(2, '0'),
+                  x: Number(h.x) || 50,
+                  y: Number(h.y) || 50,
+                  titleEn: h.titleEn || h.titleVi || '',
+                  titleVi: h.titleVi || h.titleEn || '',
+                  descEn: h.descEn || h.descVi || '',
+                  descVi: h.descVi || h.descEn || '',
+                  title: isVi ? (h.titleVi || h.titleEn || '') : (h.titleEn || h.titleVi || ''),
+                  desc: isVi ? (h.descVi || h.descEn || '') : (h.descEn || h.descVi || ''),
+                }))
+              : [],
+          };
+        });
+
+        if (!DIORAMAS[activePieceKey]) {
+          activePieceKey = keys[0];
+          activeAngleIndex = 0;
+        }
+
+        if (tablist) {
+          tablist.innerHTML = '';
+          keys.forEach((key, idx) => {
+            const p = DIORAMAS[key];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `piece-tab${key === activePieceKey ? ' is-active' : ''}`;
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', String(key === activePieceKey));
+            btn.dataset.piece = key;
+            const label = isVi ? p.nameVi : p.nameEn;
+            btn.innerHTML = `<span class="mono">${String(idx + 1).padStart(2, '0')}</span> <span class="piece-tab-label">${escapeHtml(label)}</span>`;
+            btn.addEventListener('click', () => {
+              tablist.querySelectorAll('.piece-tab').forEach((t) => {
+                t.classList.remove('is-active');
+                t.setAttribute('aria-selected', 'false');
+              });
+              btn.classList.add('is-active');
+              btn.setAttribute('aria-selected', 'true');
+              renderGallery(key, 0);
+            });
+            tablist.appendChild(btn);
+          });
+        }
+
+        renderGallery(activePieceKey, activeAngleIndex, { preserveVideo: true });
+      }
+
+      // 2. Next Story Coming Soon (07 / #waitlist)
+      if (cmsData.nextStory && typeof cmsData.nextStory === 'object') {
+        const ns = cmsData.nextStory;
+        const waitlistSec = document.getElementById('waitlist');
+        if (waitlistSec) {
+          const shouldHide = ns.visible === false;
+          waitlistSec.classList.toggle('is-hidden', shouldHide);
+          if (shouldHide && dragonVideo && !dragonVideo.paused) {
+            dragonVideo.pause();
+          }
+        }
+        if (ns.videoUrl && dragonVideo && dragonVideo.getAttribute('src') !== ns.videoUrl) {
+          dragonVideo.setAttribute('src', ns.videoUrl);
+          dragonVideo.load();
+        }
+        const badge = isVi ? (ns.badgeVi || ns.badgeEn) : (ns.badgeEn || ns.badgeVi);
+        if (badge) setText('#waitlist .media-badge-inline', badge);
+        const title = isVi ? (ns.titleVi || ns.titleEn) : (ns.titleEn || ns.titleVi);
+        if (title) setText('#waitlist .section-title', title);
+        const desc = isVi ? (ns.descVi || ns.descEn) : (ns.descEn || ns.descVi);
+        if (desc) setText('.waitlist-desc', desc);
+        const ctaText = isVi ? (ns.ctaLabelVi || ns.ctaLabelEn) : (ns.ctaLabelEn || ns.ctaLabelVi);
+        if (ctaText) setText('#waitlist-follow-label', ctaText);
+        if (ns.ctaUrl) {
+          const ctaLink = document.querySelector('#waitlist a.btn-primary');
+          if (ctaLink) ctaLink.href = ns.ctaUrl;
+        }
+      }
+
+      // 3. Collector FAQ (08 / #faq-list)
+      if (Array.isArray(cmsData.faq) && cmsData.faq.length > 0) {
+        const faqList = document.getElementById('faq-list');
+        if (faqList) {
+          faqList.innerHTML = cmsData.faq
+            .map((item, idx) => {
+              const q = isVi ? (item.qVi || item.qEn) : (item.qEn || item.qVi);
+              const a = isVi ? (item.aVi || item.aEn) : (item.aEn || item.aVi);
+              return `
+                <details class="faq-item"${idx === 0 ? ' open' : ''}>
+                  <summary>
+                    <span>${escapeHtml(q)}</span>
+                    <span class="faq-plus" aria-hidden="true">+</span>
+                  </summary>
+                  <p>${escapeHtml(a)}</p>
+                </details>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      // 4. Meet the Maker (05 / #story)
+      if (cmsData.maker && typeof cmsData.maker === 'object') {
+        const mk = cmsData.maker;
+        if (mk.photoUrl) {
+          const portraitImg = document.querySelector('#story .arch-portrait img');
+          if (portraitImg) portraitImg.src = mk.photoUrl;
+        }
+        const tag = isVi ? (mk.tagVi || mk.tagEn) : (mk.tagEn || mk.tagVi);
+        if (tag) setText('.maker-tag', tag);
+        const title = isVi ? (mk.titleVi || mk.titleEn) : (mk.titleEn || mk.titleVi);
+        if (title) setText('#story .section-title', title);
+        const quote = isVi ? (mk.quoteVi || mk.quoteEn) : (mk.quoteEn || mk.quoteVi);
+        if (quote) setText('.maker-quote', quote);
+        const sign = isVi ? (mk.signVi || mk.signEn) : (mk.signEn || mk.signVi);
+        if (sign) setText('.maker-sign', sign);
+        const pills = document.querySelectorAll('#story .social-pills a');
+        if (pills[0] && mk.etsyUrl) pills[0].href = mk.etsyUrl;
+        if (pills[1] && mk.igUrl) pills[1].href = mk.igUrl;
+        if (pills[2] && mk.threadsUrl) pills[2].href = mk.threadsUrl;
+      }
+
+      // 5. Tiny Studio Corner (06 / #studio)
+      if (cmsData.studio && typeof cmsData.studio === 'object' && Array.isArray(cmsData.studio.photos) && cmsData.studio.photos.length) {
+        cmsData.studio.photos.slice(0, STUDIO_PHOTOS.length).forEach((ph, idx) => {
+          if (!ph) return;
+          STUDIO_PHOTOS[idx] = {
+            _fromCms: true,
+            src: ph.src || STUDIO_PHOTOS[idx].src,
+            alt: ph.thumbEn || ph.thumbVi || STUDIO_PHOTOS[idx].alt,
+            captionEn: ph.captionEn || ph.captionVi || STUDIO_PHOTOS[idx].caption,
+            captionVi: ph.captionVi || ph.captionEn || STUDIO_PHOTOS[idx].caption,
+            thumbEn: ph.thumbEn || ph.thumbVi || '',
+            thumbVi: ph.thumbVi || ph.thumbEn || '',
+          };
+          const thumbBtn = studioThumbs[idx];
+          if (thumbBtn) {
+            const img = thumbBtn.querySelector('img');
+            const span = thumbBtn.querySelector('span');
+            if (img && ph.src) img.src = ph.src;
+            if (span) {
+              const tLabel = isVi ? (ph.thumbVi || ph.thumbEn) : (ph.thumbEn || ph.thumbVi);
+              if (tLabel) span.textContent = tLabel;
+            }
+          }
+        });
+        showStudioPhoto(activeStudioIndex);
+      }
+    }
+
+    window.__applyCmsContent = applyCmsContent;
+
+    cmsData = readLocalCms();
+    if (Object.keys(cmsData).length > 0) {
+      applyCmsContent();
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'peachy-local-cms') {
+        cmsData = readLocalCms();
+        applyCmsContent();
+      }
+    });
+
+    fetch('/api/content', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.ok && data.content && Object.keys(data.content).length > 0) {
+          cmsData = data.content;
+          applyCmsContent();
         }
       })
       .catch(() => {});
@@ -2292,6 +2707,7 @@
 
     applyLanguage(currentLang);
     initStudioJournal();
+    initCmsContent();
     initScrollReveals();
     initMicroAnimations();
     runIntroPreloader();

@@ -1,0 +1,672 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = __dirname;
+
+/* ==========================================================================
+   Lightweight .env loader (no external dependencies, isolated per project)
+   ========================================================================== */
+function loadEnvFile() {
+  const envPath = path.join(ROOT_DIR, '.env');
+  if (!fs.existsSync(envPath)) return;
+  const raw = fs.readFileSync(envPath, 'utf8');
+  for (const line of raw.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIdx = trimmed.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const key = trimmed.slice(0, eqIdx).trim();
+    let val = trimmed.slice(eqIdx + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"')) ||
+      (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1);
+    }
+    if (process.env[key] === undefined) {
+      process.env[key] = val;
+    }
+  }
+}
+
+loadEnvFile();
+
+const PORT = Number(process.env.PORT || 3100);
+const HOST = process.env.HOST || '127.0.0.1';
+const DATA_ROOT = process.env.PEACHY_DATA_DIR
+  ? path.resolve(process.env.PEACHY_DATA_DIR)
+  : path.join(ROOT_DIR, 'storage');
+const DATA_DIR = path.join(DATA_ROOT, 'data');
+const UPLOADS_DIR = path.join(DATA_ROOT, 'uploads');
+const MAX_UPLOAD_BYTES = Math.max(1, Number(process.env.MAX_UPLOAD_MB || 50)) * 1024 * 1024;
+const MAX_JSON_BYTES = 2 * 1024 * 1024;
+
+const POSTS_FILE = path.join(DATA_DIR, 'posts.json');
+const CONTENT_FILE = path.join(DATA_DIR, 'site-content.json');
+const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
+const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio']);
+
+const UPLOAD_MIME_EXT = {
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'video/mp4': '.mp4',
+  'video/quicktime': '.mov',
+  'video/webm': '.webm',
+};
+
+const STATIC_MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.mov': 'video/quicktime',
+  '.webm': 'video/webm',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+const PUBLIC_ROOT_FILES = new Set([
+  'index.html',
+  'admin.html',
+  'styles.css',
+  'script.js',
+  'i18n.js',
+  'admin.js',
+]);
+
+async function ensureStorageDirs() {
+  await fsp.mkdir(DATA_DIR, { recursive: true });
+  await fsp.mkdir(UPLOADS_DIR, { recursive: true });
+}
+
+/* ==========================================================================
+   Helpers: Auth, JSON I/O, Safe Path Resolution
+   ========================================================================== */
+function safeCompare(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !b.length) return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function checkAuth(req) {
+  const expected = process.env.ADMIN_PASSWORD || '';
+  if (!expected) {
+    return {
+      ok: false,
+      status: 503,
+      error: 'ADMIN_PASSWORD chưa được cấu hình trong file .env trên VPS.',
+    };
+  }
+  const provided = String(req.headers['x-admin-password'] || '');
+  if (!safeCompare(provided, expected)) {
+    return { ok: false, status: 401, error: 'Sai mật khẩu quản trị.' };
+  }
+  return { ok: true };
+}
+
+function sendJson(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  });
+  res.end(body);
+}
+
+async function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MAX_JSON_BYTES) {
+        reject(new Error('JSON payload too large.'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      try {
+        const text = Buffer.concat(chunks).toString('utf8').trim();
+        resolve(text ? JSON.parse(text) : {});
+      } catch (_) {
+        reject(new Error('Invalid JSON payload.'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+async function readJsonFile(filePath, fallback) {
+  try {
+    const raw = await fsp.readFile(filePath, 'utf8');
+    return { exists: true, data: JSON.parse(raw) };
+  } catch (err) {
+    if (err && err.code === 'ENOENT') {
+      return { exists: false, data: fallback };
+    }
+    throw err;
+  }
+}
+
+async function writeJsonFile(filePath, data) {
+  await ensureStorageDirs();
+  const tmpPath = `${filePath}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+  await fsp.writeFile(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+  await fsp.rename(tmpPath, filePath);
+}
+
+function sortPosts(posts) {
+  return [...posts].sort((a, b) => {
+    const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+    if (pinDiff !== 0) return pinDiff;
+    return String(b.date || '').localeCompare(String(a.date || ''));
+  });
+}
+
+function resolveInside(baseDir, relPath) {
+  const normalized = path.normalize(relPath).replace(/^([/\\])+/, '');
+  const resolved = path.resolve(baseDir, normalized);
+  if (resolved !== baseDir && !resolved.startsWith(baseDir + path.sep)) {
+    return null;
+  }
+  return resolved;
+}
+
+function sanitizeFolder(raw) {
+  const parts = String(raw || 'cms/media')
+    .split('/')
+    .map((p) => p.replace(/[^a-zA-Z0-9_-]/g, ''))
+    .filter(Boolean)
+    .slice(0, 3);
+  return parts.length ? parts.join('/') : 'media';
+}
+
+/* ==========================================================================
+   API Handlers (100% compatible with Peachy frontend & /admin)
+   ========================================================================== */
+async function handleJournalApi(req, res, urlObj) {
+  if (req.method === 'GET') {
+    const { exists, data } = await readJsonFile(POSTS_FILE, []);
+    const all = Array.isArray(data) ? sortPosts(data) : [];
+    const includeHidden = urlObj.searchParams.get('all') === '1';
+    const posts = includeHidden ? all : all.filter((p) => !p.hidden);
+    return sendJson(res, 200, {
+      ok: true,
+      runtime: 'vps',
+      configured: true,
+      initialized: exists,
+      posts,
+    });
+  }
+
+  const auth = checkAuth(req);
+  if (!auth.ok) return sendJson(res, auth.status, { ok: false, error: auth.error });
+
+  if (req.method === 'POST' && urlObj.searchParams.get('action') === 'verify') {
+    return sendJson(res, 200, {
+      ok: true,
+      runtime: 'vps',
+      blobConfigured: true,
+    });
+  }
+
+  const body = req.method === 'DELETE' ? {} : await readJsonBody(req);
+
+  if (req.method === 'POST') {
+    const mediaUrl = String(body.mediaUrl || '').trim();
+    const mediaType = body.mediaType === 'video' ? 'video' : 'image';
+    const captionVi = String(body.captionVi || '').trim().slice(0, 800);
+    const captionEn = String(body.captionEn || '').trim().slice(0, 800);
+    const tag = String(body.tag || 'Studio Note').trim().slice(0, 40);
+    const date = String(body.date || new Date().toISOString().slice(0, 10)).trim().slice(0, 20);
+    const pinned = Boolean(body.pinned);
+    const hidden = Boolean(body.hidden);
+
+    if (!mediaUrl || (!captionVi && !captionEn)) {
+      return sendJson(res, 400, { ok: false, error: 'Media URL and at least one caption are required.' });
+    }
+
+    const { data } = await readJsonFile(POSTS_FILE, []);
+    const existing = Array.isArray(data) ? data : [];
+    const newPost = {
+      id: `post_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+      mediaUrl,
+      mediaType,
+      captionVi: captionVi || captionEn,
+      captionEn: captionEn || captionVi,
+      tag,
+      date,
+      pinned,
+      hidden,
+      createdAt: new Date().toISOString(),
+    };
+
+    const sorted = sortPosts([newPost, ...existing]);
+    await writeJsonFile(POSTS_FILE, sorted);
+    return sendJson(res, 201, { ok: true, post: newPost, posts: sorted });
+  }
+
+  if (req.method === 'PUT' || req.method === 'PATCH') {
+    const id = String(body.id || urlObj.searchParams.get('id') || '').trim();
+    if (!id) return sendJson(res, 400, { ok: false, error: 'Missing post id.' });
+
+    const { data } = await readJsonFile(POSTS_FILE, []);
+    const posts = Array.isArray(data) ? data : [];
+    const idx = posts.findIndex((p) => p.id === id);
+    if (idx === -1) return sendJson(res, 404, { ok: false, error: 'Post not found.' });
+
+    const cur = posts[idx];
+    const nextMediaUrl = body.mediaUrl ? String(body.mediaUrl).trim() : cur.mediaUrl;
+    const nextMediaType = body.mediaType ? (body.mediaType === 'video' ? 'video' : 'image') : cur.mediaType;
+    const nextCaptionVi = body.captionVi !== undefined ? String(body.captionVi).trim().slice(0, 800) : cur.captionVi;
+    const nextCaptionEn = body.captionEn !== undefined ? String(body.captionEn).trim().slice(0, 800) : cur.captionEn;
+
+    const updatedPost = {
+      ...cur,
+      mediaUrl: nextMediaUrl,
+      mediaType: nextMediaType,
+      captionVi: nextCaptionVi || nextCaptionEn || cur.captionVi,
+      captionEn: nextCaptionEn || nextCaptionVi || cur.captionEn,
+      tag: body.tag !== undefined ? String(body.tag).trim().slice(0, 40) : cur.tag,
+      date: body.date !== undefined ? String(body.date).trim().slice(0, 20) : cur.date,
+      pinned: body.pinned !== undefined ? Boolean(body.pinned) : Boolean(cur.pinned),
+      hidden: body.hidden !== undefined ? Boolean(body.hidden) : Boolean(cur.hidden),
+      updatedAt: new Date().toISOString(),
+    };
+
+    const nextList = [...posts];
+    nextList[idx] = updatedPost;
+    const sorted = sortPosts(nextList);
+    await writeJsonFile(POSTS_FILE, sorted);
+    return sendJson(res, 200, { ok: true, post: updatedPost, posts: sorted });
+  }
+
+  if (req.method === 'DELETE') {
+    const id = String(urlObj.searchParams.get('id') || '').trim();
+    if (!id) return sendJson(res, 400, { ok: false, error: 'Missing post id.' });
+
+    const { data } = await readJsonFile(POSTS_FILE, []);
+    const posts = Array.isArray(data) ? data : [];
+    const target = posts.find((p) => p.id === id);
+    if (!target) return sendJson(res, 404, { ok: false, error: 'Post not found.' });
+
+    const nextList = sortPosts(posts.filter((p) => p.id !== id));
+    await writeJsonFile(POSTS_FILE, nextList);
+
+    if (typeof target.mediaUrl === 'string' && target.mediaUrl.startsWith('/uploads/')) {
+      const targetFile = resolveInside(UPLOADS_DIR, target.mediaUrl.slice('/uploads/'.length));
+      if (targetFile) {
+        fsp.unlink(targetFile).catch(() => {});
+      }
+    }
+
+    return sendJson(res, 200, { ok: true, posts: nextList });
+  }
+
+  return sendJson(res, 405, { ok: false, error: 'Method not allowed.' });
+}
+
+async function handleContentApi(req, res, urlObj) {
+  if (req.method === 'GET') {
+    const { data } = await readJsonFile(CONTENT_FILE, {});
+    const content = data && typeof data === 'object' ? data : {};
+    return sendJson(res, 200, { ok: true, runtime: 'vps', configured: true, content });
+  }
+
+  const auth = checkAuth(req);
+  if (!auth.ok) return sendJson(res, auth.status, { ok: false, error: auth.error });
+
+  if (req.method === 'PUT' || req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const { data } = await readJsonFile(CONTENT_FILE, {});
+    const next = data && typeof data === 'object' ? { ...data } : {};
+
+    if (body.section && ALLOWED_SECTIONS.has(body.section)) {
+      next[body.section] = body.data;
+    } else if (body.content && typeof body.content === 'object') {
+      for (const key of ALLOWED_SECTIONS) {
+        if (body.content[key] !== undefined) next[key] = body.content[key];
+      }
+    } else {
+      return sendJson(res, 400, { ok: false, error: 'Provide a valid section or content payload.' });
+    }
+
+    next.updatedAt = new Date().toISOString();
+    await writeJsonFile(CONTENT_FILE, next);
+    return sendJson(res, 200, { ok: true, content: next });
+  }
+
+  if (req.method === 'DELETE') {
+    const section = String(urlObj.searchParams.get('section') || '').trim();
+    const { data } = await readJsonFile(CONTENT_FILE, {});
+    const next = data && typeof data === 'object' ? { ...data } : {};
+    if (section && ALLOWED_SECTIONS.has(section)) {
+      delete next[section];
+    } else {
+      for (const key of ALLOWED_SECTIONS) delete next[key];
+    }
+    next.updatedAt = new Date().toISOString();
+    await writeJsonFile(CONTENT_FILE, next);
+    return sendJson(res, 200, { ok: true, content: next });
+  }
+
+  return sendJson(res, 405, { ok: false, error: 'Method not allowed.' });
+}
+
+async function handleInquiriesApi(req, res, urlObj) {
+  if (req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const name = String(body.name || '').trim().slice(0, 120);
+    const email = String(body.email || '').trim().slice(0, 160);
+    const message = String(body.message || '').trim().slice(0, 2000);
+    const source = body.source === 'custom' ? 'custom' : 'contact';
+    const topic = String(body.topic || '').trim().slice(0, 80);
+    const piece = String(body.piece || '').trim().slice(0, 80);
+    const finish = String(body.finish || '').trim().slice(0, 40);
+    const plaqueName = String(body.plaqueName || '').trim().slice(0, 60);
+
+    if (!name || !email || !message) {
+      return sendJson(res, 400, { ok: false, error: 'Name, email, and message are required.' });
+    }
+
+    const { data } = await readJsonFile(INQUIRIES_FILE, []);
+    const inquiries = Array.isArray(data) ? data : [];
+    const entry = {
+      id: `inq_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+      source,
+      name,
+      email,
+      topic,
+      piece,
+      finish,
+      plaqueName,
+      message,
+      replied: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    const next = [entry, ...inquiries].slice(0, 300);
+    await writeJsonFile(INQUIRIES_FILE, next);
+    return sendJson(res, 201, { ok: true, stored: true, inquiry: entry });
+  }
+
+  const auth = checkAuth(req);
+  if (!auth.ok) return sendJson(res, auth.status, { ok: false, error: auth.error });
+
+  if (req.method === 'GET') {
+    const { data } = await readJsonFile(INQUIRIES_FILE, []);
+    const inquiries = Array.isArray(data) ? data : [];
+    return sendJson(res, 200, { ok: true, configured: true, inquiries });
+  }
+
+  if (req.method === 'PUT' || req.method === 'PATCH') {
+    const body = await readJsonBody(req);
+    const id = String(body.id || urlObj.searchParams.get('id') || '').trim();
+    if (!id) return sendJson(res, 400, { ok: false, error: 'Missing inquiry id.' });
+    const { data } = await readJsonFile(INQUIRIES_FILE, []);
+    const inquiries = Array.isArray(data) ? data : [];
+    const next = inquiries.map((item) =>
+      item.id === id
+        ? { ...item, replied: body.replied !== undefined ? Boolean(body.replied) : !item.replied }
+        : item
+    );
+    await writeJsonFile(INQUIRIES_FILE, next);
+    return sendJson(res, 200, { ok: true, inquiries: next });
+  }
+
+  if (req.method === 'DELETE') {
+    const id = String(urlObj.searchParams.get('id') || '').trim();
+    if (!id) return sendJson(res, 400, { ok: false, error: 'Missing inquiry id.' });
+    const { data } = await readJsonFile(INQUIRIES_FILE, []);
+    const inquiries = Array.isArray(data) ? data : [];
+    const next = inquiries.filter((item) => item.id !== id);
+    await writeJsonFile(INQUIRIES_FILE, next);
+    return sendJson(res, 200, { ok: true, inquiries: next });
+  }
+
+  return sendJson(res, 405, { ok: false, error: 'Method not allowed.' });
+}
+
+async function handleUploadApi(req, res, urlObj) {
+  if (req.method !== 'POST') {
+    return sendJson(res, 405, { ok: false, error: 'Method not allowed.' });
+  }
+
+  const auth = checkAuth(req);
+  if (!auth.ok) return sendJson(res, auth.status, { ok: false, error: auth.error });
+
+  const mime = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+  const extFromMime = UPLOAD_MIME_EXT[mime];
+  if (!extFromMime) {
+    return sendJson(res, 400, {
+      ok: false,
+      error: `Định dạng tệp không được hỗ trợ (${mime || 'unknown'}). Chỉ hỗ trợ JPG, PNG, WebP, GIF, MP4, MOV, WebM.`,
+    });
+  }
+
+  const contentLength = Number(req.headers['content-length'] || 0);
+  if (contentLength > MAX_UPLOAD_BYTES) {
+    return sendJson(res, 413, {
+      ok: false,
+      error: `Tệp vượt quá giới hạn ${Math.round(MAX_UPLOAD_BYTES / 1048576)} MB.`,
+    });
+  }
+
+  const folder = sanitizeFolder(req.headers['x-upload-folder'] || urlObj.searchParams.get('folder'));
+  const rawName = String(urlObj.searchParams.get('filename') || 'media').replace(/\.[^.]+$/, '');
+  const safeBase = rawName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'media';
+  const fileName = `${Date.now()}-${crypto.randomBytes(3).toString('hex')}-${safeBase}${extFromMime}`;
+  const relPath = path.posix.join(folder, fileName);
+  const destPath = resolveInside(UPLOADS_DIR, relPath);
+  if (!destPath) return sendJson(res, 400, { ok: false, error: 'Invalid upload path.' });
+
+  await fsp.mkdir(path.dirname(destPath), { recursive: true });
+
+  await new Promise((resolve, reject) => {
+    let totalBytes = 0;
+    let aborted = false;
+    const out = fs.createWriteStream(destPath);
+
+    const fail = (err) => {
+      if (aborted) return;
+      aborted = true;
+      out.destroy();
+      fsp.unlink(destPath).catch(() => {});
+      reject(err);
+    };
+
+    req.on('data', (chunk) => {
+      totalBytes += chunk.length;
+      if (totalBytes > MAX_UPLOAD_BYTES) {
+        req.destroy();
+        fail(new Error(`Tệp vượt quá giới hạn ${Math.round(MAX_UPLOAD_BYTES / 1048576)} MB.`));
+      }
+    });
+    req.on('error', fail);
+    out.on('error', fail);
+    out.on('finish', resolve);
+    req.pipe(out);
+  });
+
+  return sendJson(res, 200, {
+    ok: true,
+    url: `/uploads/${relPath}`,
+  });
+}
+
+/* ==========================================================================
+   Static File Server (Allowlisted Paths + HTTP 206 Range Support for Video)
+   ========================================================================== */
+function resolvePublicStaticFile(pathname) {
+  let cleanPath = pathname;
+  try {
+    cleanPath = decodeURIComponent(pathname);
+  } catch (_) {
+    return null;
+  }
+
+  if (cleanPath === '/' || cleanPath === '/index.html') {
+    return path.join(ROOT_DIR, 'index.html');
+  }
+  if (cleanPath === '/admin' || cleanPath === '/admin/' || cleanPath === '/admin.html') {
+    return path.join(ROOT_DIR, 'admin.html');
+  }
+
+  const trimmed = cleanPath.replace(/^\/+/, '');
+  if (PUBLIC_ROOT_FILES.has(trimmed)) {
+    return path.join(ROOT_DIR, trimmed);
+  }
+  if (trimmed.startsWith('assets/')) {
+    return resolveInside(path.join(ROOT_DIR, 'assets'), trimmed.slice('assets/'.length));
+  }
+  if (trimmed.startsWith('uploads/')) {
+    return resolveInside(UPLOADS_DIR, trimmed.slice('uploads/'.length));
+  }
+  return null;
+}
+
+async function serveStatic(req, res, pathname) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Method Not Allowed');
+    return;
+  }
+
+  const filePath = resolvePublicStaticFile(pathname);
+  if (!filePath) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not Found');
+    return;
+  }
+
+  let stat;
+  try {
+    stat = await fsp.stat(filePath);
+    if (!stat.isFile()) throw new Error('Not a file');
+  } catch (_) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not Found');
+    return;
+  }
+
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType = STATIC_MIME[ext] || 'application/octet-stream';
+  const cacheControl =
+    ext === '.html'
+      ? 'no-cache'
+      : ext === '.js' || ext === '.css'
+        ? 'public, max-age=3600'
+        : 'public, max-age=2592000';
+
+  const rangeHeader = req.headers.range;
+  if (rangeHeader && stat.size > 0) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+    if (match) {
+      let start = match[1] ? Number(match[1]) : 0;
+      let end = match[2] ? Number(match[2]) : stat.size - 1;
+      if (!match[1] && match[2]) {
+        start = Math.max(0, stat.size - Number(match[2]));
+        end = stat.size - 1;
+      }
+      if (start >= stat.size || end >= stat.size || start > end) {
+        res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
+        res.end();
+        return;
+      }
+
+      res.writeHead(206, {
+        'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': end - start + 1,
+        'Content-Type': contentType,
+        'Cache-Control': cacheControl,
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      fs.createReadStream(filePath, { start, end }).pipe(res);
+      return;
+    }
+  }
+
+  res.writeHead(200, {
+    'Content-Type': contentType,
+    'Content-Length': stat.size,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': cacheControl,
+  });
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
+  fs.createReadStream(filePath).pipe(res);
+}
+
+/* ==========================================================================
+   Server Boot
+   ========================================================================== */
+const server = http.createServer(async (req, res) => {
+  try {
+    const urlObj = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    const pathname = urlObj.pathname;
+
+    if (pathname === '/health') {
+      return sendJson(res, 200, { ok: true, service: 'peachy-tiny-studio', runtime: 'vps' });
+    }
+    if (pathname === '/api/journal') {
+      return await handleJournalApi(req, res, urlObj);
+    }
+    if (pathname === '/api/content') {
+      return await handleContentApi(req, res, urlObj);
+    }
+    if (pathname === '/api/inquiries') {
+      return await handleInquiriesApi(req, res, urlObj);
+    }
+    if (pathname === '/api/upload') {
+      return await handleUploadApi(req, res, urlObj);
+    }
+
+    return await serveStatic(req, res, pathname);
+  } catch (err) {
+    console.error('[server]', err);
+    if (!res.headersSent) {
+      const status = err && String(err.message).includes('vượt quá') ? 413 : 500;
+      return sendJson(res, status, { ok: false, error: err.message || 'Internal server error.' });
+    }
+    res.destroy();
+  }
+});
+
+ensureStorageDirs()
+  .then(() => {
+    server.listen(PORT, HOST, () => {
+      console.log(`Peachy Tiny Studio running at http://${HOST}:${PORT}`);
+      console.log(`Isolated storage directory: ${DATA_ROOT}`);
+    });
+  })
+  .catch((err) => {
+    console.error('Failed to initialize storage:', err);
+    process.exit(1);
+  });
