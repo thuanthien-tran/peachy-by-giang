@@ -149,11 +149,12 @@ const DEFAULT_MAKER = {
   titleVi: 'Nặn nên những thế giới nhỏ để chữa lành đứa trẻ bên trong.',
   quoteEn: '“Whenever reality feels a bit too loud and overwhelming, my little desk becomes a quiet sanctuary. Shaping tiny lanterns, sleepy cats, and gentle dragons out of clay is my favorite way to slow down—and I hope each piece brings that same soft calm into your home.”',
   quoteVi: '“Mỗi khi thế giới ngoài kia trở nên quá ồn ào và vội vã, góc bàn nhỏ này là chốn trú ẩn bình yên của mình. Tự tay nặn từng chiếc đèn lồng, chú mèo ngái ngủ hay chú rồng nhỏ là cách mình sống chậm lại — và mong mỗi tác phẩm cũng mang chút dịu dàng ấy đến ngôi nhà của bạn.”',
-  signEn: '— Giang, Peachy Tiny Studio (Vietnam)',
-  signVi: '— Giang, Peachy Tiny Studio (Việt Nam)',
+  signEn: '— Giang, Peachy By Giang (Vietnam)',
+  signVi: '— Giang, Peachy By Giang (Việt Nam)',
   etsyUrl: 'https://www.etsy.com/shop/PeachyByGiang',
   igUrl: 'https://www.instagram.com/peachy.tinystudio',
   threadsUrl: 'https://www.threads.net/@peachy.tinystudio',
+  email: 'giangpeachy@gmail.com',
 };
 
 const DEFAULT_STUDIO_PHOTOS = [
@@ -1091,6 +1092,7 @@ function renderMakerEditor() {
   $('m-etsy').value = mk.etsyUrl || '';
   $('m-ig').value = mk.igUrl || '';
   $('m-threads').value = mk.threadsUrl || '';
+  $('m-email').value = mk.email || 'giangpeachy@gmail.com';
   $('m-preview').innerHTML = `<img src="${escapeHtml(makerPhotoUrl)}" alt="Giang portrait" />`;
 }
 
@@ -1128,6 +1130,7 @@ $('maker-form').addEventListener('submit', async (e) => {
       etsyUrl: $('m-etsy').value.trim(),
       igUrl: $('m-ig').value.trim(),
       threadsUrl: $('m-threads').value.trim(),
+      email: $('m-email').value.trim() || 'giangpeachy@gmail.com',
     });
     setStatus($('m-status'), 'Đã cập nhật hồ sơ Meet Giang!', false, 'story');
   } catch (err) {
@@ -1279,6 +1282,7 @@ if ($('s-reset-btn')) {
    ========================================================================== */
 let inquiriesList = [];
 let inboxFilter = 'all';
+let inboxSearchQuery = '';
 
 function formatInquiryDate(iso) {
   if (!iso) return '';
@@ -1296,6 +1300,30 @@ function formatInquiryDate(iso) {
   }
 }
 
+function getFilteredInquiries() {
+  const q = inboxSearchQuery.trim().toLowerCase();
+  return inquiriesList.filter((item) => {
+    if (inboxFilter === 'unread' && item.replied) return false;
+    if (inboxFilter === 'custom' && item.source !== 'custom') return false;
+    if (inboxFilter === 'contact' && item.source === 'custom') return false;
+    if (!q) return true;
+    const hay = [
+      item.name,
+      item.email,
+      item.topic,
+      item.piece,
+      item.finish,
+      item.plaqueName,
+      item.message,
+      item.note,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return hay.includes(q);
+  });
+}
+
 function updateInboxBadge() {
   const badge = $('inbox-badge');
   if (!badge) return;
@@ -1306,18 +1334,23 @@ function updateInboxBadge() {
 
 function renderInbox() {
   const wrap = $('inbox-list');
+  const summaryEl = $('inbox-summary');
   if (!wrap) return;
   updateInboxBadge();
 
-  const visibleList = inboxFilter === 'unread'
-    ? inquiriesList.filter((item) => !item.replied)
-    : inquiriesList;
+  const visibleList = getFilteredInquiries();
+  const unreadCount = inquiriesList.filter((item) => !item.replied).length;
+  if (summaryEl) {
+    summaryEl.textContent = `Đang hiển thị ${visibleList.length} / ${inquiriesList.length} tin nhắn · ${unreadCount} chưa trả lời`;
+  }
 
   if (!visibleList.length) {
     wrap.innerHTML = `<p style="color:var(--muted); font-size:0.86rem;">${
-      inboxFilter === 'unread'
-        ? 'Không còn tin nhắn chưa trả lời nào.'
-        : 'Chưa có tin nhắn liên hệ hoặc yêu cầu đặt riêng nào từ khách hàng.'
+      inboxSearchQuery.trim()
+        ? 'Không tìm thấy khách hàng nào khớp với từ khóa.'
+        : inboxFilter === 'unread'
+          ? 'Không còn tin nhắn chưa trả lời nào.'
+          : 'Chưa có tin nhắn liên hệ hoặc yêu cầu đặt riêng nào từ khách hàng.'
     }</p>`;
     return;
   }
@@ -1333,8 +1366,8 @@ function renderInbox() {
       if (item.plaqueName) details.push(`Tên khắc vàng: "${item.plaqueName}"`);
       const mailSubject = encodeURIComponent(
         isCustom
-          ? `Peachy Tiny Studio — Phản hồi yêu cầu đặt riêng (${item.plaqueName || item.piece || 'Custom'})`
-          : 'Peachy Tiny Studio — Phản hồi tin nhắn liên hệ'
+          ? `Peachy By Giang — Phản hồi yêu cầu đặt riêng (${item.plaqueName || item.piece || 'Custom'})`
+          : 'Peachy By Giang — Phản hồi tin nhắn liên hệ'
       );
 
       return `
@@ -1351,6 +1384,10 @@ function renderInbox() {
           </div>
           <div class="inbox-meta">${escapeHtml(formatInquiryDate(item.createdAt))}${details.length ? ` · ${escapeHtml(details.join(' · '))}` : ''}</div>
           <div class="inbox-msg">${escapeHtml(item.message || '(Không có lời nhắn)')}</div>
+          <div class="inbox-note-row">
+            <input type="text" data-inq-note="${escapeHtml(item.id)}" value="${escapeHtml(item.note || '')}" placeholder="Ghi chú nội bộ của Giang (vd: Đã báo giá, chốt đơn Etsy...)" />
+            <button type="button" class="btn-sm" data-inq-save-note="${escapeHtml(item.id)}">Lưu ghi chú</button>
+          </div>
           <div class="item-actions">
             ${item.email ? `<a class="btn-sm" href="mailto:${escapeHtml(item.email)}?subject=${mailSubject}" style="text-decoration:none;">Trả lời qua Email</a>` : ''}
             <button type="button" class="btn-sm${item.replied ? ' is-on' : ''}" data-inq-toggle="${escapeHtml(item.id)}" data-inq-replied="${item.replied ? '1' : '0'}">${item.replied ? 'Đánh dấu chưa trả lời' : 'Đánh dấu đã trả lời'}</button>
@@ -1361,6 +1398,13 @@ function renderInbox() {
     })
     .join('');
 
+  wrap.querySelectorAll('[data-inq-save-note]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.inqSaveNote;
+      const input = wrap.querySelector(`[data-inq-note="${CSS.escape(id)}"]`);
+      saveInquiryNote(id, input ? input.value : '');
+    });
+  });
   wrap.querySelectorAll('[data-inq-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
       toggleInquiryReplied(btn.dataset.inqToggle, btn.dataset.inqReplied !== '1');
@@ -1369,6 +1413,72 @@ function renderInbox() {
   wrap.querySelectorAll('[data-inq-del]').forEach((btn) => {
     btn.addEventListener('click', () => deleteInquiry(btn.dataset.inqDel));
   });
+}
+
+async function saveInquiryNote(id, note) {
+  const cleanNote = String(note || '').trim().slice(0, 1000);
+  if (!apiAvailable) {
+    const target = inquiriesList.find((item) => item.id === id);
+    if (target) target.note = cleanNote;
+    writeLocalStorage('peachy-local-inquiries', inquiriesList);
+    renderInbox();
+    setStatus($('inbox-status'), 'Đã lưu ghi chú nội bộ.');
+    return;
+  }
+  try {
+    const res = await fetch('/api/inquiries', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPassword },
+      body: JSON.stringify({ id, note: cleanNote }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Lỗi lưu ghi chú');
+    inquiriesList = Array.isArray(data.inquiries) ? data.inquiries : [];
+    renderInbox();
+    setStatus($('inbox-status'), 'Đã lưu ghi chú nội bộ.');
+  } catch (err) {
+    setStatus($('inbox-status'), err.message, true);
+  }
+}
+
+function escapeCsvCell(val) {
+  let str = String(val ?? '').replace(/\r?\n/g, ' ');
+  if (/^[=+\-@]/.test(str)) str = `'${str}`;
+  return `"${str.replace(/"/g, '""')}"`;
+}
+
+function exportInboxCsv() {
+  const rows = getFilteredInquiries();
+  if (!rows.length) {
+    setStatus($('inbox-status'), 'Không có dữ liệu phù hợp để xuất CSV.', true);
+    return;
+  }
+  const headers = ['Thời gian', 'Nguồn', 'Họ tên', 'Email', 'Chủ đề / Tác phẩm', 'Màu gỗ', 'Tên khắc vàng', 'Lời nhắn', 'Trạng thái', 'Ghi chú nội bộ'];
+  const lines = [headers.map(escapeCsvCell).join(',')];
+  rows.forEach((item) => {
+    lines.push([
+      formatInquiryDate(item.createdAt),
+      item.source === 'custom' ? 'Đặt làm riêng (04)' : 'Liên hệ (09)',
+      item.name || '',
+      item.email || '',
+      item.piece || item.topic || '',
+      item.finish || '',
+      item.plaqueName || '',
+      item.message || '',
+      item.replied ? 'Đã trả lời' : 'Chưa trả lời',
+      item.note || '',
+    ].map(escapeCsvCell).join(','));
+  });
+  const blob = new Blob([`\uFEFF${lines.join('\n')}`], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `peachy-inquiries-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  setStatus($('inbox-status'), `Đã xuất ${rows.length} dòng ra file CSV.`);
 }
 
 async function loadInquiries() {
@@ -1441,21 +1551,25 @@ async function deleteInquiry(id) {
   }
 }
 
-if ($('inbox-filter-all') && $('inbox-filter-unread')) {
-  const syncFilterBtns = () => {
-    $('inbox-filter-all').classList.toggle('is-on', inboxFilter === 'all');
-    $('inbox-filter-unread').classList.toggle('is-on', inboxFilter === 'unread');
-  };
-  $('inbox-filter-all').addEventListener('click', () => {
-    inboxFilter = 'all';
-    syncFilterBtns();
+document.querySelectorAll('[data-inbox-filter]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    inboxFilter = btn.dataset.inboxFilter || 'all';
+    document.querySelectorAll('[data-inbox-filter]').forEach((b) => {
+      b.classList.toggle('is-on', b === btn);
+    });
     renderInbox();
   });
-  $('inbox-filter-unread').addEventListener('click', () => {
-    inboxFilter = 'unread';
-    syncFilterBtns();
+});
+
+if ($('inbox-search')) {
+  $('inbox-search').addEventListener('input', (e) => {
+    inboxSearchQuery = e.target.value;
     renderInbox();
   });
+}
+
+if ($('inbox-export-csv')) {
+  $('inbox-export-csv').addEventListener('click', exportInboxCsv);
 }
 
 if ($('inbox-refresh-btn')) {
@@ -1471,15 +1585,156 @@ window.addEventListener('storage', (e) => {
   }
 });
 
-function openWorkspace() {
-  $('auth-section').classList.add('is-hidden');
-  $('cms-workspace').classList.remove('is-hidden');
-  if (apiAvailable) $('logout-btn').classList.remove('is-hidden');
-  hydrateAllTabs();
+const AUTH_GREETINGS = [
+  'Hello cô gái xinh đẹp nhất Trái Đất 🌎',
+  'Hello cô em xinh tươi!',
+  'Cơm nước gì chưa người đẹp?',
+  'Hi cô chủ nhỏ dễ thương!',
+  'Hello Bà Đậu Tikiu!',
+];
+
+function applyRandomAuthGreeting() {
+  const el = $('auth-greeting');
+  if (!el) return;
+  let lastIdx = -1;
+  try {
+    lastIdx = Number(sessionStorage.getItem('peachy-last-greeting'));
+  } catch (_) {}
+  let nextIdx = Math.floor(Math.random() * AUTH_GREETINGS.length);
+  if (AUTH_GREETINGS.length > 1 && nextIdx === lastIdx) {
+    nextIdx = (nextIdx + 1 + Math.floor(Math.random() * (AUTH_GREETINGS.length - 1))) % AUTH_GREETINGS.length;
+  }
+  try { sessionStorage.setItem('peachy-last-greeting', String(nextIdx)); } catch (_) {}
+  el.textContent = AUTH_GREETINGS[nextIdx];
 }
 
-async function verifyAndLogin(password) {
-  setStatus($('login-status'), 'Đang kiểm tra mật khẩu...');
+let authParticlesRaf = null;
+function startAuthParticles() {
+  const canvas = $('auth-particles');
+  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (authParticlesRaf) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const resize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const count = Math.min(28, Math.max(14, Math.floor(window.innerWidth / 55)));
+  const dots = Array.from({ length: count }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: 1.1 + Math.random() * 2.1,
+    vx: (Math.random() - 0.5) * 0.28,
+    vy: -0.14 - Math.random() * 0.34,
+    phase: Math.random() * Math.PI * 2,
+  }));
+
+  const tick = () => {
+    if ($('auth-section').classList.contains('is-hidden')) {
+      authParticlesRaf = null;
+      return;
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const d of dots) {
+      d.x += d.vx;
+      d.y += d.vy;
+      d.phase += 0.025;
+      if (d.y < -12) {
+        d.y = canvas.height + 12;
+        d.x = Math.random() * canvas.width;
+      }
+      if (d.x < -12) d.x = canvas.width + 12;
+      if (d.x > canvas.width + 12) d.x = -12;
+
+      const alpha = 0.2 + ((Math.sin(d.phase) + 1) / 2) * 0.55;
+      const grad = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r * 3.4);
+      grad.addColorStop(0, `rgba(255, 224, 152, ${alpha.toFixed(2)})`);
+      grad.addColorStop(1, 'rgba(244, 185, 90, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r * 3.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    authParticlesRaf = requestAnimationFrame(tick);
+  };
+  authParticlesRaf = requestAnimationFrame(tick);
+}
+
+function triggerAuthShake() {
+  const shell = $('auth-shell');
+  if (!shell) return;
+  shell.classList.remove('is-shaking');
+  void shell.offsetWidth;
+  shell.classList.add('is-shaking');
+}
+
+function getSavedAdminPass() {
+  try {
+    return localStorage.getItem('peachy-admin-pass') || sessionStorage.getItem('peachy-admin-pass') || '';
+  } catch (_) {
+    return '';
+  }
+}
+
+function saveAdminPass(password, persist) {
+  try {
+    localStorage.removeItem('peachy-admin-pass');
+    sessionStorage.removeItem('peachy-admin-pass');
+    if (persist) {
+      localStorage.setItem('peachy-admin-pass', password);
+    } else {
+      sessionStorage.setItem('peachy-admin-pass', password);
+    }
+  } catch (_) {}
+}
+
+function clearSavedAdminPass() {
+  try {
+    localStorage.removeItem('peachy-admin-pass');
+    sessionStorage.removeItem('peachy-admin-pass');
+  } catch (_) {}
+}
+
+if ($('toggle-pass-btn') && $('admin-pass-input')) {
+  $('toggle-pass-btn').addEventListener('click', () => {
+    const input = $('admin-pass-input');
+    const btn = $('toggle-pass-btn');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? 'Ẩn' : 'Hiện';
+    btn.setAttribute('aria-pressed', String(show));
+    input.focus();
+  });
+}
+
+function openWorkspace(withTransition = false) {
+  const shell = $('auth-shell');
+  const finish = () => {
+    if (shell) shell.classList.remove('is-unlocking');
+    $('auth-section').classList.add('is-hidden');
+    $('cms-workspace').classList.remove('is-hidden');
+    if (apiAvailable) $('logout-btn').classList.remove('is-hidden');
+    hydrateAllTabs();
+  };
+  if (withTransition && shell && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    shell.classList.add('is-unlocking');
+    setTimeout(finish, 240);
+  } else {
+    finish();
+  }
+}
+
+async function verifyAndLogin(password, isAutoRestore = false) {
+  const loginBtn = $('login-btn');
+  if (loginBtn) {
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Đang xác thực...';
+  }
+  setStatus($('login-status'), isAutoRestore ? 'Đang khôi phục phiên đăng nhập...' : 'Đang kiểm tra mật khẩu...');
   try {
     const res = await fetch('/api/journal?action=verify', {
       method: 'POST',
@@ -1489,33 +1744,52 @@ async function verifyAndLogin(password) {
     if (!res.ok || !data.ok) throw new Error(data.error || 'Sai mật khẩu quản trị.');
     adminPassword = password;
     if (data.runtime === 'vps') serverRuntime = 'vps';
-    try { sessionStorage.setItem('peachy-admin-pass', password); } catch (_) {}
+    const remember = $('remember-pass') ? $('remember-pass').checked : false;
+    saveAdminPass(password, isAutoRestore ? Boolean(localStorage.getItem('peachy-admin-pass')) : remember);
     setStatus($('login-status'), '');
     if (serverRuntime !== 'vps' && !data.blobConfigured) {
       $('env-banner').innerHTML = '<strong>Chưa gắn Vercel Blob Storage:</strong> Hãy vào Vercel Dashboard → Storage → Create Blob Store và kết nối với dự án.';
       $('env-banner').classList.remove('is-hidden');
     }
-    openWorkspace();
+    openWorkspace(!isAutoRestore);
   } catch (err) {
-    setStatus($('login-status'), err.message, true);
+    if (isAutoRestore) {
+      clearSavedAdminPass();
+      setStatus($('login-status'), '');
+    } else {
+      triggerAuthShake();
+      setStatus($('login-status'), err.message, true);
+    }
+  } finally {
+    if (loginBtn) {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Mở không gian quản trị';
+    }
   }
 }
 
 $('login-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  verifyAndLogin($('admin-pass-input').value.trim());
+  verifyAndLogin($('admin-pass-input').value.trim(), false);
 });
 
 $('logout-btn').addEventListener('click', () => {
   adminPassword = '';
-  try { sessionStorage.removeItem('peachy-admin-pass'); } catch (_) {}
+  clearSavedAdminPass();
   $('cms-workspace').classList.add('is-hidden');
   $('logout-btn').classList.add('is-hidden');
   $('auth-section').classList.remove('is-hidden');
   $('admin-pass-input').value = '';
+  setStatus($('login-status'), '');
+  applyRandomAuthGreeting();
+  startAuthParticles();
 });
 
 (async function boot() {
+  const connPill = $('auth-conn-pill');
+  const connLabel = $('auth-conn-label');
+  applyRandomAuthGreeting();
+  startAuthParticles();
   try {
     const probe = await fetch('/api/journal', { cache: 'no-store' });
     const ct = probe.headers.get('content-type') || '';
@@ -1523,13 +1797,16 @@ $('logout-btn').addEventListener('click', () => {
       const probeData = await probe.json();
       apiAvailable = true;
       serverRuntime = probeData && probeData.runtime === 'vps' ? 'vps' : 'vercel';
-      const saved = sessionStorage.getItem('peachy-admin-pass');
-      if (saved) verifyAndLogin(saved);
+      if (connLabel) connLabel.textContent = serverRuntime === 'vps' ? 'Hệ thống sẵn sàng' : 'Cloud sẵn sàng';
+      const saved = getSavedAdminPass();
+      if (saved) verifyAndLogin(saved, true);
       return;
     }
   } catch (_) {}
 
   apiAvailable = false;
+  if (connPill) connPill.classList.add('is-local');
+  if (connLabel) connLabel.textContent = 'Chế độ xem thử Local';
   $('env-banner').innerHTML = '<strong>Chế độ xem thử Local:</strong> Toàn bộ thao tác Thêm / Sửa / Xóa / Chấm Pin được lưu tạm vào trình duyệt để bạn test ngay trên <code>localhost:8765</code> (lưu ý: trang chủ đang có 2 ngôn ngữ EN & VI, hãy sửa đúng ngôn ngữ bạn đang xem). Khi chạy qua <strong>server Node.js trên VPS</strong>, dữ liệu và ảnh upload sẽ lưu trực tiếp vào thư mục <code>storage/</code> trên server.';
   $('env-banner').classList.remove('is-hidden');
   openWorkspace();

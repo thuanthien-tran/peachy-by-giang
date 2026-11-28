@@ -114,9 +114,15 @@ export default async function handler(req, res) {
       const id = String(body.id || (req.query && req.query.id) || '').trim();
       if (!id) return res.status(400).json({ ok: false, error: 'Missing inquiry id.' });
       const { inquiries } = await readInquiries();
-      const next = inquiries.map((item) =>
-        item.id === id ? { ...item, replied: body.replied !== undefined ? Boolean(body.replied) : !item.replied } : item
-      );
+      const next = inquiries.map((item) => {
+        if (item.id !== id) return item;
+        const updated = { ...item };
+        if (body.replied !== undefined) updated.replied = Boolean(body.replied);
+        else if (body.note === undefined) updated.replied = !item.replied;
+        if (body.note !== undefined) updated.note = String(body.note || '').trim().slice(0, 1000);
+        updated.updatedAt = new Date().toISOString();
+        return updated;
+      });
       await saveInquiries(next);
       return res.status(200).json({ ok: true, inquiries: next });
     }

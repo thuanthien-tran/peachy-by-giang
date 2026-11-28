@@ -91,20 +91,96 @@ const PUBLIC_ROOT_FILES = new Set([
   'admin.js',
 ]);
 
+const DEFAULT_SEED_POSTS = [
+  {
+    id: 'seed_cat_clip',
+    mediaType: 'video',
+    mediaUrl: './assets/tiny-cat-clip.mp4',
+    posterUrl: './assets/tiny-cat-poster.webp',
+    tag: 'Meet the Cat',
+    date: '2026-11-26',
+    pinned: false,
+    hidden: false,
+    captionVi: 'Chú mèo đen tí hon nằm gọn trên đầu ngón tay — đôi mắt vàng và chiếc vòng cổ trăng khuyết đều được vẽ từng nét một trong ánh đèn tối ở góc bàn nhỏ.',
+    captionEn: 'Our tiny midnight clay cat sitting right on my fingertips—golden eyes and crescent moon collar hand-painted brushstroke by brushstroke at my desk.',
+  },
+  {
+    id: 'seed_dragon_wip',
+    mediaType: 'image',
+    mediaUrl: './assets/step-02-dragon.webp',
+    tag: 'Behind the Clay',
+    date: '2026-11-22',
+    pinned: false,
+    hidden: false,
+    captionVi: 'Từng chiếc sừng nhỏ xíu của chú rồng trắng đang thành hình. Làm chậm lại một chút để mỗi đường nặn đều giữ được nét dịu dàng riêng.',
+    captionEn: 'Shaping each tiny horn on the upcoming white dragon. Slowing down so every curve holds a gentle handmade warmth.',
+  },
+  {
+    id: 'seed_studio_corner',
+    mediaType: 'image',
+    mediaUrl: './assets/studio-02.webp',
+    tag: 'Studio Note',
+    date: '2026-11-18',
+    pinned: false,
+    hidden: false,
+    captionVi: 'Một buổi chiều nắng nghiêng qua khung cửa sổ nhỏ — nơi mấy hũ màu acrylic, đất sét mềm và chú gấu tốt nghiệp cùng nhau tạo nên những góc nhỏ phát sáng.',
+    captionEn: 'A sunlit afternoon by the window—acrylic jars, soft clay, and quiet daydreams slowly becoming glowing miniature worlds.',
+  },
+];
+
 async function ensureStorageDirs() {
   await fsp.mkdir(DATA_DIR, { recursive: true });
   await fsp.mkdir(UPLOADS_DIR, { recursive: true });
+  if (!fs.existsSync(POSTS_FILE)) {
+    const tmpPath = `${POSTS_FILE}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+    await fsp.writeFile(tmpPath, JSON.stringify(DEFAULT_SEED_POSTS, null, 2), 'utf8');
+    await fsp.rename(tmpPath, POSTS_FILE);
+  }
 }
 
 /* ==========================================================================
-   Helpers: Auth, JSON I/O, Safe Path Resolution
+   Helpers: Security Headers, Auth, Rate Limiting, JSON I/O
    ========================================================================== */
+function getSecurityHeaders(extra = {}) {
+  return {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    ...extra,
+  };
+}
+
 function safeCompare(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !b.length) return false;
   const bufA = Buffer.from(a);
   const bufB = Buffer.from(b);
   if (bufA.length !== bufB.length) return false;
   return crypto.timingSafeEqual(bufA, bufB);
+}
+
+const loginAttempts = new Map();
+const LOGIN_WINDOW_MS = 5 * 60 * 1000;
+const LOGIN_LOCK_MS = 3 * 60 * 1000;
+const MAX_FAILED_LOGINS = 5;
+
+const inquiryRateMap = new Map();
+const INQUIRY_WINDOW_MS = 10 * 60 * 1000;
+const MAX_INQUIRIES_PER_WINDOW = 6;
+
+function getClientIp(req) {
+  const rawRemote = (req.socket && req.socket.remoteAddress) || '';
+  const isLocalProxy =
+    rawRemote === '127.0.0.1' ||
+    rawRemote === '::1' ||
+    rawRemote === '::ffff:127.0.0.1';
+  if (isLocalProxy) {
+    const realIp = String(req.headers['x-real-ip'] || '').trim();
+    if (realIp) return realIp;
+    const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    if (fwd) return fwd;
+  }
+  return rawRemote || 'unknown';
 }
 
 function checkAuth(req) {
@@ -116,19 +192,50 @@ function checkAuth(req) {
       error: 'ADMIN_PASSWORD chưa được cấu hình trong file .env trên VPS.',
     };
   }
+
+  const ip = getClientIp(req);
+  const now = Date.now();
+  const entry = loginAttempts.get(ip);
+  if (entry && entry.lockedUntil > now) {
+    const waitSec = Math.ceil((entry.lockedUntil - now) / 1000);
+    return {
+      ok: false,
+      status: 429,
+      error: `Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau ${waitSec} giây.`,
+    };
+  }
+
   const provided = String(req.headers['x-admin-password'] || '');
   if (!safeCompare(provided, expected)) {
+    const fresh = !entry || now - entry.firstFail > LOGIN_WINDOW_MS;
+    const count = fresh ? 1 : entry.count + 1;
+    const nextEntry = {
+      count,
+      firstFail: fresh ? now : entry.firstFail,
+      lockedUntil: count >= MAX_FAILED_LOGINS ? now + LOGIN_LOCK_MS : 0,
+    };
+    loginAttempts.set(ip, nextEntry);
+    if (nextEntry.lockedUntil > now) {
+      return {
+        ok: false,
+        status: 429,
+        error: 'Bạn đã nhập sai quá 5 lần. Tài khoản tạm khóa 3 phút để bảo vệ hệ thống.',
+      };
+    }
     return { ok: false, status: 401, error: 'Sai mật khẩu quản trị.' };
   }
+
+  if (entry) loginAttempts.delete(ip);
   return { ok: true };
 }
 
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload);
-  res.writeHead(status, {
+  res.writeHead(status, getSecurityHeaders({
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-  });
+    'X-Robots-Tag': 'noindex, nofollow',
+  }));
   res.end(body);
 }
 
@@ -376,6 +483,22 @@ async function handleContentApi(req, res, urlObj) {
 
 async function handleInquiriesApi(req, res, urlObj) {
   if (req.method === 'POST') {
+    const ip = getClientIp(req);
+    const now = Date.now();
+    const rate = inquiryRateMap.get(ip);
+    const freshRate = !rate || now - rate.windowStart > INQUIRY_WINDOW_MS;
+    const count = freshRate ? 1 : rate.count + 1;
+    if (count > MAX_INQUIRIES_PER_WINDOW) {
+      return sendJson(res, 429, {
+        ok: false,
+        error: 'Bạn gửi tin nhắn quá nhanh. Vui lòng thử lại sau vài phút.',
+      });
+    }
+    inquiryRateMap.set(ip, {
+      windowStart: freshRate ? now : rate.windowStart,
+      count,
+    });
+
     const body = await readJsonBody(req);
     const name = String(body.name || '').trim().slice(0, 120);
     const email = String(body.email || '').trim().slice(0, 160);
@@ -386,8 +509,8 @@ async function handleInquiriesApi(req, res, urlObj) {
     const finish = String(body.finish || '').trim().slice(0, 40);
     const plaqueName = String(body.plaqueName || '').trim().slice(0, 60);
 
-    if (!name || !email || !message) {
-      return sendJson(res, 400, { ok: false, error: 'Name, email, and message are required.' });
+    if (!name || !email || !email.includes('@') || !message) {
+      return sendJson(res, 400, { ok: false, error: 'Name, valid email, and message are required.' });
     }
 
     const { data } = await readJsonFile(INQUIRIES_FILE, []);
@@ -426,11 +549,15 @@ async function handleInquiriesApi(req, res, urlObj) {
     if (!id) return sendJson(res, 400, { ok: false, error: 'Missing inquiry id.' });
     const { data } = await readJsonFile(INQUIRIES_FILE, []);
     const inquiries = Array.isArray(data) ? data : [];
-    const next = inquiries.map((item) =>
-      item.id === id
-        ? { ...item, replied: body.replied !== undefined ? Boolean(body.replied) : !item.replied }
-        : item
-    );
+    const next = inquiries.map((item) => {
+      if (item.id !== id) return item;
+      const updated = { ...item };
+      if (body.replied !== undefined) updated.replied = Boolean(body.replied);
+      else if (body.note === undefined) updated.replied = !item.replied;
+      if (body.note !== undefined) updated.note = String(body.note || '').trim().slice(0, 1000);
+      updated.updatedAt = new Date().toISOString();
+      return updated;
+    });
     await writeJsonFile(INQUIRIES_FILE, next);
     return sendJson(res, 200, { ok: true, inquiries: next });
   }
@@ -578,6 +705,13 @@ async function serveStatic(req, res, pathname) {
       : ext === '.js' || ext === '.css'
         ? 'public, max-age=3600'
         : 'public, max-age=2592000';
+  const extraSec = {};
+  if (pathname.startsWith('/uploads/')) {
+    extraSec['Content-Security-Policy'] = "default-src 'none'; img-src 'self'; media-src 'self';";
+  }
+  if (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html') {
+    extraSec['X-Robots-Tag'] = 'noindex, nofollow';
+  }
 
   const rangeHeader = req.headers.range;
   if (rangeHeader && stat.size > 0) {
@@ -590,18 +724,19 @@ async function serveStatic(req, res, pathname) {
         end = stat.size - 1;
       }
       if (start >= stat.size || end >= stat.size || start > end) {
-        res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
+        res.writeHead(416, getSecurityHeaders({ 'Content-Range': `bytes */${stat.size}` }));
         res.end();
         return;
       }
 
-      res.writeHead(206, {
+      res.writeHead(206, getSecurityHeaders({
         'Content-Range': `bytes ${start}-${end}/${stat.size}`,
         'Accept-Ranges': 'bytes',
         'Content-Length': end - start + 1,
         'Content-Type': contentType,
         'Cache-Control': cacheControl,
-      });
+        ...extraSec,
+      }));
       if (req.method === 'HEAD') {
         res.end();
         return;
@@ -611,12 +746,13 @@ async function serveStatic(req, res, pathname) {
     }
   }
 
-  res.writeHead(200, {
+  res.writeHead(200, getSecurityHeaders({
     'Content-Type': contentType,
     'Content-Length': stat.size,
     'Accept-Ranges': 'bytes',
     'Cache-Control': cacheControl,
-  });
+    ...extraSec,
+  }));
   if (req.method === 'HEAD') {
     res.end();
     return;

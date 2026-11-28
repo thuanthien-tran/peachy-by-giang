@@ -4,7 +4,7 @@
 
 window.PEACHY_I18N = {
   en: {
-    pageTitle: 'Peachy Tiny Studio — Hand-Sculpted Miniature Dioramas & Glowing Sanctuaries',
+    pageTitle: 'Peachy By Giang — Hand-Sculpted Miniature Dioramas & Glowing Sanctuaries',
     nav: {
       creations: 'Creations',
       craft: 'The Craft',
@@ -201,13 +201,13 @@ window.PEACHY_I18N = {
       tag: 'GIANG · FOUNDER & SCULPTOR',
       titleHtml: 'Sculpting tiny worlds to <em class="serif-it">heal</em> the inner child.',
       quote: '“Whenever reality feels a bit too loud and overwhelming, my little desk becomes a quiet sanctuary. Shaping tiny lanterns, sleepy cats, and gentle dragons out of clay is my favorite way to slow down—and I hope each piece brings that same soft calm into your home.”',
-      sign: '— Giang, Peachy Tiny Studio (Vietnam)',
+      sign: '— Giang, Peachy By Giang (Vietnam)',
     },
     studio: {
       kicker: '06 / MY TINY CREATIVE CORNER · LITTLE THINGS, LOVELY FEELINGS',
       titleHtml: 'Where imagination takes <em class="serif-it glow-accent">shape.</em>',
       tagline: '“Little Things, Lovely Feelings.”',
-      origin: 'PEACHY TINY STUDIO · HANDCRAFTED IN VIETNAM',
+      origin: 'PEACHY BY GIANG · HANDCRAFTED IN VIETNAM',
       paragraphs: [
         'Peachy was born from a journey of finding myself, learning to slow down, reconnect with my inner world, and rediscover the joy of creating.',
         'Each little clay creation is handmade with love, patience, and imagination. Every piece carries a part of my journey, a little story, and a touch of my heart.',
@@ -256,6 +256,7 @@ window.PEACHY_I18N = {
       lead: 'Have a question about international shipping, a custom pet memorial, or a special gift deadline? Drop Giang a note—every message is read personally.',
       metaLoc: 'STUDIO LOCATION: VIETNAM (GMT+7)',
       metaReply: 'USUAL REPLY TIME: WITHIN 24 HOURS',
+      metaEmailPrefix: 'STUDIO EMAIL:',
       labelName: 'FULL NAME',
       placeholderName: 'Your full name',
       labelEmail: 'EMAIL ADDRESS',
@@ -274,6 +275,7 @@ window.PEACHY_I18N = {
     fab: {
       etsy: 'Message on Etsy',
       ig: 'Instagram DM',
+      email: 'Email Studio',
       contact: 'Contact Form',
       backTop: 'Back to top',
     },
@@ -292,7 +294,7 @@ window.PEACHY_I18N = {
   },
 
   vi: {
-    pageTitle: 'Peachy Tiny Studio — Mô Hình Đất Sét Thủ Công & Góc Nhỏ Phát Sáng',
+    pageTitle: 'Peachy By Giang — Mô Hình Đất Sét Thủ Công & Góc Nhỏ Phát Sáng',
     nav: {
       creations: 'Tác phẩm',
       craft: 'Chế tác',
@@ -489,13 +491,13 @@ window.PEACHY_I18N = {
       tag: 'GIANG · SÁNG LẬP & NGHỆ NHÂN',
       titleHtml: 'Điêu khắc những thế giới nhỏ để <em class="serif-it">chữa lành</em> đứa trẻ bên trong.',
       quote: '“Mỗi khi thực tại ngoài kia trở nên quá ồn ào và ngột ngạt, chiếc bàn nhỏ này lại trở thành nơi trú ẩn bình yên của mình. Nặn từng chiếc đèn lồng, chú mèo say ngủ hay chú rồng hiền hòa từ đất sét là cách mình sống chậm lại — và hy vọng mỗi tác phẩm sẽ mang chút dịu êm ấy vào ngôi nhà của bạn.”',
-      sign: '— Giang, Peachy Tiny Studio (Việt Nam)',
+      sign: '— Giang, Peachy By Giang (Việt Nam)',
     },
     studio: {
       kicker: '06 / GÓC SÁNG TẠO NHỎ CỦA TÔI · NHỮNG ĐIỀU NHỎ BÉ, CẢM XÚC DỊU DÀNG',
       titleHtml: 'Nơi trí tưởng tượng thành <em class="serif-it glow-accent">hình hài.</em>',
       tagline: '“Những Điều Nhỏ Bé, Cảm Xúc Dịu Dàng.”',
-      origin: 'PEACHY TINY STUDIO · THỦ CÔNG TẠI VIỆT NAM',
+      origin: 'PEACHY BY GIANG · THỦ CÔNG TẠI VIỆT NAM',
       paragraphs: [
         'Peachy ra đời từ hành trình tìm lại chính mình — học cách sống chậm lại, kết nối với thế giới nội tâm và tìm lại niềm vui giản dị khi được tự tay sáng tạo.',
         'Mỗi tác phẩm đất sét nhỏ xinh đều được làm thủ công bằng tình yêu, sự kiên nhẫn và trí tưởng tượng. Mỗi món đồ đều mang theo một phần hành trình của mình, một câu chuyện nhỏ và một chút ấm áp từ trái tim.',
@@ -544,6 +546,7 @@ window.PEACHY_I18N = {
       lead: 'Bạn có thắc mắc về vận chuyển quốc tế, muốn đặt nặn kỷ niệm thú cưng hay cần làm quà tặng đúng dịp? Hãy để lại lời nhắn — Giang sẽ trực tiếp đọc và phản hồi.',
       metaLoc: 'ĐỊA ĐIỂM STUDIO: VIỆT NAM (GMT+7)',
       metaReply: 'THỜI GIAN PHẢN HỒI: TRONG VÒNG 24 GIỜ',
+      metaEmailPrefix: 'EMAIL STUDIO:',
       labelName: 'HỌ VÀ TÊN',
       placeholderName: 'Nhập họ và tên của bạn',
       labelEmail: 'EMAIL LIÊN HỆ',
@@ -562,6 +565,7 @@ window.PEACHY_I18N = {
     fab: {
       etsy: 'Nhắn Tin Trên Etsy',
       ig: 'Nhắn Instagram DM',
+      email: 'Gửi Email Studio',
       contact: 'Điền Form Liên Hệ',
       backTop: 'Lên đầu trang',
     },

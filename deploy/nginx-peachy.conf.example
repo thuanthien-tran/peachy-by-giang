@@ -6,6 +6,12 @@ server {
     listen 80;
     server_name peachybygiang.art www.peachybygiang.art;
 
+    # Ẩn phiên bản Nginx & bật các header bảo mật cơ bản
+    server_tokens off;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
     # Cho phép upload ảnh/video lên tới 55MB qua /admin
     client_max_body_size 55M;
 

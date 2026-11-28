@@ -18,6 +18,28 @@
     return dict[currentLang] || dict.en || null;
   }
 
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(url, fallback = '') {
+    const val = String(url || '').trim();
+    if (!val) return fallback;
+    if (/^(https?:\/\/|\.\/|\/|data:image\/|data:video\/)/i.test(val)) return val;
+    return fallback;
+  }
+
+  function safeEmail(raw, fallback = 'giangpeachy@gmail.com') {
+    const val = String(raw || '').trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return val;
+    return fallback;
+  }
+
   /* ------------------------------------------------------------------------
      1. Dual-Theme Controller: Daylight Cottage ↔ Night Glow
      ------------------------------------------------------------------------ */
@@ -444,6 +466,7 @@
     },
   };
 
+  const DEFAULT_DIORAMAS_SNAPSHOT = structuredClone(DIORAMAS);
   let activePieceKey = 'shrine';
   let activeAngleIndex = 0;
   let activeHotspotIndex = 0;
@@ -667,8 +690,9 @@
 
   window.addEventListener('resize', () => {
     const piece = DIORAMAS[activePieceKey];
-    if (piece && activeAngleIndex === 0 && !hotspotCard.classList.contains('is-hidden')) {
-      positionHotspotCard(piece.hotspots[activeHotspotIndex], piece.hotspots);
+    if (piece && piece.hotspots && piece.hotspots.length && activeAngleIndex === 0 && !hotspotCard.classList.contains('is-hidden')) {
+      const spot = piece.hotspots[activeHotspotIndex] || piece.hotspots[0];
+      if (spot) positionHotspotCard(spot, piece.hotspots);
     }
   });
 
@@ -739,7 +763,7 @@
 
   function stepHotspot(delta) {
     const piece = DIORAMAS[activePieceKey];
-    if (!piece || activeAngleIndex !== 0) return;
+    if (!piece || !piece.hotspots || !piece.hotspots.length || activeAngleIndex !== 0) return;
     const len = piece.hotspots.length;
     activeHotspotIndex = (activeHotspotIndex + delta + len) % len;
     showHotspot(piece.hotspots[activeHotspotIndex], true);
@@ -882,7 +906,7 @@
     pieceStory.textContent = piece._fromCms
       ? (isVi ? (piece.storyVi || piece.storyEn) : (piece.storyEn || piece.storyVi))
       : (locPiece ? locPiece.story : piece.story);
-    pieceEtsyBtn.href = piece.etsyUrl || 'https://www.etsy.com/shop/PeachyByGiang';
+    pieceEtsyBtn.href = safeUrl(piece.etsyUrl, 'https://www.etsy.com/shop/PeachyByGiang');
 
     const pieceLeadTime = document.getElementById('piece-lead-time');
     if (pieceLeadTime) {
@@ -900,7 +924,7 @@
       const badgeText = isAdopted
         ? (isVi ? 'ĐÃ CÓ CHỦ · 1 OF 1' : 'ADOPTED · SOLD')
         : (d && d.creations ? d.creations.available : 'AVAILABLE ON ETSY');
-      statusBadge.innerHTML = `<span class="pulse-dot"></span> ${badgeText}`;
+      statusBadge.innerHTML = `<span class="pulse-dot"></span> ${escHtml(badgeText)}`;
     }
 
     const specsList = piece._fromCms
@@ -910,7 +934,7 @@
         }))
       : (locPiece ? locPiece.specs : piece.specs);
     pieceSpecs.innerHTML = specsList
-      .map((s) => `<li><small>${s.label}</small><strong>${s.value}</strong></li>`)
+      .map((s) => `<li><small>${escHtml(s.label)}</small><strong>${escHtml(s.value)}</strong></li>`)
       .join('');
 
     // Render thumbnails (balanced 2-4 columns per row regardless of count)
@@ -924,21 +948,24 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `thumb-btn${idx === angleIdx ? ' is-active' : ''}`;
+      const safeSrc = safeUrl(ang.src, './assets/shrine-main.webp');
+      const safePoster = safeUrl(ang.poster, '');
+      const safeLbl = escHtml(angLabel);
       if (ang.type === 'video') {
-        const posterHtml = ang.poster
-          ? `<img src="${ang.poster}" alt="${angLabel}" class="is-portrait-thumb" loading="lazy" />`
-          : `<video src="${ang.src}#t=0.2" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;"></video>`;
-        btn.innerHTML = `${posterHtml}<em class="thumb-play-badge" aria-hidden="true">▶</em><span class="mono">${angLabel}</span>`;
+        const posterHtml = safePoster
+          ? `<img src="${escHtml(safePoster)}" alt="${safeLbl}" class="is-portrait-thumb" loading="lazy" />`
+          : `<video src="${escHtml(safeSrc)}#t=0.2" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;"></video>`;
+        btn.innerHTML = `${posterHtml}<em class="thumb-play-badge" aria-hidden="true">▶</em><span class="mono">${safeLbl}</span>`;
       } else {
-        btn.innerHTML = `<img src="${ang.src}" alt="${angLabel}" loading="lazy" /><span class="mono">${angLabel}</span>`;
+        btn.innerHTML = `<img src="${escHtml(safeSrc)}" alt="${safeLbl}" loading="lazy" /><span class="mono">${safeLbl}</span>`;
       }
       btn.addEventListener('click', () => renderGallery(pieceKey, idx));
       thumbStrip.appendChild(btn);
     });
 
-    // Render hotspots only on primary overview angle (idx === 0)
+    // Render hotspots only on primary overview photo angle (idx === 0 and not video)
     hotspotsLayer.innerHTML = '';
-    if (angleIdx === 0 && piece.hotspots && piece.hotspots.length) {
+    if (angleIdx === 0 && !isVideoAngle && piece.hotspots && piece.hotspots.length) {
       piece.hotspots.forEach((spot, i) => {
         const pin = document.createElement('button');
         pin.type = 'button';
@@ -1313,8 +1340,8 @@
       const plaqueText = (customNameInput && customNameInput.value.trim()) || (isVi ? '(chưa nhập)' : '(none)');
 
       const briefText = isVi
-        ? `Chào Giang, mình muốn đặt làm riêng tại Peachy Tiny Studio:\n- Tác phẩm: ${pieceTitle}\n- Màu nền bảng gỗ: ${finishText}\n- Tên khắc ánh vàng: ${plaqueText}`
-        : `Hi Giang, I'd love to request a personalized piece from Peachy Tiny Studio:\n- Piece: ${pieceTitle}\n- Backplate finish: ${finishText}\n- Engraved gold name: ${plaqueText}`;
+        ? `Chào Giang, mình muốn đặt làm riêng tại Peachy By Giang:\n- Tác phẩm: ${pieceTitle}\n- Màu nền bảng gỗ: ${finishText}\n- Tên khắc ánh vàng: ${plaqueText}`
+        : `Hi Giang, I'd love to request a personalized piece from Peachy By Giang:\n- Piece: ${pieceTitle}\n- Backplate finish: ${finishText}\n- Engraved gold name: ${plaqueText}`;
 
       let copied = false;
       try {
@@ -1892,6 +1919,7 @@
       setText('#contact-lead', d.contact.lead);
       setText('#contact-meta-loc', d.contact.metaLoc);
       setText('#contact-meta-reply', d.contact.metaReply);
+      if (d.contact.metaEmailPrefix) setText('#contact-meta-email-prefix', d.contact.metaEmailPrefix);
       setText('#contact-label-name', d.contact.labelName);
       if (contactName) contactName.placeholder = d.contact.placeholderName;
       setText('#contact-label-email', d.contact.labelEmail);
@@ -1910,6 +1938,7 @@
     if (d.fab) {
       setText('#fab-opt-etsy', d.fab.etsy);
       setText('#fab-opt-ig', d.fab.ig);
+      if (d.fab.email) setText('#fab-opt-email', d.fab.email);
       setText('#fab-opt-contact', d.fab.contact);
       if (fabTopBtn) fabTopBtn.title = d.fab.backTop;
     }
@@ -2521,7 +2550,7 @@
             leadTimeVi: item.leadTimeVi || '',
             storyEn: item.storyEn || item.storyVi || '',
             storyVi: item.storyVi || item.storyEn || '',
-            etsyUrl: item.etsyUrl || 'https://www.etsy.com/shop/PeachyByGiang',
+            etsyUrl: safeUrl(item.etsyUrl, 'https://www.etsy.com/shop/PeachyByGiang'),
             specs: Array.isArray(item.specs) ? item.specs : [],
             angles: Array.isArray(item.angles) && item.angles.length
               ? item.angles
@@ -2573,12 +2602,20 @@
         }
 
         renderGallery(activePieceKey, activeAngleIndex, { preserveVideo: true });
+      } else {
+        Object.keys(DIORAMAS).forEach((k) => delete DIORAMAS[k]);
+        Object.assign(DIORAMAS, structuredClone(DEFAULT_DIORAMAS_SNAPSHOT));
+        if (!DIORAMAS[activePieceKey]) {
+          activePieceKey = 'shrine';
+          activeAngleIndex = 0;
+        }
+        renderGallery(activePieceKey, activeAngleIndex, { preserveVideo: true });
       }
 
       // 2. Next Story Coming Soon (07 / #waitlist)
+      const waitlistSec = document.getElementById('waitlist');
       if (cmsData.nextStory && typeof cmsData.nextStory === 'object') {
         const ns = cmsData.nextStory;
-        const waitlistSec = document.getElementById('waitlist');
         if (waitlistSec) {
           const shouldHide = ns.visible === false;
           waitlistSec.classList.toggle('is-hidden', shouldHide);
@@ -2587,7 +2624,7 @@
           }
         }
         if (ns.videoUrl && dragonVideo && dragonVideo.getAttribute('src') !== ns.videoUrl) {
-          dragonVideo.setAttribute('src', ns.videoUrl);
+          dragonVideo.setAttribute('src', safeUrl(ns.videoUrl, './assets/dragon-teaser.mp4'));
           dragonVideo.load();
         }
         const badge = isVi ? (ns.badgeVi || ns.badgeEn) : (ns.badgeEn || ns.badgeVi);
@@ -2600,8 +2637,10 @@
         if (ctaText) setText('#waitlist-follow-label', ctaText);
         if (ns.ctaUrl) {
           const ctaLink = document.querySelector('#waitlist a.btn-primary');
-          if (ctaLink) ctaLink.href = ns.ctaUrl;
+          if (ctaLink) ctaLink.href = safeUrl(ns.ctaUrl, 'https://www.instagram.com/peachy.tinystudio');
         }
+      } else if (waitlistSec) {
+        waitlistSec.classList.remove('is-hidden');
       }
 
       // 3. Collector FAQ (08 / #faq-list)
@@ -2626,12 +2665,24 @@
         }
       }
 
-      // 4. Meet the Maker (05 / #story)
+      // 4. Meet the Maker & Contact Email (05 / #story + 09 / #contact + FAB)
+      const studioEmail = safeEmail(cmsData.maker && cmsData.maker.email, 'giangpeachy@gmail.com');
+      const mailHref = `mailto:${studioEmail}`;
+      const contactEmailLink = document.getElementById('contact-email-link');
+      if (contactEmailLink) {
+        contactEmailLink.textContent = studioEmail;
+        contactEmailLink.href = mailHref;
+      }
+      ['contact-pill-email', 'story-pill-email', 'fab-opt-email-link'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = mailHref;
+      });
+
       if (cmsData.maker && typeof cmsData.maker === 'object') {
         const mk = cmsData.maker;
         if (mk.photoUrl) {
           const portraitImg = document.querySelector('#story .arch-portrait img');
-          if (portraitImg) portraitImg.src = mk.photoUrl;
+          if (portraitImg) portraitImg.src = safeUrl(mk.photoUrl, './assets/artist-giang.webp');
         }
         const tag = isVi ? (mk.tagVi || mk.tagEn) : (mk.tagEn || mk.tagVi);
         if (tag) setText('.maker-tag', tag);
@@ -2642,9 +2693,9 @@
         const sign = isVi ? (mk.signVi || mk.signEn) : (mk.signEn || mk.signVi);
         if (sign) setText('.maker-sign', sign);
         const pills = document.querySelectorAll('#story .social-pills a');
-        if (pills[0] && mk.etsyUrl) pills[0].href = mk.etsyUrl;
-        if (pills[1] && mk.igUrl) pills[1].href = mk.igUrl;
-        if (pills[2] && mk.threadsUrl) pills[2].href = mk.threadsUrl;
+        if (pills[0] && mk.etsyUrl) pills[0].href = safeUrl(mk.etsyUrl, 'https://www.etsy.com/shop/PeachyByGiang');
+        if (pills[1] && mk.igUrl) pills[1].href = safeUrl(mk.igUrl, 'https://www.instagram.com/peachy.tinystudio');
+        if (pills[2] && mk.threadsUrl) pills[2].href = safeUrl(mk.threadsUrl, 'https://www.threads.net/@peachy.tinystudio');
       }
 
       // 5. Tiny Studio Corner (06 / #studio)
@@ -2653,7 +2704,7 @@
           if (!ph) return;
           STUDIO_PHOTOS[idx] = {
             _fromCms: true,
-            src: ph.src || STUDIO_PHOTOS[idx].src,
+            src: safeUrl(ph.src, STUDIO_PHOTOS[idx].src),
             alt: ph.thumbEn || ph.thumbVi || STUDIO_PHOTOS[idx].alt,
             captionEn: ph.captionEn || ph.captionVi || STUDIO_PHOTOS[idx].caption,
             captionVi: ph.captionVi || ph.captionEn || STUDIO_PHOTOS[idx].caption,
