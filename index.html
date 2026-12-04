@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Mono:wght@400;500&family=Great+Vibes&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=65" />
+  <link rel="stylesheet" href="./styles.css?v=67" />
 </head>
 <body class="is-intro-active">
   <!-- Peachy Logo Radial Bloom Intro Preloader (Click/Tap anywhere to skip) -->
@@ -265,6 +265,7 @@
                   aria-hidden="true"
                 />
                 <span class="gallery-angle-badge mono liquid-glass" id="gallery-angle-badge">01 / 04</span>
+                <div class="gallery-spotlight" id="gallery-spotlight" aria-hidden="true"></div>
                 <!-- Hotspots injected dynamically by JS -->
                 <div class="hotspots-layer" id="hotspots-layer"></div>
 
@@ -478,11 +479,16 @@
         </div>
 
         <div class="craft-carousel-footer">
-          <div class="craft-dots" id="craft-dots" aria-label="Step indicators">
-            <button type="button" class="craft-dot is-active" data-dot="0" aria-label="Go to step 1"></button>
-            <button type="button" class="craft-dot" data-dot="1" aria-label="Go to step 2"></button>
-            <button type="button" class="craft-dot" data-dot="2" aria-label="Go to step 3"></button>
-            <button type="button" class="craft-dot" data-dot="3" aria-label="Go to step 4"></button>
+          <div class="craft-nav-meta">
+            <div class="craft-dots" id="craft-dots" aria-label="Step indicators">
+              <button type="button" class="craft-dot is-active" data-dot="0" aria-label="Go to step 1"></button>
+              <button type="button" class="craft-dot" data-dot="1" aria-label="Go to step 2"></button>
+              <button type="button" class="craft-dot" data-dot="2" aria-label="Go to step 3"></button>
+              <button type="button" class="craft-dot" data-dot="3" aria-label="Go to step 4"></button>
+            </div>
+            <div class="craft-progress-track" aria-hidden="true">
+              <span class="craft-progress-fill" id="craft-progress-fill"></span>
+            </div>
           </div>
           <span class="craft-swipe-hint mono">TAP ANY CARD FOR DETAILS · SWIPE →</span>
         </div>
@@ -654,6 +660,13 @@
                 class="studio-slide-img"
                 id="studio-slide-img"
                 loading="lazy"
+              />
+              <img
+                src=""
+                alt=""
+                class="studio-slide-img studio-crossfade-img"
+                id="studio-crossfade-img"
+                aria-hidden="true"
               />
               <div class="studio-scrim" aria-hidden="true"></div>
 
@@ -1037,11 +1050,10 @@
     </button>
   </div>
 
-  <!-- Lenis Smooth Inertia + GSAP 3.12.5 + ScrollTrigger -->
-  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <!-- GSAP 3.12.5 + ScrollTrigger -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="./i18n.js?v=48" defer></script>
-  <script src="./script.js?v=61" defer></script>
+  <script src="./script.js?v=63" defer></script>
 </body>
 </html>
