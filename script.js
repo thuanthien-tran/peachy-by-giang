@@ -97,6 +97,9 @@
     if (window.PeachyChristmas && window.PeachyChristmas.mounted) {
       window.PeachyChristmas.applyChristmasCopy();
     }
+    if (window.PeachyTet && window.PeachyTet.mounted) {
+      window.PeachyTet.applyTetCopy();
+    }
   }
 
   window.__setPeachyLighting = (theme, persist = true) => {
@@ -495,9 +498,14 @@
     const sunMoteSprite = makeGlowSprite('rgba(255, 245, 214, 1)', 'rgba(242, 180, 118, 0.65)', 'rgba(242, 180, 118, 0)');
     let lastAmbientDraw = 0;
 
+    const isSeasonalCanvasActive = () => {
+      const s = root.getAttribute('data-season');
+      return s === 'christmas' || s === 'tet';
+    };
+
     function drawAmbient(time) {
-      if (document.hidden || root.getAttribute('data-season') === 'christmas') {
-        if (root.getAttribute('data-season') === 'christmas') {
+      if (document.hidden || isSeasonalCanvasActive()) {
+        if (isSeasonalCanvasActive()) {
           ctx.clearRect(0, 0, width, height);
         }
         ambientRaf = null;
@@ -554,25 +562,26 @@
       ambientRaf = requestAnimationFrame(drawAmbient);
     }
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !ambientRaf && root.getAttribute('data-season') !== 'christmas') {
+      if (!document.hidden && !ambientRaf && !isSeasonalCanvasActive()) {
         ambientRaf = requestAnimationFrame(drawAmbient);
       }
     });
     const ambientSeasonObs = new MutationObserver(() => {
-      const isXmas = root.getAttribute('data-season') === 'christmas';
-      canvas.style.display = isXmas ? 'none' : '';
-      if (isXmas) {
+      const pauseBase = isSeasonalCanvasActive();
+      canvas.style.display = pauseBase ? 'none' : '';
+      if (pauseBase) {
         if (ambientRaf) {
           cancelAnimationFrame(ambientRaf);
           ambientRaf = null;
         }
         ctx.clearRect(0, 0, width, height);
       } else if (!document.hidden && !ambientRaf) {
+        resizeCanvas();
         ambientRaf = requestAnimationFrame(drawAmbient);
       }
     });
     ambientSeasonObs.observe(root, { attributes: true, attributeFilter: ['data-season'] });
-    if (root.getAttribute('data-season') === 'christmas') {
+    if (isSeasonalCanvasActive()) {
       canvas.style.display = 'none';
     } else {
       ambientRaf = requestAnimationFrame(drawAmbient);
@@ -2395,11 +2404,14 @@
     }
 
     if (typeof window.__applyCmsContent === 'function') {
-      window.__applyCmsContent();
+      window.__applyCmsContent(false);
     }
 
     if (window.PeachyChristmas && window.PeachyChristmas.mounted) {
       window.PeachyChristmas.applyChristmasCopy();
+    }
+    if (window.PeachyTet && window.PeachyTet.mounted) {
+      window.PeachyTet.applyTetCopy();
     }
 
     if (typeof window.ScrollTrigger !== 'undefined') {
@@ -3103,7 +3115,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    function applyCmsContent() {
+    function applyCmsContent(syncSeason = true) {
       const isVi = currentLang === 'vi';
 
       // 1. Creations (02 / Available for Adoption)
@@ -3308,8 +3320,8 @@
         window.__applyMusicConfig(cmsData.music || null);
       }
 
-      // 7. Seasonal Theme Synchronization (non-preview public state)
-      if (typeof window.__syncSeasonalTheme === 'function') {
+      // 7. Seasonal Theme Synchronization (only on CMS hydration/storage sync, never on language toggle)
+      if (syncSeason && typeof window.__syncSeasonalTheme === 'function') {
         window.__syncSeasonalTheme(cmsData.theme || null);
       }
     }
@@ -3343,8 +3355,10 @@
      P2-1 Prototype: Lightweight Lazy WebGL 2.5D Optical Depth Shader (Desktop Level A)
      ------------------------------------------------------------------------ */
   function initHeroDepthShader() {
+    const curSeason = root.getAttribute('data-season');
     if (
-      root.getAttribute('data-season') === 'christmas' ||
+      curSeason === 'christmas' ||
+      curSeason === 'tet' ||
       motionTier !== 'enhanced' ||
       prefersReducedMotion ||
       window.innerWidth <= 900 ||
@@ -4073,17 +4087,49 @@
   }
 
   /* ------------------------------------------------------------------------
-     12. Seasonal Theme Coordinator (Zero-Bloat Dynamic Loader & Cleanup)
+     12. Peachy Seasonal Universe Coordinator (Registry-Driven Zero-Bloat Loader)
+         Active Themes: default | christmas | tet
+         Future Extension Points: spring | summer | autumn (Coming Soon)
      ------------------------------------------------------------------------ */
   function initSeasonalThemeManager() {
+    const SEASON_REGISTRY = {
+      christmas: {
+        id: 'christmas',
+        available: true,
+        cssId: 'peachy-christmas-css',
+        cssHref: './christmas.css?v=9',
+        jsId: 'peachy-christmas-js',
+        jsHref: './christmas.js?v=9',
+        globalKey: 'PeachyChristmas',
+      },
+      tet: {
+        id: 'tet',
+        available: true,
+        cssId: 'peachy-tet-css',
+        cssHref: './tet.css?v=2',
+        jsId: 'peachy-tet-js',
+        jsHref: './tet.js?v=2',
+        globalKey: 'PeachyTet',
+      },
+      spring: { id: 'spring', available: false },
+      summer: { id: 'summer', available: false },
+      autumn: { id: 'autumn', available: false },
+    };
+
+    window.__PEACHY_SEASON_REGISTRY__ = SEASON_REGISTRY;
+
     let activeKey = '';
+    let isTransitioning = false;
     let isLockedPreview = Boolean(window.__PEACHY_SEASON__ && window.__PEACHY_SEASON__.isPreview);
 
     function normalizeSeason(raw) {
       const src = raw && typeof raw === 'object' ? raw : {};
-      const active = String(src.activeTheme || 'default').trim().toLowerCase();
+      let active = String(src.activeTheme || '').trim().toLowerCase();
+      if (!active && src.christmasEnabled === true) active = 'christmas';
+      const entry = SEASON_REGISTRY[active];
+      const validId = entry && entry.available ? active : 'default';
       return {
-        activeTheme: active === 'christmas' ? 'christmas' : 'default',
+        activeTheme: validId,
         effectsEnabled: src.effectsEnabled !== false,
         snowfallEnabled: src.snowfallEnabled !== false,
         introEnabled: src.introEnabled !== false,
@@ -4092,68 +4138,84 @@
       };
     }
 
-    function ensureChristmasCss() {
-      if (document.getElementById('peachy-christmas-css')) return;
+    function ensureSeasonCss(meta) {
+      if (document.getElementById(meta.cssId)) return;
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = './christmas.css?v=9';
-      link.id = 'peachy-christmas-css';
+      link.href = meta.cssHref;
+      link.id = meta.cssId;
       document.head.appendChild(link);
     }
 
-    function ensureChristmasJs(onReady) {
-      if (window.PeachyChristmas) {
+    function ensureSeasonJs(meta, onReady) {
+      if (window[meta.globalKey]) {
         onReady();
         return;
       }
-      const existing = document.getElementById('peachy-christmas-js');
+      const existing = document.getElementById(meta.jsId);
       if (existing) {
         existing.addEventListener('load', onReady, { once: true });
         return;
       }
       const script = document.createElement('script');
-      script.src = './christmas.js?v=9';
-      script.id = 'peachy-christmas-js';
+      script.src = meta.jsHref;
+      script.id = meta.jsId;
       script.defer = true;
       script.addEventListener('load', onReady, { once: true });
       document.body.appendChild(script);
     }
 
-    function deactivateChristmas() {
-      const wasActive =
-        root.getAttribute('data-season') === 'christmas' ||
-        Boolean(window.PeachyChristmas && window.PeachyChristmas.mounted) ||
-        Boolean(document.getElementById('peachy-christmas-css'));
-      if (window.PeachyChristmas && typeof window.PeachyChristmas.destroy === 'function') {
-        window.PeachyChristmas.destroy();
-      }
-      const css = document.getElementById('peachy-christmas-css');
-      if (css) css.remove();
-      root.setAttribute('data-season', 'default');
-      window.__PEACHY_SEASON__ = { activeTheme: 'default', isPreview: false };
-      if (wasActive) {
-        applyLanguage(currentLang);
-        applyTheme(root.getAttribute('data-theme') || 'night', false);
-      }
+    function deactivateOtherSeasons(keepId = '') {
+      let deactivatedAny = false;
+      Object.values(SEASON_REGISTRY).forEach((meta) => {
+        if (!meta.available || meta.id === keepId) return;
+        const engine = window[meta.globalKey];
+        const cssEl = document.getElementById(meta.cssId);
+        const wasMounted = Boolean((engine && engine.mounted) || cssEl || root.getAttribute('data-season') === meta.id);
+        if (engine && typeof engine.destroy === 'function') {
+          engine.destroy();
+        }
+        if (cssEl) cssEl.remove();
+        if (wasMounted) deactivatedAny = true;
+      });
+      return deactivatedAny;
     }
 
     function applySeason(rawCfg) {
+      if (isTransitioning) return;
       const cfg = normalizeSeason(rawCfg);
       const nextKey = JSON.stringify(cfg);
       if (nextKey === activeKey) return;
       activeKey = nextKey;
+      isTransitioning = true;
 
-      if (cfg.activeTheme === 'christmas') {
-        window.__PEACHY_SEASON__ = cfg;
-        root.setAttribute('data-season', 'christmas');
-        ensureChristmasCss();
-        ensureChristmasJs(() => {
-          if (window.PeachyChristmas && window.__PEACHY_SEASON__ && window.__PEACHY_SEASON__.activeTheme === 'christmas') {
-            window.PeachyChristmas.mount(window.__PEACHY_SEASON__);
+      try {
+        const meta = SEASON_REGISTRY[cfg.activeTheme];
+        if (meta && meta.available) {
+          const switchedFromOther = deactivateOtherSeasons(cfg.activeTheme);
+          if (switchedFromOther) {
+            applyLanguage(currentLang);
           }
-        });
-      } else {
-        deactivateChristmas();
+          window.__PEACHY_SEASON__ = cfg;
+          root.setAttribute('data-season', cfg.activeTheme);
+          ensureSeasonCss(meta);
+          ensureSeasonJs(meta, () => {
+            const engine = window[meta.globalKey];
+            if (engine && window.__PEACHY_SEASON__ && window.__PEACHY_SEASON__.activeTheme === cfg.activeTheme) {
+              engine.mount(window.__PEACHY_SEASON__);
+            }
+          });
+        } else {
+          const wasSeasonal = deactivateOtherSeasons('');
+          root.setAttribute('data-season', 'default');
+          window.__PEACHY_SEASON__ = { activeTheme: 'default', isPreview: false };
+          if (wasSeasonal) {
+            applyLanguage(currentLang);
+            applyTheme(root.getAttribute('data-theme') || 'night', false);
+          }
+        }
+      } finally {
+        isTransitioning = false;
       }
     }
 
@@ -4166,7 +4228,7 @@
     if (window.__PEACHY_SEASON__ && typeof window.__PEACHY_SEASON__ === 'object') {
       const bootCfg = normalizeSeason(window.__PEACHY_SEASON__);
       if (bootCfg.isPreview) isLockedPreview = true;
-      if (bootCfg.activeTheme === 'christmas') {
+      if (bootCfg.activeTheme !== 'default') {
         applySeason(bootCfg);
       } else {
         root.setAttribute('data-season', 'default');

@@ -51,11 +51,12 @@ const POSTS_FILE = path.join(DATA_DIR, 'posts.json');
 const CONTENT_FILE = path.join(DATA_DIR, 'site-content.json');
 const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
 const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme']);
-const VALID_SEASONS = new Set(['default', 'christmas']);
+const VALID_SEASONS = new Set(['default', 'christmas', 'tet']);
 
 function sanitizeThemeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const active = String(src.activeTheme || 'default').trim().toLowerCase();
+  let active = String(src.activeTheme || '').trim().toLowerCase();
+  if (!active && src.christmasEnabled === true) active = 'christmas';
   return {
     activeTheme: VALID_SEASONS.has(active) ? active : 'default',
     effectsEnabled: src.effectsEnabled !== false,
@@ -117,8 +118,10 @@ const PUBLIC_ROOT_FILES = new Set([
   'admin.html',
   'styles.css',
   'christmas.css',
+  'tet.css',
   'script.js',
   'christmas.js',
+  'tet.js',
   'i18n.js',
   'admin.js',
 ]);
@@ -801,7 +804,10 @@ async function serveStatic(req, res, pathname) {
 /* ==========================================================================
    Seasonal Theme Preview Tokens & Zero-Flash Index SSR Injection
    ========================================================================== */
-const CHRISTMAS_ASSET_VER = '9';
+const SEASON_SSR_ASSETS = {
+  christmas: { cssId: 'peachy-christmas-css', css: './christmas.css?v=9', jsId: 'peachy-christmas-js', js: './christmas.js?v=9' },
+  tet: { cssId: 'peachy-tet-css', css: './tet.css?v=2', jsId: 'peachy-tet-js', js: './tet.js?v=2' },
+};
 
 function signPreviewToken(config) {
   const secret = process.env.ADMIN_PASSWORD || '';
@@ -873,9 +879,9 @@ async function serveIndexHtml(req, res, urlObj) {
   const previewConfig = previewToken ? verifyPreviewToken(previewToken) : null;
   const isPreview = Boolean(previewConfig);
   const effective = previewConfig || storedTheme;
-  const isChristmas = effective.activeTheme === 'christmas';
+  const seasonAsset = SEASON_SSR_ASSETS[effective.activeTheme] || null;
 
-  // SSR inject data-season so initial paint has zero flash of default/christmas mismatch
+  // SSR inject data-season so initial paint has zero flash of incorrect theme
   const seasonPayload = JSON.stringify({
     ...effective,
     isPreview,
@@ -888,8 +894,8 @@ async function serveIndexHtml(req, res, urlObj) {
 
   const headInject = [
     `<script>window.__PEACHY_SEASON__=${seasonPayload};</script>`,
-    isChristmas
-      ? `<link rel="stylesheet" href="./christmas.css?v=${CHRISTMAS_ASSET_VER}" id="peachy-christmas-css" />`
+    seasonAsset
+      ? `<link rel="stylesheet" href="${seasonAsset.css}" id="${seasonAsset.cssId}" />`
       : '',
   ]
     .filter(Boolean)
@@ -897,10 +903,10 @@ async function serveIndexHtml(req, res, urlObj) {
 
   html = html.replace('</head>', `  ${headInject}\n</head>`);
 
-  if (isChristmas) {
+  if (seasonAsset) {
     html = html.replace(
       /(<script\s+src="\.\/script\.js[^"]*"\s+defer><\/script>)/i,
-      `$1\n  <script src="./christmas.js?v=${CHRISTMAS_ASSET_VER}" id="peachy-christmas-js" defer></script>`
+      `$1\n  <script src="${seasonAsset.js}" id="${seasonAsset.jsId}" defer></script>`
     );
   }
 

@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 134" fill="none"><defs>
+    <!-- Heritage Red Lacquer & Silk Suite -->
+    <linearGradient id="silkRed" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#D94545"/>
+      <stop offset="34%" stop-color="#B02632"/>
+      <stop offset="72%" stop-color="#841A26"/>
+      <stop offset="100%" stop-color="#580E18"/>
+    </linearGradient>
+    <linearGradient id="silkRedR" x1="88%" y1="6%" x2="12%" y2="94%">
+      <stop offset="0%" stop-color="#D94545"/>
+      <stop offset="34%" stop-color="#B02632"/>
+      <stop offset="72%" stop-color="#841A26"/>
+      <stop offset="100%" stop-color="#580E18"/>
+    </linearGradient>
+    <radialGradient id="lanternRed" cx="44%" cy="38%" r="64%">
+      <stop offset="0%" stop-color="#FF9B6A"/>
+      <stop offset="28%" stop-color="#D93B3B"/>
+      <stop offset="68%" stop-color="#9B1D2B"/>
+      <stop offset="100%" stop-color="#5E0E18"/>
+    </radialGradient>
+    <radialGradient id="lanternGold" cx="44%" cy="38%" r="64%">
+      <stop offset="0%" stop-color="#FFF9D6"/>
+      <stop offset="32%" stop-color="#F7C752"/>
+      <stop offset="72%" stop-color="#C98824"/>
+      <stop offset="100%" stop-color="#875210"/>
+    </radialGradient>
+    <radialGradient id="lanternJade" cx="42%" cy="36%" r="66%">
+      <stop offset="0%" stop-color="#9FD3B8"/>
+      <stop offset="32%" stop-color="#488467"/>
+      <stop offset="74%" stop-color="#224D3A"/>
+      <stop offset="100%" stop-color="#112A20"/>
+    </radialGradient>
+    <radialGradient id="lanternBlush" cx="42%" cy="36%" r="66%">
+      <stop offset="0%" stop-color="#FFF2F5"/>
+      <stop offset="32%" stop-color="#F0A5B4"/>
+      <stop offset="74%" stop-color="#BC556C"/>
+      <stop offset="100%" stop-color="#7B263B"/>
+    </radialGradient>
+
+    <!-- Antique & Champagne Gold Metal -->
+    <linearGradient id="goldH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A67E38" stop-opacity="0.1"/>
+      <stop offset="18%" stop-color="#CCA052" stop-opacity="0.78"/>
+      <stop offset="50%" stop-color="#F8DF9C" stop-opacity="0.98"/>
+      <stop offset="82%" stop-color="#CCA052" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#A67E38" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3CA"/>
+      <stop offset="32%" stop-color="#E5BF6E"/>
+      <stop offset="68%" stop-color="#B88B3E"/>
+      <stop offset="100%" stop-color="#7C561E"/>
+    </linearGradient>
+    <linearGradient id="goldCyl" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7C5720"/>
+      <stop offset="28%" stop-color="#DDB564"/>
+      <stop offset="48%" stop-color="#FFF4CE"/>
+      <stop offset="74%" stop-color="#B6883B"/>
+      <stop offset="100%" stop-color="#6B4817"/>
+    </linearGradient>
+
+    <!-- Southern Hoa Mai (Golden Apricot Blossom) & Northern Hoa Đào (Peach Blossom) -->
+    <radialGradient id="maiPetal" cx="45%" cy="72%" r="68%">
+      <stop offset="0%" stop-color="#DA8D14"/>
+      <stop offset="30%" stop-color="#F5C442"/>
+      <stop offset="78%" stop-color="#FDE078"/>
+      <stop offset="100%" stop-color="#FFF6C8"/>
+    </radialGradient>
+    <radialGradient id="daoPetal" cx="45%" cy="74%" r="68%">
+      <stop offset="0%" stop-color="#C84E68"/>
+      <stop offset="28%" stop-color="#EC91A5"/>
+      <stop offset="76%" stop-color="#F9CCD6"/>
+      <stop offset="100%" stop-color="#FFF4F6"/>
+    </radialGradient>
+
+    <!-- Traditional Ceramic (Gốm Men Lam), Heritage Wood, Lá Dong, Kumquat & Dó Paper -->
+    <linearGradient id="woodBark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6F462E"/>
+      <stop offset="55%" stop-color="#4E2F1E"/>
+      <stop offset="100%" stop-color="#311C11"/>
+    </linearGradient>
+    <linearGradient id="roofTile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#C6543E"/>
+      <stop offset="52%" stop-color="#9A3628"/>
+      <stop offset="100%" stop-color="#6A1F18"/>
+    </linearGradient>
+    <linearGradient id="ceramicPot" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B9C9D6"/>
+      <stop offset="32%" stop-color="#F8F3E8"/>
+      <stop offset="68%" stop-color="#E2D8C8"/>
+      <stop offset="100%" stop-color="#96A8B8"/>
+    </linearGradient>
+    <linearGradient id="laDong" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#538B62"/>
+      <stop offset="52%" stop-color="#336245"/>
+      <stop offset="100%" stop-color="#1E412D"/>
+    </linearGradient>
+    <radialGradient id="kumquat" cx="34%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="32%" stop-color="#F59B28"/>
+      <stop offset="76%" stop-color="#D46414"/>
+      <stop offset="100%" stop-color="#963D0A"/>
+    </radialGradient>
+    <linearGradient id="doPaper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBF2"/>
+      <stop offset="60%" stop-color="#F4E6CC"/>
+      <stop offset="100%" stop-color="#E0C9A4"/>
+    </linearGradient>
+    <radialGradient id="pearlGrad" cx="34%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="34%" stop-color="#FCF3E4"/>
+      <stop offset="74%" stop-color="#DEC8A8"/>
+      <stop offset="100%" stop-color="#A88B65"/>
+    </radialGradient>
+    <radialGradient id="softShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#120B07" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#120B07" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#120B07" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmWindow" cx="50%" cy="50%" r="54%">
+      <stop offset="0%" stop-color="#FFFBE2"/>
+      <stop offset="52%" stop-color="#FBD073"/>
+      <stop offset="100%" stop-color="#D88A30"/>
+    </radialGradient>
+    <g id="maiFlower"><circle cx="0.6" cy="1.4" r="14" fill="url(#softShadow)"/><g transform="rotate(-90)"><path d="M0,-1.8C-5.4,-5.5 -7.2,-13.4 -2.2,-16.4C-0.7,-17.3 0,-15.7 0,-15.7C0,-15.7 0.7,-17.3 2.2,-16.4C7.2,-13.4 5.4,-5.5 0,-1.8Z" fill="url(#maiPetal)" stroke="#9E6810" stroke-width="0.65" stroke-linejoin="round"/><path d="M0,-3.5L0,-11.5" stroke="#B85214" stroke-opacity="0.35" stroke-width="0.65" stroke-linecap="round"/></g><g transform="rotate(-18)"><path d="M0,-1.8C-5.4,-5.5 -7.2,-13.4 -2.2,-16.4C-0.7,-17.3 0,-15.7 0,-15.7C0,-15.7 0.7,-17.3 2.2,-16.4C7.2,-13.4 5.4,-5.5 0,-1.8Z" fill="url(#maiPetal)" stroke="#9E6810" stroke-width="0.65" stroke-linejoin="round"/><path d="M0,-3.5L0,-11.5" stroke="#B85214" stroke-opacity="0.35" stroke-width="0.65" stroke-linecap="round"/></g><g transform="rotate(54)"><path d="M0,-1.8C-5.4,-5.5 -7.2,-13.4 -2.2,-16.4C-0.7,-17.3 0,-15.7 0,-15.7C0,-15.7 0.7,-17.3 2.2,-16.4C7.2,-13.4 5.4,-5.5 0,-1.8Z" fill="url(#maiPetal)" stroke="#9E6810" stroke-width="0.65" stroke-linejoin="round"/><path d="M0,-3.5L0,-11.5" stroke="#B85214" stroke-opacity="0.35" stroke-width="0.65" stroke-linecap="round"/></g><g transform="rotate(126)"><path d="M0,-1.8C-5.4,-5.5 -7.2,-13.4 -2.2,-16.4C-0.7,-17.3 0,-15.7 0,-15.7C0,-15.7 0.7,-17.3 2.2,-16.4C7.2,-13.4 5.4,-5.5 0,-1.8Z" fill="url(#maiPetal)" stroke="#9E6810" stroke-width="0.65" stroke-linejoin="round"/><path d="M0,-3.5L0,-11.5" stroke="#B85214" stroke-opacity="0.35" stroke-width="0.65" stroke-linecap="round"/></g><g transform="rotate(198)"><path d="M0,-1.8C-5.4,-5.5 -7.2,-13.4 -2.2,-16.4C-0.7,-17.3 0,-15.7 0,-15.7C0,-15.7 0.7,-17.3 2.2,-16.4C7.2,-13.4 5.4,-5.5 0,-1.8Z" fill="url(#maiPetal)" stroke="#9E6810" stroke-width="0.65" stroke-linejoin="round"/><path d="M0,-3.5L0,-11.5" stroke="#B85214" stroke-opacity="0.35" stroke-width="0.65" stroke-linecap="round"/></g><circle cx="0" cy="0" r="2.7" fill="#B85214"/><line x1="0" y1="0" x2="5.7" y2="1.2" stroke="#D97B18" stroke-width="0.65"/><circle cx="5.7" cy="1.2" r="0.95" fill="#B85214"/><line x1="0" y1="0" x2="3" y2="3.2" stroke="#D97B18" stroke-width="0.65"/><circle cx="3" cy="3.2" r="0.95" fill="#B85214"/><line x1="0" y1="0" x2="0.7" y2="5.8" stroke="#D97B18" stroke-width="0.65"/><circle cx="0.7" cy="5.8" r="0.95" fill="#B85214"/><line x1="0" y1="0" x2="-2.2" y2="3.8" stroke="#D97B18" stroke-width="0.65"/><circle cx="-2.2" cy="3.8" r="0.95" fill="#B85214"/><line x1="0" y1="0" x2="-5.3" y2="2.4" stroke="#D97B18" stroke-width="0.65"/><circle cx="-5.3" cy="2.4" r="0.95" fill="#B85214"/><line x1="0" y1="0" x2="-4.3" y2="-0.9" stroke="#D97B18" stroke-width="0.65"/><circle cx="-4.3" cy="-0.9" r="0.95" fill="#B85214"/><line x1="0" y1="0" x2="-3.9" y2="-4.3" stroke="#D97B18" stroke-width="0.65"/><circle cx="-3.9" cy="-4.3" r="0.95" fill="#B85214"/><line x1="0" y1="0" x2="-0.5" y2="-4.4" stroke="#D97B18" stroke-width="0.65"/><circle cx="-0.5" cy="-4.4" r="0.95" fill="#B85214"/><line x1="0" y1="0" x2="2.9" y2="-5.1" stroke="#D97B18" stroke-width="0.65"/><circle cx="2.9" cy="-5.1" r="0.95" fill="#B85214"/><line x1="0" y1="0" x2="4" y2="-1.8" stroke="#D97B18" stroke-width="0.65"/><circle cx="4" cy="-1.8" r="0.95" fill="#B85214"/><circle cx="-0.6" cy="-0.6" r="1" fill="#FFFDF4" opacity="0.85"/></g><g id="daoFlower"><circle cx="0.6" cy="1.4" r="14" fill="url(#softShadow)"/><g transform="rotate(-90)"><path d="M0,-1.8C-5.4,-5.5 -7.2,-13.4 -2.2,-16.4C-0.7,-17.3 0,-15.7 0,-15.7C0,-15.7 0.7,-17.3 2.2,-16.4C7.2,-13.4 5.4,-5.5 0,-1.8Z" fill="url(#daoPetal)" stroke="#8F334B" stroke-width="0.65" stroke-linejoin="round"/><path d="M0,-3.5L0,-11.5" stroke="#9E223B" stroke-opacity="0.35" stroke-width="0.65" stroke-linecap="round"/></g><g transform="rotate(-18)"><path d="M0,-1.8C-5.4,-5.5 -7.2,-13.4 -2.2,-16.4C-0.7,-17.3 0,-15.7 0,-15.7C0,-15.7 0.7,-17.3 2.2,-16.4C7.2,-13.4 5.4,-5.5 0,-1.8Z" fill="url(#daoPetal)" stroke="#8F334B" stroke-width="0.65" stroke-linejoin="round"/><path d="M0,-3.5L0,-11.5" stroke="#9E223B" stroke-opacity="0.35" stroke-width="0.65" stroke-linecap="round"/></g><g transform="rotate(54)"><path d="M0,-1.8C-5.4,-5.5 -7.2,-13.4 -2.2,-16.4C-0.7,-17.3 0,-15.7 0,-15.7C0,-15.7 0.7,-17.3 2.2,-16.4C7.2,-13.4 5.4,-5.5 0,-1.8Z" fill="url(#daoPetal)" stroke="#8F334B" stroke-width="0.65" stroke-linejoin="round"/><path d="M0,-3.5L0,-11.5" stroke="#9E223B" stroke-opacity="0.35" stroke-width="0.65" stroke-linecap="round"/></g><g transform="rotate(126)"><path d="M0,-1.8C-5.4,-5.5 -7.2,-13.4 -2.2,-16.4C-0.7,-17.3 0,-15.7 0,-15.7C0,-15.7 0.7,-17.3 2.2,-16.4C7.2,-13.4 5.4,-5.5 0,-1.8Z" fill="url(#daoPetal)" stroke="#8F334B" stroke-width="0.65" stroke-linejoin="round"/><path d="M0,-3.5L0,-11.5" stroke="#9E223B" stroke-opacity="0.35" stroke-width="0.65" stroke-linecap="round"/></g><g transform="rotate(198)"><path d="M0,-1.8C-5.4,-5.5 -7.2,-13.4 -2.2,-16.4C-0.7,-17.3 0,-15.7 0,-15.7C0,-15.7 0.7,-17.3 2.2,-16.4C7.2,-13.4 5.4,-5.5 0,-1.8Z" fill="url(#daoPetal)" stroke="#8F334B" stroke-width="0.65" stroke-linejoin="round"/><path d="M0,-3.5L0,-11.5" stroke="#9E223B" stroke-opacity="0.35" stroke-width="0.65" stroke-linecap="round"/></g><circle cx="0" cy="0" r="2.7" fill="#9E223B"/><line x1="0" y1="0" x2="5.7" y2="1.2" stroke="#E5B454" stroke-width="0.65"/><circle cx="5.7" cy="1.2" r="0.95" fill="#9E223B"/><line x1="0" y1="0" x2="3" y2="3.2" stroke="#E5B454" stroke-width="0.65"/><circle cx="3" cy="3.2" r="0.95" fill="#9E223B"/><line x1="0" y1="0" x2="0.7" y2="5.8" stroke="#E5B454" stroke-width="0.65"/><circle cx="0.7" cy="5.8" r="0.95" fill="#9E223B"/><line x1="0" y1="0" x2="-2.2" y2="3.8" stroke="#E5B454" stroke-width="0.65"/><circle cx="-2.2" cy="3.8" r="0.95" fill="#9E223B"/><line x1="0" y1="0" x2="-5.3" y2="2.4" stroke="#E5B454" stroke-width="0.65"/><circle cx="-5.3" cy="2.4" r="0.95" fill="#9E223B"/><line x1="0" y1="0" x2="-4.3" y2="-0.9" stroke="#E5B454" stroke-width="0.65"/><circle cx="-4.3" cy="-0.9" r="0.95" fill="#9E223B"/><line x1="0" y1="0" x2="-3.9" y2="-4.3" stroke="#E5B454" stroke-width="0.65"/><circle cx="-3.9" cy="-4.3" r="0.95" fill="#9E223B"/><line x1="0" y1="0" x2="-0.5" y2="-4.4" stroke="#E5B454" stroke-width="0.65"/><circle cx="-0.5" cy="-4.4" r="0.95" fill="#9E223B"/><line x1="0" y1="0" x2="2.9" y2="-5.1" stroke="#E5B454" stroke-width="0.65"/><circle cx="2.9" cy="-5.1" r="0.95" fill="#9E223B"/><line x1="0" y1="0" x2="4" y2="-1.8" stroke="#E5B454" stroke-width="0.65"/><circle cx="4" cy="-1.8" r="0.95" fill="#9E223B"/><circle cx="-0.6" cy="-0.6" r="1" fill="#FFFDF4" opacity="0.85"/></g>
+    <g id="maiBud">
+      <path d="M0,0C-2.5,-3 -2.6,-6.5 0,-9.5C2.6,-6.5 2.5,-3 0,0Z" fill="#F7CC4D" stroke="#9E6810" stroke-width="0.55"/>
+      <path d="M-2.2,-1.5Q0,-3.5 2.2,-1.5L0,1.5Z" fill="#3C6E4D" stroke="#1E412C" stroke-width="0.45"/>
+    </g>
+  
+    <g id="daoBud">
+      <path d="M0,0C-2.5,-3 -2.6,-6.5 0,-9.5C2.6,-6.5 2.5,-3 0,0Z" fill="#EB8CA1" stroke="#8F334B" stroke-width="0.55"/>
+      <path d="M-2.2,-1.5Q0,-3.5 2.2,-1.5L0,1.5Z" fill="#3C6E4D" stroke="#1E412C" stroke-width="0.45"/>
+    </g>
+  
+    <g id="sprLeaf">
+      <path d="M0,0C5,-5 13,-5.5 20,-1C13,4.5 5,4.2 0,0Z" fill="url(#laDong)" stroke="#1A3B28" stroke-width="0.55"/>
+      <path d="M1,0Q10,-0.8 18,-0.8" fill="none" stroke="#8AC29A" stroke-opacity="0.6" stroke-width="0.65" stroke-linecap="round"/>
+    </g>
+  
+  </defs><g>
+    <!-- Double Tapered Antique Gold Rail -->
+    <path d="M540,58.8C409.5,58.8 237.1,60.7 74,62" fill="none" stroke="url(#goldMetal)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M540,65.2C409.5,65.2 237.1,63.3 74,62" fill="none" stroke="url(#goldMetal)" stroke-width="1.1" stroke-opacity="0.85" stroke-linecap="round"/>
+    <!-- Traditional Vietnamese Ruyi / Cloud Scroll (Họa tiết mây cách điệu) -->
+    <path d="M524,59C502.7,42 465.4,41 442.1,52C428.2,59 456.1,65 470.1,59C474.8,55 456.1,53 451.5,56" fill="none" stroke="url(#goldMetal)" stroke-width="1.45" stroke-linecap="round"/>
+    <path d="M518,65C493.4,80 451.5,79 423.5,67" fill="none" stroke="#B88B3E" stroke-width="1.1" stroke-linecap="round"/>
+    <!-- Secondary Flowing Cloud Wave -->
+    <path d="M414.2,62C381.6,48 339.6,48 311.7,62C279,74 237.1,73 209.1,62" fill="none" stroke="url(#goldMetal)" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M195.2,62C162.5,53 129.9,54 106.6,62" fill="none" stroke="#C99D4E" stroke-opacity="0.78" stroke-width="1" stroke-linecap="round"/>
+    <!-- Stylized Antique Lucky Coin Medallion -->
+    <g transform="translate(297.7,62)">
+      <circle cx="0" cy="0" r="6.4" fill="url(#goldMetal)" stroke="#75501B" stroke-width="0.6"/>
+      <rect x="-2.1" y="-2.1" width="4.2" height="4.2" fill="#8C1E2C" stroke="#F8DE9C" stroke-width="0.45"/>
+    </g>
+    <!-- Tip Finial Diamond -->
+    <polygon points="64,62 72,58.4 79,62 72,65.6" fill="url(#goldMetal)" stroke="#7C561E" stroke-width="0.45"/>
+    <circle cx="516" cy="62" r="3.1" fill="url(#silkRed)" stroke="#7C561E" stroke-width="0.45"/><circle cx="478" cy="62" r="2.9" fill="url(#goldMetal)" stroke="#7C561E" stroke-width="0.45"/><circle cx="432" cy="62" r="2.7" fill="url(#pearlGrad)" stroke="#7C561E" stroke-width="0.45"/><circle cx="378" cy="62" r="2.5" fill="url(#silkRed)" stroke="#7C561E" stroke-width="0.45"/><circle cx="316" cy="62" r="2.3" fill="url(#pearlGrad)" stroke="#7C561E" stroke-width="0.45"/><circle cx="250" cy="62" r="2.1" fill="url(#goldMetal)" stroke="#7C561E" stroke-width="0.45"/><circle cx="188" cy="62" r="1.9" fill="url(#silkRed)" stroke="#7C561E" stroke-width="0.45"/><circle cx="138" cy="62" r="1.7" fill="url(#goldMetal)" stroke="#7C561E" stroke-width="0.45"/>
+  </g><g>
+    <!-- Double Tapered Antique Gold Rail -->
+    <path d="M660,58.8C790.5,58.8 962.9,60.7 1126,62" fill="none" stroke="url(#goldMetal)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M660,65.2C790.5,65.2 962.9,63.3 1126,62" fill="none" stroke="url(#goldMetal)" stroke-width="1.1" stroke-opacity="0.85" stroke-linecap="round"/>
+    <!-- Traditional Vietnamese Ruyi / Cloud Scroll (Họa tiết mây cách điệu) -->
+    <path d="M676,59C697.3,42 734.6,41 757.9,52C771.8,59 743.9,65 729.9,59C725.2,55 743.9,53 748.5,56" fill="none" stroke="url(#goldMetal)" stroke-width="1.45" stroke-linecap="round"/>
+    <path d="M682,65C706.6,80 748.5,79 776.5,67" fill="none" stroke="#B88B3E" stroke-width="1.1" stroke-linecap="round"/>
+    <!-- Secondary Flowing Cloud Wave -->
+    <path d="M785.8,62C818.4,48 860.4,48 888.3,62C921,74 962.9,73 990.9,62" fill="none" stroke="url(#goldMetal)" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M1004.8,62C1037.5,53 1070.1,54 1093.4,62" fill="none" stroke="#C99D4E" stroke-opacity="0.78" stroke-width="1" stroke-linecap="round"/>
+    <!-- Stylized Antique Lucky Coin Medallion -->
+    <g transform="translate(902.3,62)">
+      <circle cx="0" cy="0" r="6.4" fill="url(#goldMetal)" stroke="#75501B" stroke-width="0.6"/>
+      <rect x="-2.1" y="-2.1" width="4.2" height="4.2" fill="#8C1E2C" stroke="#F8DE9C" stroke-width="0.45"/>
+    </g>
+    <!-- Tip Finial Diamond -->
+    <polygon points="1136,62 1128,58.4 1121,62 1128,65.6" fill="url(#goldMetal)" stroke="#7C561E" stroke-width="0.45"/>
+    <circle cx="684" cy="62" r="3.1" fill="url(#silkRed)" stroke="#7C561E" stroke-width="0.45"/><circle cx="722" cy="62" r="2.9" fill="url(#goldMetal)" stroke="#7C561E" stroke-width="0.45"/><circle cx="768" cy="62" r="2.7" fill="url(#pearlGrad)" stroke="#7C561E" stroke-width="0.45"/><circle cx="822" cy="62" r="2.5" fill="url(#silkRed)" stroke="#7C561E" stroke-width="0.45"/><circle cx="884" cy="62" r="2.3" fill="url(#pearlGrad)" stroke="#7C561E" stroke-width="0.45"/><circle cx="950" cy="62" r="2.1" fill="url(#goldMetal)" stroke="#7C561E" stroke-width="0.45"/><circle cx="1012" cy="62" r="1.9" fill="url(#silkRed)" stroke="#7C561E" stroke-width="0.45"/><circle cx="1062" cy="62" r="1.7" fill="url(#goldMetal)" stroke="#7C561E" stroke-width="0.45"/>
+  </g>
+    <path d="M250,58C345,82 445,40 545,66C615,82 705,40 810,70C875,86 920,56 955,62" fill="none" stroke="url(#woodBark)" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M430,54Q395,28 352,34M745,54Q795,30 842,38M510,68Q485,90 446,86" fill="none" stroke="url(#woodBark)" stroke-width="2.4" stroke-linecap="round"/>
+  <use href="#sprLeaf" transform="translate(372,68) rotate(158) scale(0.9)"/><use href="#sprLeaf" transform="translate(478,48) rotate(-140) scale(0.9)"/><use href="#sprLeaf" transform="translate(720,74) rotate(24) scale(0.9)"/><use href="#sprLeaf" transform="translate(830,54) rotate(-22) scale(0.9)"/><use href="#daoBud" transform="translate(352,36) rotate(-55) scale(1)"/><use href="#daoBud" transform="translate(446,85) rotate(-135) scale(0.9)"/><use href="#daoBud" transform="translate(842,40) rotate(52) scale(1)"/><use href="#daoBud" transform="translate(932,60) rotate(70) scale(0.8)"/><use href="#daoFlower" transform="translate(552,52) rotate(-16) scale(1.2)"/><use href="#daoFlower" transform="translate(648,52) rotate(16) scale(1.2)"/><use href="#daoFlower" transform="translate(492,58) rotate(20) scale(1)"/><use href="#daoFlower" transform="translate(708,58) rotate(-20) scale(1)"/><use href="#daoFlower" transform="translate(428,54) rotate(-24) scale(1)"/><use href="#daoFlower" transform="translate(774,64) rotate(18) scale(1)"/><use href="#daoFlower" transform="translate(354,66) rotate(14) scale(0.8)"/><use href="#daoFlower" transform="translate(848,68) rotate(-14) scale(0.8)"/><use href="#daoFlower" transform="translate(286,62) rotate(-10) scale(0.7)"/><use href="#daoFlower" transform="translate(912,62) rotate(12) scale(0.7)"/><use href="#daoFlower" transform="translate(522,80) rotate(26) scale(0.8)"/><use href="#daoFlower" transform="translate(678,78) rotate(-26) scale(0.8)"/>
+    <g transform="translate(600,60)">
+      <ellipse cx="0" cy="14" rx="42" ry="18" fill="url(#softShadow)"/>
+      <!-- Flowing Silk Swallowtails with Gold Trim -->
+      <path d="M-4,4C-14,18 -24,36 -36,52L-22,45L-16,56C-9,38 -4,21 0,8Z" fill="url(#silkRed)" stroke="#5A0D18" stroke-width="0.65"/>
+      <path d="M-6,7C-15,19 -23,35 -33,49" fill="none" stroke="#F4D58B" stroke-width="1"/>
+      <path d="M4,4C14,18 24,36 36,52L22,45L16,56C9,38 4,21 0,8Z" fill="url(#silkRedR)" stroke="#5A0D18" stroke-width="0.65"/>
+      <path d="M6,7C15,19 23,35 33,49" fill="none" stroke="#F4D58B" stroke-width="1"/>
+      <!-- Sculpted Silk Bow Loops -->
+      <path d="M-2,-2C-18,-22 -46,-21 -49,-2C-50,12 -31,18 -13,8Z" fill="url(#silkRed)" stroke="#5A0D18" stroke-width="0.7"/>
+      <path d="M-4,-4C-18,-19 -43,-18 -46,-2C-47,10 -30,15 -14,6" fill="none" stroke="#F6D88C" stroke-width="1.15"/>
+      <path d="M2,-2C18,-22 46,-21 49,-2C50,12 31,18 13,8Z" fill="url(#silkRedR)" stroke="#5A0D18" stroke-width="0.7"/>
+      <path d="M4,-4C18,-19 43,-18 46,-2C47,10 30,15 14,6" fill="none" stroke="#F6D88C" stroke-width="1.15"/>
+      <!-- Center Knot & Antique Brass Bell Drop -->
+      <line x1="0" y1="6" x2="0" y2="26" stroke="url(#goldMetal)" stroke-width="1.3"/>
+      <circle cx="0" cy="33" r="8.5" fill="url(#goldCyl)" stroke="#6B4817" stroke-width="0.7"/>
+      <path d="M-6,33Q0,37 6,33" fill="none" stroke="#6B4817" stroke-width="0.9"/>
+      <circle cx="0" cy="36.5" r="1.4" fill="#5A3A10"/>
+      <rect x="-9.5" y="-8" width="19" height="16" rx="6.5" fill="url(#silkRed)" stroke="#F6D88C" stroke-width="1"/>
+      <use href="#daoFlower" transform="translate(0,0) rotate(0) scale(0.7)"/>
+    </g>
+  </svg>

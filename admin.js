@@ -1559,8 +1559,38 @@ if ($('mu-reset-btn')) {
 }
 
 /* ==========================================================================
-   TAB 8: APPEARANCE & SEASONAL THEME MANAGEMENT (DEFAULT / CHRISTMAS)
+   TAB 8: PEACHY SEASONAL UNIVERSE MANAGER (DEFAULT / CHRISTMAS / TẾT)
    ========================================================================== */
+const SEASON_META = {
+  default: {
+    id: 'default',
+    title: 'Giao diện Mặc định — Peachy Original',
+    shortName: 'Default Theme',
+    pill: '● DEFAULT ACTIVE',
+    confirmPrompt: 'Chuyển trang chủ công khai về Giao diện Mặc định (Peachy Original)?',
+    activatingMsg: 'Đang khôi phục Giao diện Mặc định...',
+    publishedMsg: 'Đã khôi phục Giao diện Mặc định lên trang chủ!',
+  },
+  christmas: {
+    id: 'christmas',
+    title: 'Christmas Wonderland — The Enchanted Christmas Atelier (Đang bật công khai)',
+    shortName: 'Christmas Wonderland',
+    pill: '✦ CHRISTMAS LIVE',
+    confirmPrompt: 'Xuất bản giao diện Christmas Wonderland cho toàn bộ khách truy cập trang chủ?',
+    activatingMsg: 'Đang kích hoạt Christmas Wonderland...',
+    publishedMsg: 'Đã xuất bản Christmas Wonderland lên trang chủ!',
+  },
+  tet: {
+    id: 'tet',
+    title: 'A Little Tết Wonderland — Tết Nguyên Đán Việt Nam (Đang bật công khai)',
+    shortName: 'Tết Nguyên Đán',
+    pill: '✿ TẾT WONDERLAND LIVE',
+    confirmPrompt: 'Xuất bản giao diện Tết Nguyên Đán (A Little Tết Wonderland) cho toàn bộ khách truy cập trang chủ?',
+    activatingMsg: 'Đang kích hoạt A Little Tết Wonderland...',
+    publishedMsg: 'Đã xuất bản A Little Tết Wonderland lên trang chủ!',
+  },
+};
+
 const DEFAULT_THEME_SETTINGS = {
   activeTheme: 'default',
   effectsEnabled: true,
@@ -1569,12 +1599,14 @@ const DEFAULT_THEME_SETTINGS = {
   announcementEnabled: true,
 };
 let themeSettings = structuredClone(DEFAULT_THEME_SETTINGS);
+let lastPreviewedInfo = '';
 
 function normalizeThemeSettings(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const active = String(src.activeTheme || 'default').trim().toLowerCase();
+  let active = String(src.activeTheme || '').trim().toLowerCase();
+  if (!active && src.christmasEnabled === true) active = 'christmas';
   return {
-    activeTheme: active === 'christmas' ? 'christmas' : 'default',
+    activeTheme: Object.prototype.hasOwnProperty.call(SEASON_META, active) ? active : 'default',
     effectsEnabled: src.effectsEnabled !== false,
     snowfallEnabled: src.snowfallEnabled !== false,
     introEnabled: src.introEnabled !== false,
@@ -1593,42 +1625,42 @@ function collectThemeToggleOptions() {
 
 function renderAppearanceEditor() {
   themeSettings = normalizeThemeSettings(cmsContent.theme);
-  const isXmas = themeSettings.activeTheme === 'christmas';
+  const active = themeSettings.activeTheme;
+  const meta = SEASON_META[active] || SEASON_META.default;
 
   const banner = $('th-published-banner');
   const label = $('th-published-label');
   const pill = $('th-published-pill');
-  if (banner) banner.classList.toggle('is-christmas', isXmas);
-  if (label) {
-    label.textContent = isXmas
-      ? 'Christmas Wonderland — A Tiny World of Christmas Magic (Đang bật công khai)'
-      : 'Giao diện Mặc định — Peachy Tiny Studio';
+  const prevPill = $('th-preview-pill');
+  if (banner) {
+    banner.classList.toggle('is-christmas', active === 'christmas');
+    banner.classList.toggle('is-tet', active === 'tet');
   }
+  if (label) label.textContent = meta.title;
   if (pill) {
-    pill.textContent = isXmas ? '✦ CHRISTMAS LIVE' : '● DEFAULT ACTIVE';
-    pill.classList.toggle('is-christmas', isXmas);
+    pill.textContent = meta.pill;
+    pill.classList.toggle('is-christmas', active === 'christmas');
+    pill.classList.toggle('is-tet', active === 'tet');
+  }
+  if (prevPill) {
+    prevPill.classList.toggle('is-hidden', !lastPreviewedInfo);
+    if (lastPreviewedInfo) prevPill.textContent = `PREVIEW: ${lastPreviewedInfo}`;
   }
 
-  const cardDef = $('th-card-default');
-  const cardXmas = $('th-card-christmas');
-  if (cardDef) cardDef.classList.toggle('is-published', !isXmas);
-  if (cardXmas) cardXmas.classList.toggle('is-published', isXmas);
-
-  const badgeDef = $('th-badge-default');
-  const badgeXmas = $('th-badge-christmas');
-  if (badgeDef) badgeDef.classList.toggle('is-hidden', isXmas);
-  if (badgeXmas) badgeXmas.classList.toggle('is-hidden', !isXmas);
-
-  const btnDef = $('th-activate-default');
-  const btnXmas = $('th-activate-christmas');
-  if (btnDef) {
-    btnDef.disabled = !isXmas;
-    btnDef.textContent = !isXmas ? 'Đang áp dụng Mặc định' : 'Quay về Mặc định';
-  }
-  if (btnXmas) {
-    btnXmas.disabled = isXmas;
-    btnXmas.textContent = isXmas ? 'Đang xuất bản Giáng sinh ✦' : 'Xuất bản Giáng sinh ✦';
-  }
+  ['default', 'christmas', 'tet'].forEach((id) => {
+    const isAct = active === id;
+    const card = $(`th-card-${id}`);
+    const badge = $(`th-badge-${id}`);
+    const btn = $(`th-activate-${id}`);
+    if (card) card.classList.toggle('is-published', isAct);
+    if (badge) badge.classList.toggle('is-hidden', !isAct);
+    if (btn) {
+      btn.disabled = isAct;
+      if (id === 'default') btn.textContent = isAct ? 'Đang áp dụng Mặc định' : 'Quay về Mặc định';
+      else if (id === 'christmas') btn.textContent = isAct ? 'Đang xuất bản Giáng sinh ✦' : 'Xuất bản Giáng sinh ✦';
+      else if (id === 'tet') btn.textContent = isAct ? 'Đang xuất bản Tết Việt ✿' : 'Xuất bản Tết Việt ✿';
+    }
+  });
 
   if ($('th-effects')) $('th-effects').checked = themeSettings.effectsEnabled;
   if ($('th-snow')) $('th-snow').checked = themeSettings.snowfallEnabled;
@@ -1637,42 +1669,38 @@ function renderAppearanceEditor() {
 }
 
 async function publishSeasonalTheme(targetTheme) {
-  const isTurningOn = targetTheme === 'christmas';
-  const promptText = isTurningOn
-    ? 'Xuất bản giao diện Christmas Wonderland cho toàn bộ khách truy cập trang chủ?'
-    : 'Tắt giao diện Giáng sinh và khôi phục Giao diện Mặc định cho toàn bộ khách truy cập?';
-  if (!confirm(promptText)) return;
+  if (!Object.prototype.hasOwnProperty.call(SEASON_META, targetTheme)) return;
+  const meta = SEASON_META[targetTheme];
+  if (!confirm(meta.confirmPrompt)) return;
 
   const opts = collectThemeToggleOptions();
   const payload = normalizeThemeSettings({ ...opts, activeTheme: targetTheme });
-  setStatus($('th-status'), isTurningOn ? 'Đang kích hoạt Christmas Wonderland...' : 'Đang khôi phục Giao diện Mặc định...');
+  setStatus($('th-status'), meta.activatingMsg);
   try {
     await saveCmsSection('theme', payload);
     cmsContent.theme = payload;
     renderAppearanceEditor();
-    setStatus(
-      $('th-status'),
-      isTurningOn
-        ? 'Đã xuất bản Christmas Wonderland lên trang chủ!'
-        : 'Đã tắt Giáng sinh và khôi phục Giao diện Mặc định.',
-      false,
-      'hero'
-    );
+    setStatus($('th-status'), meta.publishedMsg, false, 'hero');
   } catch (err) {
     setStatus($('th-status'), err.message || 'Không thể cập nhật giao diện mùa.', true);
   }
 }
 
 async function openSeasonalPreview(targetTheme, lighting = '') {
+  if (!Object.prototype.hasOwnProperty.call(SEASON_META, targetTheme)) return;
+  const meta = SEASON_META[targetTheme];
   const opts = collectThemeToggleOptions();
   const previewCfg = normalizeThemeSettings({ ...opts, activeTheme: targetTheme });
+  const lightSuffix = lighting ? ` · ${lighting === 'day' ? 'Daylight' : 'Night Glow'}` : '';
   setStatus($('th-status'), 'Đang tạo liên kết xem trước riêng tư (không ảnh hưởng trang công khai)...');
   try {
     if (!apiAvailable) {
       sessionStorage.setItem('peachy-local-season-preview', JSON.stringify(previewCfg));
       const url = `./?local_season_preview=1${lighting ? `&lighting=${encodeURIComponent(lighting)}` : ''}`;
       window.open(url, '_blank', 'noopener');
-      setStatus($('th-status'), 'Đã mở tab xem trước ở chế độ Local (trang công khai không thay đổi).');
+      lastPreviewedInfo = `${meta.shortName}${lightSuffix}`;
+      renderAppearanceEditor();
+      setStatus($('th-status'), `Đã mở tab xem trước Local (${meta.shortName}${lightSuffix}). Trang công khai không thay đổi.`);
       return;
     }
 
@@ -1690,9 +1718,11 @@ async function openSeasonalPreview(targetTheme, lighting = '') {
     }
     const finalUrl = `${data.previewUrl}${lighting ? `&lighting=${encodeURIComponent(lighting)}` : ''}`;
     window.open(finalUrl, '_blank', 'noopener');
+    lastPreviewedInfo = `${meta.shortName}${lightSuffix}`;
+    renderAppearanceEditor();
     setStatus(
       $('th-status'),
-      `Đã mở tab xem trước bảo mật (${targetTheme === 'christmas' ? 'Christmas Wonderland' : 'Default'}${lighting ? ` · ${lighting === 'day' ? 'Daylight' : 'Night Glow'}` : ''}). Khách truy cập công khai vẫn đang xem giao diện đã xuất bản.`
+      `Đã mở tab xem trước bảo mật (${meta.shortName}${lightSuffix}). Khách truy cập công khai vẫn đang xem giao diện đã xuất bản.`
     );
   } catch (err) {
     setStatus($('th-status'), err.message || 'Lỗi tạo xem trước.', true);
@@ -1705,6 +1735,9 @@ if ($('th-activate-default')) {
 if ($('th-activate-christmas')) {
   $('th-activate-christmas').addEventListener('click', () => publishSeasonalTheme('christmas'));
 }
+if ($('th-activate-tet')) {
+  $('th-activate-tet').addEventListener('click', () => publishSeasonalTheme('tet'));
+}
 if ($('th-preview-default')) {
   $('th-preview-default').addEventListener('click', () => openSeasonalPreview('default'));
 }
@@ -1713,6 +1746,12 @@ if ($('th-preview-xmas-night')) {
 }
 if ($('th-preview-xmas-day')) {
   $('th-preview-xmas-day').addEventListener('click', () => openSeasonalPreview('christmas', 'day'));
+}
+if ($('th-preview-tet-night')) {
+  $('th-preview-tet-night').addEventListener('click', () => openSeasonalPreview('tet', 'night'));
+}
+if ($('th-preview-tet-day')) {
+  $('th-preview-tet-day').addEventListener('click', () => openSeasonalPreview('tet', 'day'));
 }
 if ($('th-save-options')) {
   $('th-save-options').addEventListener('click', async () => {
@@ -1725,7 +1764,7 @@ if ($('th-save-options')) {
       await saveCmsSection('theme', payload);
       cmsContent.theme = payload;
       renderAppearanceEditor();
-      setStatus($('th-status'), 'Đã lưu tùy chọn hiệu ứng Giáng sinh (trạng thái xuất bản công khai giữ nguyên).');
+      setStatus($('th-status'), 'Đã lưu tùy chọn hiệu ứng theo mùa (trạng thái xuất bản công khai giữ nguyên).');
     } catch (err) {
       setStatus($('th-status'), err.message || 'Không thể lưu tùy chọn.', true);
     } finally {

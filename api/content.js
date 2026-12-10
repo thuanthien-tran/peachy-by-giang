@@ -3,11 +3,12 @@ import { list, put } from '@vercel/blob';
 
 const CONTENT_PATH = 'cms/site-content.json';
 const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme']);
-const VALID_SEASONS = new Set(['default', 'christmas']);
+const VALID_SEASONS = new Set(['default', 'christmas', 'tet']);
 
 function sanitizeThemeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const active = String(src.activeTheme || 'default').trim().toLowerCase();
+  let active = String(src.activeTheme || '').trim().toLowerCase();
+  if (!active && src.christmasEnabled === true) active = 'christmas';
   return {
     activeTheme: VALID_SEASONS.has(active) ? active : 'default',
     effectsEnabled: src.effectsEnabled !== false,

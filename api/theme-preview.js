@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 
-const VALID_SEASONS = new Set(['default', 'christmas']);
+const VALID_SEASONS = new Set(['default', 'christmas', 'tet']);
 
 function safeCompare(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !b.length) return false;
@@ -12,7 +12,8 @@ function safeCompare(a, b) {
 
 function sanitizeThemeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const active = String(src.activeTheme || 'default').trim().toLowerCase();
+  let active = String(src.activeTheme || '').trim().toLowerCase();
+  if (!active && src.christmasEnabled === true) active = 'christmas';
   return {
     activeTheme: VALID_SEASONS.has(active) ? active : 'default',
     effectsEnabled: src.effectsEnabled !== false,

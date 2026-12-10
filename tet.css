@@ -1,0 +1,1234 @@
+/* ==========================================================================
+   PEACHY BY GIANG — SEASONAL UNIVERSE V3.0
+   VIETNAMESE LUNAR NEW YEAR: "A LITTLE TẾT WONDERLAND"
+   - Authentic Vietnamese Heritage Palette (Daylight Giấy Dó & Night Midnight Jade)
+   - Zero filter: drop-shadow() passes · 3-phase pure-opacity lantern/blossom lighting
+   - Adaptive Quality tiers (high | balanced | low | static) + offscreen pause
+   - 100% scoped to [data-season="tet"] (zero leak into Default or Christmas)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Vietnamese Lunar New Year Design Tokens (Daylight & Night Glow)
+   -------------------------------------------------------------------------- */
+[data-season="tet"] {
+  --tet-red: #A62632;
+  --tet-crimson: #781C28;
+  --tet-vermilion: #C53D36;
+  --tet-gold: #D7B36A;
+  --tet-champagne: #E5CD94;
+  --tet-mai: #F3C64E;
+  --tet-jade: #315B43;
+  --tet-midnight-jade: #11241E;
+  --tet-ivory: #FAF4E8;
+  --tet-paper: #F2E6CF;
+  --tet-wood: #86563C;
+  --tet-dao: #E8A4AF;
+}
+
+/* TẾT DAYLIGHT — Nắng Xuân Giấy Dó, Hoa Mai & Sơn Mài Đỏ */
+[data-season="tet"][data-theme="day"] {
+  --bg: #FAF4E8;
+  --bg-elevated: #F2E6CF;
+  --surface: rgba(255, 250, 240, 0.92);
+  --surface-solid: #FFFBF2;
+  --ink: #241914;
+  --ink-muted: #654B3C;
+  --accent: #A62632;
+  --accent-strong: #7E1B26;
+  --accent-secondary: #315B43;
+  --gold: #B68834;
+  --border: rgba(134, 86, 60, 0.18);
+  --glass-bg: rgba(255, 250, 240, 0.86);
+  --glass-border-top: rgba(255, 255, 255, 0.94);
+  --glass-border-bottom: rgba(166, 38, 50, 0.16);
+  --shadow-soft: 0 18px 42px -20px rgba(45, 25, 16, 0.22);
+  --glow-shadow: 0 0 22px rgba(215, 179, 106, 0.24);
+}
+
+/* TẾT NIGHT GLOW — Đêm Giao Thừa Phố Cổ, Xanh Ngọc & Đèn Lồng Lụa */
+[data-season="tet"][data-theme="night"] {
+  --bg: #11241E;
+  --bg-elevated: #18322A;
+  --surface: rgba(23, 47, 39, 0.88);
+  --surface-solid: #173028;
+  --ink: #FFF7E9;
+  --ink-muted: #D1C2AD;
+  --accent: #F3C64E;
+  --accent-strong: #FFE08A;
+  --accent-secondary: #B82936;
+  --gold: #DFB96E;
+  --border: rgba(223, 185, 110, 0.26);
+  --glass-bg: rgba(17, 36, 30, 0.82);
+  --glass-border-top: rgba(243, 198, 78, 0.36);
+  --glass-border-bottom: rgba(255, 255, 255, 0.06);
+  --shadow-soft: 0 22px 50px -20px rgba(0, 0, 0, 0.68);
+  --glow-shadow: 0 0 32px rgba(243, 198, 78, 0.34);
+}
+
+/* Lightweight Vertical Depth Gradient (Zero Stacked Full-Doc Radials) */
+[data-season="tet"][data-theme="night"] body {
+  background-color: #11241E;
+  background-image: linear-gradient(180deg, #11241E 0%, #172B24 38%, #1E1C1E 70%, #10211B 100%);
+}
+
+[data-season="tet"][data-theme="day"] body {
+  background-color: #FAF4E8;
+  background-image: linear-gradient(180deg, #FAF4E8 0%, #F5EAD7 52%, #FAF3E6 100%);
+}
+
+/* Visibility-Gated Offscreen Performance Pause */
+[data-season="tet"] [data-tet-anim].is-offscreen,
+[data-season="tet"] [data-tet-anim].is-offscreen * {
+  animation-play-state: paused !important;
+}
+
+/* Scroll-Pipeline & Fixed-Overlay Compositing Optimization (Tết-scoped) */
+[data-season="tet"] .scroll-pct {
+  display: inline-block;
+  contain: layout style;
+}
+
+[data-season="tet"] .reading-progress-bar {
+  will-change: transform;
+  box-shadow: none;
+  background: linear-gradient(90deg, #A62632 0%, #F3C64E 55%, #E8A4AF 100%);
+}
+
+[data-season="tet"] .fab-ring-fill {
+  transition: none;
+}
+
+[data-season="tet"] .glass {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+[data-season="tet"][data-tet-quality="balanced"] .glass,
+[data-season="tet"][data-tet-quality="low"] .glass,
+[data-season="tet"][data-tet-quality="static"] .glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-season="tet"][data-theme="night"][data-tet-quality="balanced"],
+[data-season="tet"][data-theme="night"][data-tet-quality="low"],
+[data-season="tet"][data-theme="night"][data-tet-quality="static"] {
+  --glass-bg: rgba(17, 36, 30, 0.92);
+}
+
+[data-season="tet"][data-theme="day"][data-tet-quality="balanced"],
+[data-season="tet"][data-theme="day"][data-tet-quality="low"],
+[data-season="tet"][data-theme="day"][data-tet-quality="static"] {
+  --glass-bg: rgba(255, 250, 240, 0.94);
+}
+
+/* --------------------------------------------------------------------------
+   2. Adaptive Quality Tiers (Preserves 100% Artwork, Scales Motion Cost)
+   -------------------------------------------------------------------------- */
+[data-season="tet"][data-tet-quality="balanced"] .tet-lantern-sway {
+  animation-duration: 9.5s;
+}
+
+[data-season="tet"][data-tet-quality="low"] .tet-lantern-sway,
+[data-season="tet"][data-tet-quality="low"] .tet-divider .tet-lphase-0,
+[data-season="tet"][data-tet-quality="low"] .tet-divider .tet-lphase-1,
+[data-season="tet"][data-tet-quality="low"] .tet-divider .tet-lphase-2 {
+  animation: none !important;
+}
+
+[data-season="tet"][data-tet-quality="static"] .tet-petals-canvas {
+  display: none !important;
+}
+
+[data-season="tet"][data-tet-quality="static"] .tet-lantern-sway,
+[data-season="tet"][data-tet-quality="static"] .tet-lphase-0,
+[data-season="tet"][data-tet-quality="static"] .tet-lphase-1,
+[data-season="tet"][data-tet-quality="static"] .tet-lphase-2 {
+  animation: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. 3-Layer Pre-Baked Mai & Đào Petal Drift Canvas + Admin Preview Bar
+   -------------------------------------------------------------------------- */
+.tet-petals-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  contain: strict;
+}
+
+[data-season="tet"] .tet-petals-canvas.is-ready {
+  opacity: 1;
+}
+
+.tet-preview-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 0.9rem;
+  transform: translateX(-50%);
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.38rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(120, 28, 40, 0.94);
+  border: 1px solid rgba(243, 198, 78, 0.62);
+  color: #FFF7E9;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.65);
+  max-width: calc(100vw - 2rem);
+}
+
+.tet-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(243, 198, 78, 0.22);
+  border: 1px solid rgba(243, 198, 78, 0.52);
+  color: #FFE08A;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tet-preview-btn {
+  padding: 0.22rem 0.56rem;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 198, 78, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFF7E9;
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.tet-preview-btn:hover {
+  background: rgba(243, 198, 78, 0.24);
+  border-color: #FFE08A;
+}
+
+.tet-preview-btn.is-exit {
+  border-color: rgba(255, 200, 190, 0.45);
+  background: rgba(17, 36, 30, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   4. Shared 3-Phase Pure-Opacity Lantern & Blossom Radiance Keyframes
+   -------------------------------------------------------------------------- */
+.tet-lphase-0,
+.tet-lphase-1,
+.tet-lphase-2 {
+  opacity: 0.88;
+}
+
+[data-season="tet"][data-theme="night"] .tet-lphase-0 {
+  animation: tetGlowA 4.1s ease-in-out infinite;
+}
+
+[data-season="tet"][data-theme="night"] .tet-lphase-1 {
+  animation: tetGlowB 4.9s ease-in-out -1.5s infinite;
+}
+
+[data-season="tet"][data-theme="night"] .tet-lphase-2 {
+  animation: tetGlowC 5.5s ease-in-out -2.9s infinite;
+}
+
+[data-season="tet"][data-theme="day"] .tet-lphase-0,
+[data-season="tet"][data-theme="day"] .tet-lphase-1,
+[data-season="tet"][data-theme="day"] .tet-lphase-2 {
+  animation: none;
+  opacity: 0.34;
+}
+
+@keyframes tetGlowA {
+  0%, 100% { opacity: 0.6; }
+  48% { opacity: 1; }
+}
+
+@keyframes tetGlowB {
+  0%, 100% { opacity: 0.96; }
+  52% { opacity: 0.56; }
+}
+
+@keyframes tetGlowC {
+  0%, 100% { opacity: 0.68; }
+  42% { opacity: 1; }
+  78% { opacity: 0.64; }
+}
+
+/* --------------------------------------------------------------------------
+   5. Opening Cinematic Intro — Spring Wooden Gate & Blooming Mai Aura
+   -------------------------------------------------------------------------- */
+[data-season="tet"] .intro-preloader {
+  background: radial-gradient(circle at 50% 42%, #3D141D 0%, #192F27 56%, #0D1D17 100%);
+}
+
+[data-season="tet"][data-theme="day"] .intro-preloader {
+  background: radial-gradient(circle at 50% 42%, #FFF9EE 0%, #F4E7CF 60%, #E7D2B0 100%);
+}
+
+[data-season="tet"] .intro-lantern-bloom {
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 138, 0.44) 0%,
+    rgba(166, 38, 50, 0.24) 44%,
+    transparent 74%
+  );
+}
+
+[data-season="tet"] .intro-logo-stage {
+  position: relative;
+}
+
+.tet-intro-ring {
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(243, 198, 78, 0.54);
+  box-shadow: 0 0 28px rgba(243, 198, 78, 0.24), inset 0 0 24px rgba(166, 38, 50, 0.16);
+  pointer-events: none;
+  animation: tetIntroHalo 3.2s ease-in-out infinite;
+}
+
+@keyframes tetIntroHalo {
+  0%, 100% { transform: scale(0.98); opacity: 0.68; }
+  50% { transform: scale(1.035); opacity: 1; }
+}
+
+.tet-intro-script {
+  font-family: var(--font-script);
+  font-size: clamp(1.28rem, 2.5vw, 1.65rem);
+  color: #F8D97A;
+  letter-spacing: 0.02em;
+  margin-top: 0.2rem;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  animation: tetScriptFade 0.85s ease 0.15s forwards;
+}
+
+[data-season="tet"][data-theme="day"] .tet-intro-script {
+  color: #9A2230;
+}
+
+@keyframes tetScriptFade {
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+[data-season="tet"] .intro-progress-fill {
+  background: linear-gradient(90deg, #A62632 0%, #F3C64E 65%, #FFF4CE 100%);
+}
+
+/* --------------------------------------------------------------------------
+   6. Header & Navigation — Subtle Mai Accent & Lacquer-Gold Polish
+   -------------------------------------------------------------------------- */
+[data-season="tet"] .brand-pill {
+  position: relative;
+  border-color: rgba(215, 179, 106, 0.44);
+}
+
+.tet-brand-mai {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  width: 26px;
+  height: 22px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+[data-season="tet"] .pill-nav {
+  position: relative;
+  border-color: rgba(215, 179, 106, 0.36);
+}
+
+.tet-nav-accent {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: -6px;
+  height: 16px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+[data-season="tet"][data-theme="night"] .pill-nav .nav-link:hover,
+[data-season="tet"][data-theme="night"] .pill-nav .nav-link.is-active {
+  background: rgba(166, 38, 50, 0.36);
+  color: #FFE08A;
+  box-shadow: inset 0 0 0 1px rgba(243, 198, 78, 0.38);
+}
+
+[data-season="tet"][data-theme="day"] .pill-nav .nav-link:hover,
+[data-season="tet"][data-theme="day"] .pill-nav .nav-link.is-active {
+  background: rgba(166, 38, 50, 0.12);
+  color: #8E1E2A;
+  box-shadow: inset 0 0 0 1px rgba(166, 38, 50, 0.25);
+}
+
+/* Festive Lacquer-Red & Antique Gold Primary CTA */
+[data-season="tet"] .btn-primary {
+  background: linear-gradient(135deg, #B82936 0%, #921D2A 54%, #751520 100%);
+  color: #FFF9EE;
+  border: 1px solid rgba(243, 198, 78, 0.56);
+  box-shadow: 0 12px 26px -14px rgba(120, 28, 40, 0.65);
+}
+
+[data-season="tet"] .btn-primary:hover {
+  background: linear-gradient(135deg, #CA3440 0%, #A62632 52%, #861B28 100%);
+  border-color: rgba(255, 226, 146, 0.86);
+  color: #FFFFFF;
+}
+
+[data-season="tet"] .site-header .btn-etsy {
+  background: linear-gradient(135deg, #F3C64E 0%, #D9A741 58%, #BC8628 100%);
+  color: #24140B;
+  border: 1px solid rgba(255, 244, 206, 0.72);
+  font-weight: 700;
+}
+
+[data-season="tet"] .site-header .btn-etsy:hover {
+  background: linear-gradient(135deg, #FFE08A 0%, #E7B850 56%, #C6902F 100%);
+  color: #1D1008;
+}
+
+[data-season="tet"] .switch-track {
+  border-color: rgba(243, 198, 78, 0.48);
+}
+
+[data-season="tet"][data-theme="night"] .switch-track {
+  background: linear-gradient(135deg, #1E4436 0%, #10241E 100%);
+}
+
+[data-season="tet"][data-theme="day"] .switch-track {
+  background: linear-gradient(135deg, #F7E0B2 0%, #E5B974 100%);
+}
+
+/* --------------------------------------------------------------------------
+   7. Hero — The Little Tết World (Layered Framing Canopy, Lanterns & Props)
+   -------------------------------------------------------------------------- */
+[data-season="tet"] .hero-stage {
+  border-color: rgba(223, 185, 110, 0.44);
+  box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.68), inset 0 0 0 1px rgba(243, 198, 78, 0.16);
+}
+
+.tet-hero-rim {
+  position: absolute;
+  inset: 10px;
+  border-radius: calc(var(--radius-xl) - 8px);
+  border: 1px solid rgba(243, 198, 78, 0.24);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Upper Framing Mai & Đào Canopy */
+.tet-hero-canopy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  z-index: 6;
+  contain: layout style;
+}
+
+.tet-hero-canopy img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Hanging Hội An Silk Lantern Pendants on Hero Flanks */
+.tet-lantern-wrap {
+  position: absolute;
+  top: 0;
+  z-index: 7;
+  pointer-events: none;
+  transform-origin: top center;
+  animation: tetLanternPendulum 7.4s ease-in-out infinite;
+  contain: layout style;
+}
+
+.tet-lantern-wrap--left {
+  left: clamp(0.85rem, 2.8vw, 2.3rem);
+  width: clamp(54px, 5.2vw, 76px);
+}
+
+.tet-lantern-wrap--right {
+  right: clamp(0.85rem, 2.8vw, 2.3rem);
+  width: clamp(54px, 5.2vw, 76px);
+  animation-delay: -3.1s;
+  animation-duration: 8.2s;
+}
+
+@keyframes tetLanternPendulum {
+  0%, 100% { transform: rotate(-2.2deg) translate3d(var(--lan-x, 0px), 0, 0); }
+  50% { transform: rotate(2.3deg) translate3d(var(--lan-x, 0px), 0, 0); }
+}
+
+/* Hero Bottom-Left (Chậu Hoa Mai & Bánh Chưng) & Bottom-Right (Chậu Quất & Đèn Lồng) */
+.tet-hero-corner-left {
+  position: absolute;
+  left: clamp(0.6rem, 2vw, 1.7rem);
+  bottom: 2.8rem;
+  width: clamp(132px, 13.5vw, 188px);
+  pointer-events: none;
+  z-index: 6;
+  contain: layout style;
+}
+
+.tet-hero-corner-right {
+  position: absolute;
+  right: clamp(0.6rem, 2vw, 1.7rem);
+  bottom: 2.8rem;
+  width: clamp(128px, 13vw, 182px);
+  pointer-events: none;
+  z-index: 6;
+  contain: layout style;
+}
+
+.tet-hero-corner-left img,
+.tet-hero-corner-right img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+[data-season="tet"] .hero-title em {
+  font-family: 'Cormorant Garamond', 'Playfair Display', 'Times New Roman', serif;
+  font-style: italic;
+}
+
+/* Zero-CLS Reserved Slot for Hero Bilingual Tết Script Ribbon (Desktop) */
+[data-season="tet"] .hero-content {
+  position: relative;
+  padding-top: 2.35rem;
+}
+
+.tet-hero-ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  max-width: 96%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-script);
+  font-size: clamp(1.36rem, 2.35vw, 1.88rem);
+  color: #FFE08A;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.52);
+  margin: 0;
+  pointer-events: none;
+}
+
+[data-season="tet"] .hero-eyebrow {
+  border-color: rgba(243, 198, 78, 0.5);
+  background: linear-gradient(135deg, rgba(120, 28, 40, 0.84), rgba(24, 53, 43, 0.72));
+  color: #FFF9EE;
+}
+
+[data-season="tet"] .hero-eyebrow .pulse-dot {
+  background: #F3C64E;
+}
+
+/* Interactive Spring Petals / Midnight Sparkle Trigger Pill (Zero backdrop-filter overdraw) */
+.tet-blossom-btn {
+  position: absolute;
+  bottom: 1.35rem;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.42rem 0.96rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FFF9EE;
+  background: linear-gradient(135deg, rgba(120, 28, 40, 0.92), rgba(24, 53, 43, 0.88));
+  border: 1px solid rgba(243, 198, 78, 0.56);
+  cursor: pointer;
+  transition: transform 0.22s var(--ease-smooth), border-color 0.22s ease;
+}
+
+.tet-blossom-btn:hover {
+  transform: translate3d(-50%, -2px, 0);
+  border-color: #FFE08A;
+}
+
+.tet-blossom-btn.is-blooming {
+  animation: tetBtnPulse 0.48s ease;
+}
+
+.tet-blossom-icon {
+  color: #F3C64E;
+  font-size: 0.9rem;
+}
+
+@keyframes tetBtnPulse {
+  0%, 100% { transform: translate3d(-50%, 0, 0) scale(1); }
+  35% { transform: translate3d(-50%, 0, 0) rotate(-4deg) scale(1.06); }
+  70% { transform: translate3d(-50%, 0, 0) rotate(4deg) scale(1.04); }
+}
+
+[data-season="tet"][data-theme="night"] .hero-lantern-aura {
+  background:
+    radial-gradient(circle at 60% 50%, rgba(243, 198, 78, 0.3), transparent 46%),
+    radial-gradient(circle at 22% 72%, rgba(166, 38, 50, 0.2), transparent 44%);
+}
+
+[data-season="tet"][data-theme="day"] .hero-sunbeams {
+  background:
+    radial-gradient(circle at 72% 22%, rgba(255, 246, 210, 0.34), transparent 52%),
+    radial-gradient(circle at 24% 78%, rgba(232, 164, 175, 0.16), transparent 48%);
+}
+
+/* --------------------------------------------------------------------------
+   8. Six Luxury Tết Section Dividers — "The Spring Jewels of Peachy"
+      Hybrid Architecture: Standalone Artisan SVG + Pixel-Aligned 3-Phase Glow
+   -------------------------------------------------------------------------- */
+.tet-divider {
+  width: min(1160px, 94vw);
+  margin: 0.15rem auto;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+.tet-divider-stage {
+  position: relative;
+  flex: none;
+  width: 100%;
+  line-height: 0;
+}
+
+.tet-divider--mai .tet-divider-stage { aspect-ratio: 1200 / 144; }
+.tet-divider--lanterns .tet-divider-stage { aspect-ratio: 1200 / 146; }
+.tet-divider--letter .tet-divider-stage { aspect-ratio: 1200 / 144; }
+.tet-divider--banhchung .tet-divider-stage { aspect-ratio: 1200 / 144; }
+.tet-divider--dao .tet-divider-stage { aspect-ratio: 1200 / 134; }
+.tet-divider--courtyard .tet-divider-stage { aspect-ratio: 1200 / 146; }
+
+.tet-divider-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  opacity: 0;
+  transform: translate3d(0, 7px, 0) scale(0.955);
+  transition: opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1), transform 0.86s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tet-divider.is-revealed .tet-divider-art {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.tet-divider-lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.85s ease 0.2s;
+}
+
+[data-season="tet"][data-theme="night"] .tet-divider.is-revealed .tet-divider-lights {
+  opacity: 1;
+}
+
+[data-season="tet"][data-theme="day"] .tet-divider.is-revealed .tet-divider-lights {
+  opacity: 0.26;
+}
+
+[data-season="tet"][data-tet-quality="static"] .tet-divider-art,
+[data-season="tet"][data-tet-quality="static"] .tet-divider-lights {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+[data-season="tet"][data-theme="day"][data-tet-quality="static"] .tet-divider-lights {
+  opacity: 0.24;
+}
+
+@media (max-width: 900px) and (min-width: 641px) {
+  .tet-divider {
+    width: 96vw;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  }
+  .tet-divider-stage {
+    width: 138%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9. Section 01 — Philosophy of Slow Art & Lacquer-Gold Marquee
+   -------------------------------------------------------------------------- */
+[data-season="tet"] .section-kicker {
+  color: var(--gold);
+}
+
+[data-season="tet"][data-theme="day"] .section-kicker {
+  color: #A62632;
+}
+
+[data-season="tet"] .marquee-wrap {
+  border-top: 1px solid rgba(215, 179, 106, 0.34);
+  border-bottom: 1px solid rgba(215, 179, 106, 0.34);
+  background: linear-gradient(90deg, rgba(166, 38, 50, 0.14), rgba(215, 179, 106, 0.08), rgba(49, 91, 67, 0.14));
+}
+
+[data-season="tet"][data-theme="day"] .marquee-wrap {
+  background: linear-gradient(90deg, rgba(166, 38, 50, 0.08), rgba(243, 198, 78, 0.12), rgba(49, 91, 67, 0.08));
+}
+
+[data-season="tet"] .marquee-item .dot {
+  color: #C53D36;
+}
+
+/* --------------------------------------------------------------------------
+   10. Section 02 — Available Creations (Spring Gallery Exhibition)
+   -------------------------------------------------------------------------- */
+[data-season="tet"] .product-tab {
+  border-color: rgba(215, 179, 106, 0.32);
+}
+
+[data-season="tet"] .product-tab.is-active {
+  background: linear-gradient(135deg, #B02632 0%, #861B28 100%);
+  border-color: rgba(243, 198, 78, 0.72);
+  color: #FFF9EE;
+}
+
+[data-season="tet"] .gallery-stage-wrap {
+  position: relative;
+}
+
+[data-season="tet"] .gallery-stage {
+  border-color: rgba(215, 179, 106, 0.42);
+  box-shadow: 0 24px 52px -22px rgba(0, 0, 0, 0.5);
+}
+
+.tet-gallery-corner-tl {
+  position: absolute;
+  top: -15px;
+  left: -13px;
+  width: 112px;
+  height: auto;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.tet-gallery-corner-br {
+  position: absolute;
+  bottom: -14px;
+  right: -11px;
+  width: 96px;
+  height: auto;
+  pointer-events: none;
+  z-index: 8;
+}
+
+[data-season="tet"] .gallery-info-col .info-card {
+  position: relative;
+  border-color: rgba(215, 179, 106, 0.34);
+}
+
+.tet-keepsake-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.68rem;
+  border-radius: var(--radius-pill);
+  margin-bottom: 0.7rem;
+  background: linear-gradient(135deg, rgba(166, 38, 50, 0.28), rgba(215, 179, 106, 0.18));
+  border: 1px solid rgba(243, 198, 78, 0.44);
+  color: #FFE08A;
+}
+
+[data-season="tet"][data-theme="day"] .tet-keepsake-tag {
+  background: linear-gradient(135deg, rgba(166, 38, 50, 0.1), rgba(243, 198, 78, 0.16));
+  border-color: rgba(166, 38, 50, 0.3);
+  color: #841A26;
+}
+
+[data-season="tet"] .gallery-thumb.is-active {
+  border-color: #D7B36A;
+  box-shadow: 0 0 0 2px rgba(243, 198, 78, 0.42);
+}
+
+/* --------------------------------------------------------------------------
+   11. Section 03 — The Craft (Little Spring Atelier)
+   -------------------------------------------------------------------------- */
+[data-season="tet"] .craft-card {
+  border-color: rgba(215, 179, 106, 0.3);
+}
+
+[data-season="tet"] .craft-card:hover {
+  border-color: rgba(243, 198, 78, 0.54);
+}
+
+[data-season="tet"] .craft-step-pill {
+  background: linear-gradient(135deg, rgba(166, 38, 50, 0.9), rgba(120, 28, 40, 0.92));
+  color: #FFF9EE;
+  border-color: rgba(243, 198, 78, 0.56);
+}
+
+.tet-craft-kumquat {
+  width: 62px;
+  height: auto;
+  pointer-events: none;
+  margin-right: 0.25rem;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   12. Section 04 — Personalization (Bao Lì Xì Embossing & Gold Seal)
+   -------------------------------------------------------------------------- */
+[data-season="tet"] .custom-panel,
+[data-season="tet"] .contact-panel,
+[data-season="tet"] .waitlist-card {
+  position: relative;
+  border-color: rgba(215, 179, 106, 0.38);
+}
+
+[data-season="tet"][data-theme="day"] .custom-panel,
+[data-season="tet"][data-theme="day"] .contact-panel,
+[data-season="tet"][data-theme="day"] .waitlist-card {
+  background: linear-gradient(155deg, rgba(255, 251, 242, 0.96), rgba(244, 232, 209, 0.92));
+}
+
+[data-season="tet"] .plaque-arch-mock {
+  position: relative;
+  overflow: visible;
+}
+
+.tet-plaque-knot {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64px;
+  height: auto;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.tet-lacquer-seal {
+  position: absolute;
+  top: -18px;
+  right: 26px;
+  width: 60px;
+  height: 60px;
+  pointer-events: none;
+  z-index: 6;
+  transition: transform 0.35s var(--ease-smooth);
+}
+
+[data-season="tet"] .custom-panel:hover .tet-lacquer-seal,
+[data-season="tet"] .contact-panel:hover .tet-lacquer-seal {
+  transform: rotate(7deg) scale(1.05);
+}
+
+[data-season="tet"] .custom-free-tag {
+  background: rgba(166, 38, 50, 0.26);
+  border-color: rgba(243, 198, 78, 0.5);
+  color: #FFE08A;
+}
+
+[data-season="tet"][data-theme="day"] .custom-free-tag {
+  background: rgba(166, 38, 50, 0.12);
+  color: #841A26;
+}
+
+[data-season="tet"] .plaque-arch-mock.is-tet-sparkle {
+  box-shadow: 0 0 28px rgba(243, 198, 78, 0.48);
+}
+
+/* --------------------------------------------------------------------------
+   13. Section 05 (Meet Giang), 06 (Studio), Journal, 07 (Waitlist) & 08 (FAQ)
+   -------------------------------------------------------------------------- */
+[data-season="tet"] .maker-portrait-wrap {
+  position: relative;
+}
+
+[data-season="tet"] .arch-portrait {
+  border: 2px solid rgba(215, 179, 106, 0.56);
+  box-shadow: 0 22px 46px -20px rgba(0, 0, 0, 0.45);
+}
+
+/* Placed at TOP crown of Giang's arch portrait so bottom badge stays 100% clear! */
+.tet-portrait-crown {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(238px, 72%);
+  height: auto;
+  pointer-events: none;
+  z-index: 5;
+}
+
+[data-season="tet"] .maker-tag {
+  z-index: 6;
+}
+
+[data-season="tet"] .maker-quote {
+  border-left: 3px solid var(--tet-red);
+  padding-left: 1rem;
+}
+
+[data-season="tet"] .studio-stage,
+[data-season="tet"] .journal-card {
+  border-color: rgba(215, 179, 106, 0.3);
+}
+
+[data-season="tet"] .journal-filter-btn.is-active {
+  background: linear-gradient(135deg, #B02632, #841A26);
+  border-color: rgba(243, 198, 78, 0.56);
+  color: #FFF9EE;
+}
+
+.tet-waitlist-mai {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  width: 78px;
+  height: auto;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.94;
+}
+
+[data-season="tet"] .faq-item {
+  border-color: rgba(215, 179, 106, 0.28);
+}
+
+[data-season="tet"][data-theme="day"] .faq-item {
+  background: rgba(255, 251, 242, 0.88);
+}
+
+[data-season="tet"] .faq-item[open] {
+  border-color: rgba(166, 38, 50, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   14. Section 09 — Contact (A Letter of Spring)
+   -------------------------------------------------------------------------- */
+.tet-contact-mai {
+  position: absolute;
+  top: -14px;
+  left: 20px;
+  width: 102px;
+  height: auto;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tet-postage-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.34rem 0.76rem;
+  border-radius: 6px;
+  border: 1.5px dashed rgba(243, 198, 78, 0.62);
+  background: rgba(166, 38, 50, 0.24);
+  color: #FFE08A;
+  margin-bottom: 0.8rem;
+}
+
+[data-season="tet"][data-theme="day"] .tet-postage-stamp {
+  border-color: rgba(166, 38, 50, 0.44);
+  background: rgba(166, 38, 50, 0.08);
+  color: #841A26;
+}
+
+/* --------------------------------------------------------------------------
+   15. Footer Finale — Hội An Lantern String & Miniature Tết Courtyard
+   -------------------------------------------------------------------------- */
+[data-season="tet"] .site-footer {
+  position: relative;
+  border-top: 1px solid rgba(215, 179, 106, 0.38);
+  padding-top: 3.1rem;
+  overflow: hidden;
+}
+
+.tet-footer-lanterns {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 68px;
+  pointer-events: none;
+  z-index: 2;
+  contain: layout style;
+}
+
+.tet-footer-courtyard-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 1.6rem;
+  padding-bottom: 1.45rem;
+  border-bottom: 1px solid rgba(215, 179, 106, 0.2);
+  contain: layout style;
+}
+
+.tet-footer-courtyard-art {
+  width: min(680px, 95%);
+  height: auto;
+  display: block;
+  margin-bottom: 0.7rem;
+}
+
+.tet-footer-script {
+  font-family: var(--font-script);
+  font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+  color: #F3C64E;
+  line-height: 1.2;
+}
+
+[data-season="tet"][data-theme="day"] .tet-footer-script {
+  color: #A62632;
+}
+
+.tet-footer-wish {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  max-width: 44ch;
+  margin-top: 0.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   16. Floating Dock, Music Pill & Effects-Off Cleanup
+   -------------------------------------------------------------------------- */
+[data-season="tet"] .music-pill,
+[data-season="tet"] .fab-btn {
+  border-color: rgba(215, 179, 106, 0.42);
+}
+
+[data-season="tet"][data-tet-effects="off"] .tet-hero-rim,
+[data-season="tet"][data-tet-effects="off"] .tet-hero-canopy,
+[data-season="tet"][data-tet-effects="off"] .tet-lantern-wrap,
+[data-season="tet"][data-tet-effects="off"] .tet-hero-corner-left,
+[data-season="tet"][data-tet-effects="off"] .tet-hero-corner-right,
+[data-season="tet"][data-tet-effects="off"] .tet-brand-mai,
+[data-season="tet"][data-tet-effects="off"] .tet-nav-accent,
+[data-season="tet"][data-tet-effects="off"] .tet-divider,
+[data-season="tet"][data-tet-effects="off"] .tet-gallery-corner-tl,
+[data-season="tet"][data-tet-effects="off"] .tet-gallery-corner-br,
+[data-season="tet"][data-tet-effects="off"] .tet-craft-kumquat,
+[data-season="tet"][data-tet-effects="off"] .tet-plaque-knot,
+[data-season="tet"][data-tet-effects="off"] .tet-lacquer-seal,
+[data-season="tet"][data-tet-effects="off"] .tet-portrait-crown,
+[data-season="tet"][data-tet-effects="off"] .tet-waitlist-mai,
+[data-season="tet"][data-tet-effects="off"] .tet-contact-mai,
+[data-season="tet"][data-tet-effects="off"] .tet-footer-lanterns {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   17. Responsive Polish (Tablet & Mobile — Zero Overflow, Zero Overlap)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1120px) {
+  .tet-hero-corner-left,
+  .tet-hero-corner-right {
+    width: clamp(106px, 12vw, 146px);
+    bottom: 2.3rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .tet-lantern-wrap,
+  .tet-hero-corner-left,
+  .tet-hero-corner-right,
+  .tet-nav-accent,
+  .tet-craft-kumquat,
+  .tet-waitlist-mai {
+    display: none;
+  }
+  .tet-hero-rim {
+    inset: 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  [data-season="tet"] .glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  [data-season="tet"][data-theme="night"] {
+    --glass-bg: rgba(17, 36, 30, 0.92);
+  }
+  [data-season="tet"][data-theme="day"] {
+    --glass-bg: rgba(255, 250, 240, 0.94);
+  }
+  .tet-brand-mai {
+    width: 21px;
+    height: 18px;
+    top: -6px;
+    right: -6px;
+  }
+  .tet-gallery-corner-tl {
+    width: 74px;
+    top: -11px;
+    left: -8px;
+  }
+  .tet-gallery-corner-br {
+    width: 66px;
+    bottom: -10px;
+    right: -6px;
+  }
+  .tet-plaque-knot {
+    width: 48px;
+    top: -14px;
+  }
+  .tet-lacquer-seal {
+    width: 44px;
+    height: 44px;
+    top: -14px;
+    right: 16px;
+  }
+  .tet-contact-mai {
+    width: 72px;
+    top: -10px;
+    left: 12px;
+  }
+  .tet-portrait-crown {
+    width: 68%;
+    top: -14px;
+  }
+  .tet-divider {
+    width: 100%;
+    margin: 0.1rem auto;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  }
+  .tet-divider-stage {
+    width: 186%;
+  }
+  .tet-divider--lanterns .tet-divider-stage {
+    width: 158%;
+  }
+  .tet-divider--courtyard .tet-divider-stage {
+    width: 164%;
+  }
+  [data-season="tet"] .hero-content {
+    position: static;
+    padding-top: 0;
+  }
+  [data-season="tet"] #hero-light-toggle {
+    z-index: 9;
+  }
+  .tet-hero-canopy {
+    top: -6px;
+    z-index: 4;
+    opacity: 0.86;
+  }
+  .tet-hero-ribbon {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    white-space: normal;
+    margin-bottom: 0.14rem;
+    font-size: 1.18rem;
+  }
+  .tet-blossom-btn {
+    top: 0.85rem;
+    left: 0.85rem;
+    bottom: auto;
+    transform: none;
+    padding: 0.42rem 0.68rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+  .tet-blossom-btn:hover {
+    transform: translateY(-1px);
+  }
+  .tet-blossom-btn.is-blooming {
+    animation: tetBtnPulseMobile 0.48s ease;
+  }
+  .tet-preview-banner {
+    left: 0.65rem;
+    bottom: 0.72rem;
+    transform: none;
+    gap: 0.3rem;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.64rem;
+    max-width: calc(100vw - 4.4rem);
+  }
+  .tet-preview-text {
+    display: none;
+  }
+  .tet-preview-btn {
+    padding: 0.18rem 0.44rem;
+    font-size: 0.64rem;
+  }
+}
+
+@keyframes tetBtnPulseMobile {
+  0%, 100% { transform: scale(1); }
+  35% { transform: rotate(-4deg) scale(1.06); }
+  70% { transform: rotate(4deg) scale(1.04); }
+}
+
+/* --------------------------------------------------------------------------
+   18. Accessibility & Reduced Motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .tet-petals-canvas {
+    display: none !important;
+  }
+  .tet-lantern-wrap,
+  .tet-lphase-0,
+  .tet-lphase-1,
+  .tet-lphase-2,
+  .tet-intro-ring,
+  .tet-blossom-btn.is-blooming {
+    animation: none !important;
+  }
+  .tet-intro-script,
+  .tet-divider-art {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
