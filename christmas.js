@@ -442,158 +442,174 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Six Distinct Creative Section Dividers (Grouped Bulbs — Low Paint Cost)
+     4. Six Luxury Artisan Section Dividers ("The Christmas Jewels of Peachy")
+        Hybrid Architecture:
+        - Standalone high-detail transparent SVG <img> (1 DOM node, 0 main-DOM
+          RecalcStyle cost, lazy-loaded ONLY when Christmas Theme is active).
+        - Pixel-aligned ultra-light inline SVG Live Lighting & Sparkle Overlay
+          using 3 pure-opacity GPU compositor phases (.xmas-lphase-0/1/2).
      ------------------------------------------------------------------------ */
+  const DIVIDER_ASSET_VER = '8';
+
+  function sparkStar(x, y, sz = 7) {
+    const m = (sz * 0.22).toFixed(1);
+    return `<path d="M${x},${y - sz} L${x + Number(m)},${y - Number(m)} L${x + sz},${y} L${x + Number(m)},${y + Number(m)} L${x},${y + sz} L${x - Number(m)},${y + Number(m)} L${x - sz},${y} L${x - Number(m)},${y - Number(m)} Z" fill="#FFF8DC" opacity="0.92" />`;
+  }
+
   function createDividerHtml(kind) {
-    if (kind === 'lights') {
-      const pts = [
-        { x: 95, y: 20, t: 'gold' },
-        { x: 195, y: 31, t: 'ruby' },
-        { x: 300, y: 34, t: 'ivory' },
-        { x: 405, y: 27, t: 'gold' },
-        { x: 510, y: 18, t: 'ruby' },
-        { x: 690, y: 18, t: 'ruby' },
-        { x: 795, y: 27, t: 'gold' },
-        { x: 900, y: 34, t: 'ivory' },
-        { x: 1005, y: 31, t: 'ruby' },
-        { x: 1105, y: 20, t: 'gold' },
-      ];
-      return `
-        <div class="xmas-divider xmas-divider--lights" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
-          <svg viewBox="0 0 1200 66">
-            <path d="M 20,10 Q 300,56 600,14 Q 900,56 1180,10" fill="none" stroke="#D8B778" stroke-opacity="0.58" stroke-width="1.5" />
-            ${renderGroupedBulbs(pts, 0.72)}
-            <g transform="translate(600, 22)">
-              <path d="M -36,0 Q -16,-8 0,0 Q 16,-8 36,0 Q 16,8 0,2 Q -16,8 -36,0 Z" fill="#2E5B46" />
-              <circle cx="-12" cy="1" r="2.8" fill="#B83A40" />
-              <circle cx="12" cy="1" r="2.8" fill="#B83A40" />
-              <path d="M 0,-12 L 3.4,-2.4 L 13,0 L 3.4,2.4 L 0,12 L -3.4,2.4 L -13,0 L -3.4,-2.4 Z" fill="url(#xgChampagne)" />
-            </g>
-          </svg>
-        </div>
-      `;
-    }
-
-    if (kind === 'wreath') {
-      return `
-        <div class="xmas-divider xmas-divider--wreath" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
-          <svg viewBox="0 0 1200 84">
-            <line x1="60" y1="42" x2="536" y2="42" stroke="#D8B778" stroke-opacity="0.4" stroke-width="1.2" />
-            <line x1="664" y1="42" x2="1140" y2="42" stroke="#D8B778" stroke-opacity="0.4" stroke-width="1.2" />
-            <circle cx="536" cy="42" r="2.5" fill="#D8B778" />
-            <circle cx="664" cy="42" r="2.5" fill="#D8B778" />
-            <g transform="translate(600, 42)">
-              <circle cx="0" cy="0" r="27" fill="none" stroke="#1E4032" stroke-width="11" />
-              <circle cx="0" cy="0" r="27" fill="none" stroke="#36624B" stroke-width="6.5" stroke-dasharray="9 5" />
-              <circle cx="0" cy="0" r="27" fill="none" stroke="#DFBA72" stroke-opacity="0.55" stroke-width="1.1" />
-              <circle cx="-24" cy="-10" r="3.2" fill="#B83A40" />
-              <circle cx="24" cy="-10" r="3.2" fill="#B83A40" />
-              <circle cx="-22" cy="14" r="3" fill="#C94B50" />
-              <circle cx="22" cy="14" r="3" fill="#C94B50" />
-              <g class="xmas-lphase-0">
-                <circle cx="-16" cy="-22" r="9" fill="url(#xgBulbGold)" />
-                <circle cx="16" cy="-22" r="9" fill="url(#xgBulbGold)" />
-                <circle cx="0" cy="27" r="9" fill="url(#xgBulbGold)" />
-              </g>
-              <circle cx="-16" cy="-22" r="2.6" fill="#FFE6A1" />
-              <circle cx="16" cy="-22" r="2.6" fill="#FFE6A1" />
-              <circle cx="0" cy="27" r="2.6" fill="#FFE6A1" />
-              <g transform="translate(0, -25)">
-                <path d="M 0,0 C -14,-10 -22,-1 -17,7 C -12,11 -4,6 0,2 Z" fill="url(#xgVelvetRed)" />
-                <path d="M 0,0 C 14,-10 22,-1 17,7 C 12,11 4,6 0,2 Z" fill="url(#xgVelvetRed)" />
-                <path d="M -3,3 L -11,19 L -5,15 L -1,19 Z M 3,3 L 11,19 L 5,15 L 1,19 Z" fill="#8F2535" />
-                <circle cx="0" cy="1.5" r="4.2" fill="#D1474F" stroke="#F5C878" stroke-width="0.7" />
-              </g>
-            </g>
-          </svg>
-        </div>
-      `;
-    }
-
-    if (kind === 'ornaments') {
-      return `
-        <div class="xmas-divider xmas-divider--ornaments" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
-          <svg viewBox="0 0 1200 78">
-            <path d="M 80,14 L 1120,14" fill="none" stroke="#D8B778" stroke-opacity="0.46" stroke-width="1.2" />
-            <path d="M 480,14 C 504,4 532,6 554,14 C 532,22 504,22 480,14 Z" fill="#2E5A45" />
-            <path d="M 720,14 C 696,4 668,6 646,14 C 668,22 696,22 720,14 Z" fill="#2E5A45" />
-            <g class="xmas-divider-swing" transform="translate(556, 14)">
-              <line x1="0" y1="0" x2="0" y2="24" stroke="#DFBA72" stroke-width="1" />
-              <circle cx="0" cy="36" r="12" fill="url(#xgVelvetRed)" stroke="#F5C878" stroke-opacity="0.5" stroke-width="0.9" />
-              <ellipse cx="-4" cy="32" rx="2.5" ry="4" transform="rotate(-22 -4 32)" fill="#FFF9F1" opacity="0.28" />
-            </g>
-            <g class="xmas-divider-swing" transform="translate(600, 14)">
-              <line x1="0" y1="0" x2="0" y2="30" stroke="#DFBA72" stroke-width="1.1" />
-              <circle cx="0" cy="45" r="15" fill="url(#xgChampagne)" stroke="#FFF4D0" stroke-opacity="0.6" stroke-width="0.9" />
-              <path d="M -11,45 Q 0,38 11,45 Q 0,52 -11,45 Z" fill="none" stroke="#A62F3C" stroke-opacity="0.55" stroke-width="1" />
-            </g>
-            <g class="xmas-divider-swing" transform="translate(644, 14)">
-              <line x1="0" y1="0" x2="0" y2="24" stroke="#DFBA72" stroke-width="1" />
-              <circle cx="0" cy="36" r="12" fill="#234638" stroke="#DFBA72" stroke-opacity="0.6" stroke-width="0.9" />
-              <circle cx="0" cy="36" r="2.2" fill="#F5C878" />
-            </g>
-          </svg>
-        </div>
-      `;
-    }
-
-    if (kind === 'ribbon') {
-      return `
-        <div class="xmas-divider xmas-divider--ribbon" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
-          <svg viewBox="0 0 1200 58">
-            <path d="M 70,29 L 555,29 M 645,29 L 1130,29" stroke="#B83A40" stroke-opacity="0.58" stroke-width="4" stroke-linecap="round" />
-            <path d="M 70,29 L 555,29 M 645,29 L 1130,29" stroke="#F5C878" stroke-opacity="0.65" stroke-width="1" stroke-dasharray="6 5" />
-            <g transform="translate(600, 26)">
-              <g class="xmas-bow-tails">
-                <path d="M -3,3 L -22,25 L -10,20 L -2,26 Z" fill="#8C2130" />
-                <path d="M 3,3 L 22,25 L 10,20 L 2,26 Z" fill="#A62F3C" />
-              </g>
-              <path d="M 0,0 C -22,-15 -34,-3 -27,10 C -20,17 -6,9 0,3 Z" fill="url(#xgVelvetRed)" stroke="#DFBA72" stroke-opacity="0.55" stroke-width="0.9" />
-              <path d="M 0,0 C 22,-15 34,-3 27,10 C 20,17 6,9 0,3 Z" fill="url(#xgVelvetRed)" stroke="#DFBA72" stroke-opacity="0.55" stroke-width="0.9" />
-              <circle cx="0" cy="2" r="6" fill="#C9454E" stroke="#F5C878" stroke-width="1" />
-            </g>
-          </svg>
-        </div>
-      `;
-    }
-
-    if (kind === 'branches') {
-      return `
-        <div class="xmas-divider xmas-divider--branches" data-xmas-node="1" aria-hidden="true">
-          <svg viewBox="0 0 1200 58">
-            <path d="M 120,29 L 556,29 M 644,29 L 1080,29" stroke="#D8B778" stroke-opacity="0.38" stroke-width="1.1" />
-            <g fill="#2E5A45">
-              <ellipse cx="520" cy="24" rx="16" ry="4.5" transform="rotate(-14 520 24)" />
-              <ellipse cx="542" cy="34" rx="14" ry="4" transform="rotate(14 542 34)" />
-              <ellipse cx="680" cy="24" rx="16" ry="4.5" transform="rotate(14 680 24)" />
-              <ellipse cx="658" cy="34" rx="14" ry="4" transform="rotate(-14 658 34)" />
-            </g>
-            <circle cx="556" cy="29" r="3.4" fill="#B83A40" />
-            <circle cx="644" cy="29" r="3.4" fill="#B83A40" />
-            <g transform="translate(600, 29)" stroke="#DFBA72" stroke-width="1.5" stroke-linecap="round">
-              <line x1="0" y1="-16" x2="0" y2="16" />
-              <line x1="-14" y1="-8" x2="14" y2="8" />
-              <line x1="-14" y1="8" x2="14" y2="-8" />
-              <circle cx="0" cy="0" r="3.2" fill="#FFF9F1" stroke="none" />
-            </g>
-          </svg>
-        </div>
-      `;
-    }
-
-    return `
-      <div class="xmas-divider xmas-divider--lantern" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
-        <svg viewBox="0 0 1200 72">
-          <path d="M 90,34 Q 345,16 565,34 M 635,34 Q 855,16 1110,34" fill="none" stroke="#D8B778" stroke-opacity="0.44" stroke-width="1.2" />
-          ${renderGroupedBulbs([{ x: 360, y: 23, t: 'gold' }, { x: 840, y: 23, t: 'gold' }], 0.65)}
-          <g transform="translate(600, 36)">
-            <g class="xmas-lphase-1"><circle cx="0" cy="4" r="24" fill="url(#xgBulbGold)" /></g>
-            <path d="M -8,-14 L 8,-14 L 11,-8 L -11,-8 Z" fill="#DFBA72" />
-            <rect x="-9" y="-8" width="18" height="22" rx="3" fill="rgba(255, 224, 146, 0.35)" stroke="#DFBA72" stroke-width="1.4" />
-            <ellipse cx="0" cy="4" rx="4.2" ry="6.4" fill="#FFE6A1" />
-            <rect x="-11" y="14" width="22" height="4" rx="1.5" fill="#B8934A" />
+    const specs = {
+      lights: {
+        h: 138,
+        overlay: `
+          <g class="xmas-lphase-0">
+            <circle cx="96" cy="53" r="19" fill="url(#xgBulbGold)" />
+            <circle cx="352" cy="76" r="19" fill="url(#xgBulbGold)" />
+            <circle cx="670" cy="57" r="18" fill="url(#xgBulbIvory)" />
+            <circle cx="952" cy="76" r="18" fill="url(#xgBulbIvory)" />
+            <circle cx="600" cy="96" r="24" fill="url(#xgBulbGold)" opacity="0.72" />
+            ${sparkStar(600, 96, 10)}
           </g>
-        </svg>
+          <g class="xmas-lphase-1">
+            <circle cx="158" cy="65" r="18" fill="url(#xgBulbRuby)" />
+            <circle cx="442" cy="68" r="18" fill="url(#xgBulbRuby)" />
+            <circle cx="758" cy="68" r="18" fill="url(#xgBulbRuby)" />
+            <circle cx="1042" cy="65" r="18" fill="url(#xgBulbRuby)" />
+            ${sparkStar(300, 92, 6.5)}
+            ${sparkStar(900, 92, 6.5)}
+          </g>
+          <g class="xmas-lphase-2">
+            <circle cx="248" cy="76" r="18" fill="url(#xgBulbIvory)" />
+            <circle cx="530" cy="57" r="18" fill="url(#xgBulbIvory)" />
+            <circle cx="848" cy="76" r="19" fill="url(#xgBulbGold)" />
+            <circle cx="1104" cy="53" r="19" fill="url(#xgBulbGold)" />
+            ${sparkStar(600, 40, 6)}
+          </g>
+        `,
+      },
+      wreath: {
+        h: 144,
+        overlay: `
+          <g class="xmas-lphase-0">
+            <circle cx="568" cy="44" r="16" fill="url(#xgBulbGold)" />
+            <circle cx="644" cy="78" r="16" fill="url(#xgBulbIvory)" />
+            <circle cx="582" cy="114" r="15" fill="url(#xgBulbRuby)" />
+            ${sparkStar(600, 32, 6.5)}
+          </g>
+          <g class="xmas-lphase-1">
+            <circle cx="632" cy="44" r="16" fill="url(#xgBulbGold)" />
+            <circle cx="556" cy="78" r="16" fill="url(#xgBulbIvory)" />
+            <circle cx="618" cy="114" r="15" fill="url(#xgBulbRuby)" />
+            <circle cx="600" cy="80" r="22" fill="url(#xgBulbGold)" opacity="0.5" />
+          </g>
+          <g class="xmas-lphase-2">
+            ${sparkStar(586, 76, 6)}
+            ${sparkStar(614, 76, 6)}
+            ${sparkStar(422, 84, 5.5)}
+            ${sparkStar(778, 84, 5.5)}
+          </g>
+        `,
+      },
+      ornaments: {
+        h: 146,
+        overlay: `
+          <g class="xmas-lphase-0">
+            <circle cx="600" cy="96" r="28" fill="url(#xgBulbRuby)" opacity="0.56" />
+            ${sparkStar(590, 82, 8)}
+            ${sparkStar(410, 72, 6)}
+            ${sparkStar(790, 72, 6)}
+          </g>
+          <g class="xmas-lphase-1">
+            <circle cx="458" cy="79" r="17" fill="url(#xgBulbGold)" opacity="0.72" />
+            <circle cx="742" cy="79" r="17" fill="url(#xgBulbGold)" opacity="0.72" />
+            ${sparkStar(458, 79, 7.5)}
+            ${sparkStar(742, 79, 7.5)}
+          </g>
+          <g class="xmas-lphase-2">
+            <circle cx="505" cy="78" r="18" fill="url(#xgBulbGold)" opacity="0.45" />
+            <circle cx="695" cy="78" r="18" fill="url(#xgBulbGold)" opacity="0.45" />
+            ${sparkStar(497, 68, 6)}
+            ${sparkStar(687, 68, 6)}
+            ${sparkStar(600, 36, 5.5)}
+          </g>
+        `,
+      },
+      ribbon: {
+        h: 138,
+        overlay: `
+          <g class="xmas-lphase-0">
+            <circle cx="600" cy="58" r="24" fill="url(#xgBulbGold)" opacity="0.48" />
+            ${sparkStar(600, 58, 7.5)}
+            ${sparkStar(345, 58, 6.5)}
+            ${sparkStar(855, 58, 6.5)}
+          </g>
+          <g class="xmas-lphase-1">
+            <circle cx="504" cy="62" r="16" fill="url(#xgBulbGold)" opacity="0.62" />
+            <circle cx="696" cy="62" r="16" fill="url(#xgBulbGold)" opacity="0.62" />
+            ${sparkStar(501, 58, 5.5)}
+            ${sparkStar(693, 58, 5.5)}
+          </g>
+          <g class="xmas-lphase-2">
+            ${sparkStar(582, 86, 6)}
+            ${sparkStar(618, 86, 6)}
+          </g>
+        `,
+      },
+      branches: {
+        h: 128,
+        overlay: `
+          <g class="xmas-lphase-0">
+            <circle cx="600" cy="64" r="32" fill="url(#xgBulbGold)" opacity="0.78" />
+            ${sparkStar(600, 64, 11)}
+          </g>
+          <g class="xmas-lphase-1">
+            <circle cx="492" cy="54" r="14" fill="url(#xgBulbRuby)" opacity="0.65" />
+            <circle cx="712" cy="74" r="14" fill="url(#xgBulbRuby)" opacity="0.65" />
+            ${sparkStar(268, 64, 6.5)}
+            ${sparkStar(932, 64, 6.5)}
+          </g>
+          <g class="xmas-lphase-2">
+            <circle cx="432" cy="74" r="14" fill="url(#xgBulbGold)" opacity="0.65" />
+            <circle cx="768" cy="54" r="14" fill="url(#xgBulbGold)" opacity="0.65" />
+            ${sparkStar(430, 71, 5.5)}
+            ${sparkStar(766, 51, 5.5)}
+          </g>
+        `,
+      },
+      lantern: {
+        h: 142,
+        overlay: `
+          <g class="xmas-lphase-0">
+            <circle cx="600" cy="77" r="32" fill="url(#xgBulbGold)" opacity="0.88" />
+            <circle cx="184" cy="65" r="17" fill="url(#xgBulbGold)" />
+            <circle cx="540" cy="54" r="17" fill="url(#xgBulbGold)" />
+            <circle cx="1016" cy="65" r="17" fill="url(#xgBulbGold)" />
+            ${sparkStar(600, 70, 7.5)}
+          </g>
+          <g class="xmas-lphase-1">
+            <circle cx="268" cy="66" r="16" fill="url(#xgBulbRuby)" />
+            <circle cx="660" cy="54" r="17" fill="url(#xgBulbGold)" />
+            <circle cx="932" cy="66" r="16" fill="url(#xgBulbRuby)" />
+            <circle cx="426" cy="96" r="20" fill="url(#xgBulbGold)" opacity="0.52" />
+            <circle cx="774" cy="96" r="20" fill="url(#xgBulbGold)" opacity="0.52" />
+          </g>
+          <g class="xmas-lphase-2">
+            <circle cx="465" cy="62" r="16" fill="url(#xgBulbIvory)" />
+            <circle cx="735" cy="62" r="16" fill="url(#xgBulbIvory)" />
+            ${sparkStar(320, 32, 6.5)}
+            ${sparkStar(880, 32, 6.5)}
+          </g>
+        `,
+      },
+    };
+
+    const key = specs[kind] ? kind : 'lantern';
+    const { h, overlay } = specs[key];
+    return `
+      <div class="xmas-divider xmas-divider--${key}" data-xmas-node="1" data-xmas-anim="1" data-xmas-reveal="1" aria-hidden="true">
+        <div class="xmas-divider-stage">
+          <img class="xmas-divider-art" src="./assets/xmas/divider-${key}.svg?v=${DIVIDER_ASSET_VER}" alt="" width="1200" height="${h}" loading="lazy" decoding="async" />
+          <svg class="xmas-divider-lights" viewBox="0 0 1200 ${h}" aria-hidden="true">${overlay}</svg>
+        </div>
       </div>
     `;
   }
@@ -1501,9 +1517,13 @@
     },
 
     setupVisibilityGating() {
-      if (!('IntersectionObserver' in window)) return;
       const targets = document.querySelectorAll('[data-xmas-anim="1"]');
+      const revealTargets = document.querySelectorAll('[data-xmas-reveal="1"]');
       const heroSec = document.getElementById('hero');
+      if (prefersReducedMotion || this.quality === 'static' || !('IntersectionObserver' in window)) {
+        revealTargets.forEach((el) => el.classList.add('is-revealed'));
+      }
+      if (!('IntersectionObserver' in window)) return;
       if (!targets.length && !heroSec) return;
       this.animObserver = new IntersectionObserver(
         (entries) => {
@@ -1512,10 +1532,13 @@
               this.heroVisible = entry.isIntersecting;
             } else {
               entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+              if (entry.isIntersecting && entry.target.hasAttribute('data-xmas-reveal')) {
+                entry.target.classList.add('is-revealed');
+              }
             }
           });
         },
-        { rootMargin: '100px 0px' }
+        { rootMargin: '110px 0px' }
       );
       targets.forEach((el) => this.animObserver.observe(el));
       if (heroSec) this.animObserver.observe(heroSec);

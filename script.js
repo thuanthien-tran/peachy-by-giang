@@ -4096,7 +4096,7 @@
       if (document.getElementById('peachy-christmas-css')) return;
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = './christmas.css?v=7';
+      link.href = './christmas.css?v=9';
       link.id = 'peachy-christmas-css';
       document.head.appendChild(link);
     }
@@ -4112,7 +4112,7 @@
         return;
       }
       const script = document.createElement('script');
-      script.src = './christmas.js?v=7';
+      script.src = './christmas.js?v=9';
       script.id = 'peachy-christmas-js';
       script.defer = true;
       script.addEventListener('load', onReady, { once: true });
