@@ -198,19 +198,47 @@
   const fabRingFill = document.getElementById('fab-ring-fill');
   const RING_CIRCUMFERENCE = 2 * Math.PI * 21; // ~131.95
 
-  function updateScrollPct() {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-    const pct = Math.round(ratio * 100);
+  let cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  let lastScrollPct = -1;
+  let lastReadingStep = -1;
+  let lastShowFabTop = null;
 
-    if (scrollPctEl) scrollPctEl.textContent = `${pct}%`;
-    if (readingBar) readingBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-    if (fabRingFill) {
-      fabRingFill.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
-      fabRingFill.style.strokeDashoffset = `${(RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2)}`;
+  function refreshMaxScroll() {
+    cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  window.addEventListener('resize', refreshMaxScroll, { passive: true });
+  window.addEventListener('load', refreshMaxScroll, { passive: true });
+  if ('ResizeObserver' in window && document.body) {
+    new ResizeObserver(refreshMaxScroll).observe(document.body);
+  }
+  if (fabRingFill) {
+    fabRingFill.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
+  }
+
+  function updateScrollPct() {
+    const y = window.scrollY;
+    const ratio = cachedMaxScroll > 0 ? Math.min(1, Math.max(0, y / cachedMaxScroll)) : 0;
+    const pct = Math.round(ratio * 100);
+    const showTop = y > 360;
+
+    if (fabTopBtn && showTop !== lastShowFabTop) {
+      lastShowFabTop = showTop;
+      fabTopBtn.classList.toggle('is-visible', showTop);
+      if (showTop && fabRingFill) {
+        fabRingFill.style.strokeDashoffset = `${(RING_CIRCUMFERENCE * (1 - ratio)).toFixed(1)}`;
+      }
     }
-    if (fabTopBtn) {
-      fabTopBtn.classList.toggle('is-visible', window.scrollY > 360);
+    if (pct !== lastScrollPct) {
+      lastScrollPct = pct;
+      if (scrollPctEl) scrollPctEl.textContent = `${pct}%`;
+      if (showTop && fabRingFill) {
+        fabRingFill.style.strokeDashoffset = `${(RING_CIRCUMFERENCE * (1 - pct / 100)).toFixed(1)}`;
+      }
+    }
+    const readingStep = Math.round(ratio * 400);
+    if (readingBar && readingStep !== lastReadingStep) {
+      lastReadingStep = readingStep;
+      readingBar.style.transform = `scaleX(${(readingStep / 400).toFixed(4)})`;
     }
   }
   let scrollTickPending = false;
@@ -468,7 +496,10 @@
     let lastAmbientDraw = 0;
 
     function drawAmbient(time) {
-      if (document.hidden) {
+      if (document.hidden || root.getAttribute('data-season') === 'christmas') {
+        if (root.getAttribute('data-season') === 'christmas') {
+          ctx.clearRect(0, 0, width, height);
+        }
         ambientRaf = null;
         return;
       }
@@ -523,11 +554,29 @@
       ambientRaf = requestAnimationFrame(drawAmbient);
     }
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !ambientRaf) {
+      if (!document.hidden && !ambientRaf && root.getAttribute('data-season') !== 'christmas') {
         ambientRaf = requestAnimationFrame(drawAmbient);
       }
     });
-    ambientRaf = requestAnimationFrame(drawAmbient);
+    const ambientSeasonObs = new MutationObserver(() => {
+      const isXmas = root.getAttribute('data-season') === 'christmas';
+      canvas.style.display = isXmas ? 'none' : '';
+      if (isXmas) {
+        if (ambientRaf) {
+          cancelAnimationFrame(ambientRaf);
+          ambientRaf = null;
+        }
+        ctx.clearRect(0, 0, width, height);
+      } else if (!document.hidden && !ambientRaf) {
+        ambientRaf = requestAnimationFrame(drawAmbient);
+      }
+    });
+    ambientSeasonObs.observe(root, { attributes: true, attributeFilter: ['data-season'] });
+    if (root.getAttribute('data-season') === 'christmas') {
+      canvas.style.display = 'none';
+    } else {
+      ambientRaf = requestAnimationFrame(drawAmbient);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -3295,6 +3344,7 @@
      ------------------------------------------------------------------------ */
   function initHeroDepthShader() {
     if (
+      root.getAttribute('data-season') === 'christmas' ||
       motionTier !== 'enhanced' ||
       prefersReducedMotion ||
       window.innerWidth <= 900 ||
@@ -4046,7 +4096,7 @@
       if (document.getElementById('peachy-christmas-css')) return;
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = './christmas.css?v=4';
+      link.href = './christmas.css?v=7';
       link.id = 'peachy-christmas-css';
       document.head.appendChild(link);
     }
@@ -4062,7 +4112,7 @@
         return;
       }
       const script = document.createElement('script');
-      script.src = './christmas.js?v=4';
+      script.src = './christmas.js?v=7';
       script.id = 'peachy-christmas-js';
       script.defer = true;
       script.addEventListener('load', onReady, { once: true });

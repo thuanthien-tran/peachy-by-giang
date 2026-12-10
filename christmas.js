@@ -1,12 +1,11 @@
 /* ==========================================================================
-   PEACHY BY GIANG — CHRISTMAS WONDERLAND V2.0 ENGINE (christmas.js)
-   "The Enchanted Christmas Atelier — A Little World, Filled with Christmas Magic"
-   - Handcrafted SVG Decoration System (Trees, Clay Reindeer, Wreaths, Red Bows,
-     Wrapped Gifts, Hanging Baubles, Bells, Holly, Wax Seals, Miniature Village).
-   - Real Structured Fairy-Light Strings with Brass Sockets & Multi-Tone Glows.
-   - Single-RAF 3-Layer Snowfall + Interactive Snow Globe Vortex Swirl.
-   - Visibility-gated offscreen animation pause + 100% clean destroy().
-   - ZERO changes to core business logic, APIs, products, or Default Theme.
+   PEACHY BY GIANG — CHRISTMAS WONDERLAND V2.1 ENGINE (christmas.js)
+   High-Performance Handcrafted Atelier Engine:
+   - 3-Phase Grouped Fairy-Light Twinkle (collapses 196 SVG anims -> ~18).
+   - Zero-Allocation Sprite-Stamped 3-Layer Snowfall Canvas (0 GC per frame).
+   - Real-Time Adaptive Quality System with Hysteresis (high|balanced|low|static).
+   - Visibility-gated offscreen animation pause + Page Visibility pause.
+   - Clean INITIALIZE -> ACTIVATE -> UPDATE -> PAUSE -> RESUME -> DESTROY lifecycle.
    ========================================================================== */
 
 (() => {
@@ -32,7 +31,7 @@
       footerScript: 'Season’s Greetings from Peachy',
       footerWish: 'May the little things bring you the loveliest Christmas.',
       previewTag: 'PREVIEW',
-      previewText: 'Christmas V2.0',
+      previewText: 'Christmas V2.1',
       previewExit: 'Exit',
     },
     vi: {
@@ -53,33 +52,41 @@
       footerScript: 'Giáng sinh an lành từ Giang',
       footerWish: 'Mong những điều bé nhỏ mang đến cho bạn một mùa Giáng sinh thật dịu dàng.',
       previewTag: 'XEM TRƯỚC',
-      previewText: 'Christmas V2.0',
+      previewText: 'Christmas V2.1',
       previewExit: 'Thoát',
     },
   };
 
   /* ------------------------------------------------------------------------
-     Shared Socketed Fairy-Light Bulb Generator (Brass Socket + Teardrop Glass)
+     3-Phase Grouped Socketed Fairy-Light Renderer
+     Renders bulb sockets/glass statically + groups halos into ONLY 3 phase <g>s
      ------------------------------------------------------------------------ */
-  function renderSocketedBulb(x, y, tone = 'gold', scale = 1, angle = 0) {
-    const coreColor =
-      tone === 'ruby' ? '#FF8B90' : tone === 'ivory' ? '#FFF8E6' : '#FFE499';
-    const haloGrad =
-      tone === 'ruby' ? 'url(#xgBulbRuby)' : tone === 'ivory' ? 'url(#xgBulbIvory)' : 'url(#xgBulbGold)';
-    const bulbFill =
-      tone === 'ruby' ? '#D6454E' : tone === 'ivory' ? '#FFF2D2' : '#F6C667';
-    return `
-      <g class="xmas-bulb-item" transform="translate(${x}, ${y}) rotate(${angle}) scale(${scale})">
-        <circle class="xmas-bulb-halo" cx="0" cy="13" r="19" fill="${haloGrad}" />
-        <rect x="-3" y="-1" width="6" height="6" rx="1.2" fill="#B8934A" stroke="#7A5D24" stroke-width="0.6" />
-        <path class="xmas-bulb-core" d="M -3.5,5 C -5.2,9.5 -4.4,16.5 0,18.2 C 4.4,16.5 5.2,9.5 3.5,5 Z" fill="${bulbFill}" />
-        <ellipse class="xmas-bulb-core" cx="-0.8" cy="11" rx="1.6" ry="3.4" fill="${coreColor}" opacity="0.92" />
-      </g>
-    `;
-  }
-
-  function sharedBulbDefs() {
-    return '';
+  function renderGroupedBulbs(bulbs, defaultScale = 1) {
+    const phases = [[], [], []];
+    const bodies = [];
+    bulbs.forEach((b, idx) => {
+      const s = b.s || defaultScale;
+      const a = b.a || 0;
+      const tone = b.t || 'gold';
+      const coreColor = tone === 'ruby' ? '#FF8B90' : tone === 'ivory' ? '#FFF8E6' : '#FFE499';
+      const haloGrad = tone === 'ruby' ? 'url(#xgBulbRuby)' : tone === 'ivory' ? 'url(#xgBulbIvory)' : 'url(#xgBulbGold)';
+      const bulbFill = tone === 'ruby' ? '#D6454E' : tone === 'ivory' ? '#FFF2D2' : '#F6C667';
+      const tf = `translate(${b.x}, ${b.y})${a ? ` rotate(${a})` : ''}${s !== 1 ? ` scale(${s})` : ''}`;
+      phases[idx % 3].push(`<circle cx="${b.x}" cy="${b.y + Math.round(12 * s)}" r="${Math.round(18 * s)}" fill="${haloGrad}" />`);
+      bodies.push(
+        `<g transform="${tf}">` +
+          `<rect x="-3" y="-1" width="6" height="6" rx="1.2" fill="#B8934A" stroke="#7A5D24" stroke-width="0.6" />` +
+          `<path d="M -3.5,5 C -5.2,9.5 -4.4,16.5 0,18.2 C 4.4,16.5 5.2,9.5 3.5,5 Z" fill="${bulbFill}" />` +
+          `<ellipse cx="-0.8" cy="11" rx="1.5" ry="3.2" fill="${coreColor}" opacity="0.92" />` +
+        `</g>`
+      );
+    });
+    return (
+      `<g class="xmas-lphase-0">${phases[0].join('')}</g>` +
+      `<g class="xmas-lphase-1">${phases[1].join('')}</g>` +
+      `<g class="xmas-lphase-2">${phases[2].join('')}</g>` +
+      `<g>${bodies.join('')}</g>`
+    );
   }
 
   function createGlobalSharedDefsSvg() {
@@ -88,17 +95,17 @@
         <defs>
           <radialGradient id="xgBulbGold" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#FFE7A1" stop-opacity="0.95" />
-            <stop offset="42%" stop-color="#F5C469" stop-opacity="0.38" />
+            <stop offset="44%" stop-color="#F5C469" stop-opacity="0.38" />
             <stop offset="100%" stop-color="#F5C469" stop-opacity="0" />
           </radialGradient>
           <radialGradient id="xgBulbRuby" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#FF9CA0" stop-opacity="0.9" />
-            <stop offset="45%" stop-color="#C9424B" stop-opacity="0.34" />
+            <stop offset="46%" stop-color="#C9424B" stop-opacity="0.34" />
             <stop offset="100%" stop-color="#C9424B" stop-opacity="0" />
           </radialGradient>
           <radialGradient id="xgBulbIvory" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#FFFBF0" stop-opacity="0.95" />
-            <stop offset="45%" stop-color="#F3DFB4" stop-opacity="0.34" />
+            <stop offset="46%" stop-color="#F3DFB4" stop-opacity="0.34" />
             <stop offset="100%" stop-color="#F3DFB4" stop-opacity="0" />
           </radialGradient>
           <linearGradient id="xgVelvetRed" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -137,36 +144,35 @@
   }
 
   function createNavLightsSvg() {
-    const pts = [
-      { x: 24, y: 7, t: 'gold' },
-      { x: 76, y: 11, t: 'ruby' },
-      { x: 132, y: 8, t: 'ivory' },
-      { x: 192, y: 11, t: 'gold' },
-      { x: 252, y: 8, t: 'ruby' },
-      { x: 306, y: 10, t: 'gold' },
-    ];
-    const dots = pts
-      .map((p) => {
-        const fill = p.t === 'ruby' ? '#E45760' : p.t === 'ivory' ? '#FFF4D4' : '#F7CB6E';
-        const halo = p.t === 'ruby' ? 'rgba(218,68,78,0.45)' : 'rgba(247,203,110,0.52)';
-        return `
-          <g class="xmas-bulb-item">
-            <circle class="xmas-bulb-halo" cx="${p.x}" cy="${p.y}" r="8" fill="${halo}" />
-            <circle class="xmas-bulb-core" cx="${p.x}" cy="${p.y}" r="2.4" fill="${fill}" />
-          </g>
-        `;
-      })
-      .join('');
     return `
       <svg class="xmas-nav-lights" data-xmas-node="1" data-xmas-anim="1" viewBox="0 0 330 18" preserveAspectRatio="none" aria-hidden="true">
         <path d="M 4,4 Q 82,14 165,6 Q 248,14 326,4" fill="none" stroke="#D8B778" stroke-opacity="0.45" stroke-width="1" />
-        ${dots}
+        <g class="xmas-lphase-0">
+          <circle cx="24" cy="7" r="7" fill="url(#xgBulbGold)" />
+          <circle cx="192" cy="11" r="7" fill="url(#xgBulbGold)" />
+        </g>
+        <g class="xmas-lphase-1">
+          <circle cx="76" cy="11" r="7" fill="url(#xgBulbRuby)" />
+          <circle cx="252" cy="8" r="7" fill="url(#xgBulbRuby)" />
+        </g>
+        <g class="xmas-lphase-2">
+          <circle cx="132" cy="8" r="7" fill="url(#xgBulbIvory)" />
+          <circle cx="306" cy="10" r="7" fill="url(#xgBulbGold)" />
+        </g>
+        <g>
+          <circle cx="24" cy="7" r="2.3" fill="#F7CB6E" />
+          <circle cx="76" cy="11" r="2.3" fill="#E45760" />
+          <circle cx="132" cy="8" r="2.3" fill="#FFF4D4" />
+          <circle cx="192" cy="11" r="2.3" fill="#F7CB6E" />
+          <circle cx="252" cy="8" r="2.3" fill="#E45760" />
+          <circle cx="306" cy="10" r="2.3" fill="#F7CB6E" />
+        </g>
       </svg>
     `;
   }
 
   /* ------------------------------------------------------------------------
-     2. Hero Garland V2: Lush Pine Boughs + Tied Red Bows + 16 Socketed Bulbs
+     2. Hero Garland V2.1: Lush Pine Boughs + Tied Red Bows + 15 Grouped Bulbs
      ------------------------------------------------------------------------ */
   function createHeroGarlandSvg() {
     const bulbs = [
@@ -186,7 +192,6 @@
       { x: 1226, y: 62, t: 'ruby', a: -9 },
       { x: 1304, y: 38, t: 'gold', a: -12 },
     ];
-    const bulbMarkup = bulbs.map((b) => renderSocketedBulb(b.x, b.y, b.t, 0.94, b.a)).join('');
 
     const bowSvg = (cx, cy, flip = 1) => `
       <g transform="translate(${cx}, ${cy}) scale(${flip}, 1)">
@@ -203,7 +208,6 @@
     return `
       <svg class="xmas-hero-garland" id="xmas-hero-garland" data-xmas-node="1" data-xmas-anim="1" viewBox="0 0 1400 148" preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          ${sharedBulbDefs()}
           <linearGradient id="xgHeroWire" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#8B6F36" />
             <stop offset="50%" stop-color="#DFBA72" />
@@ -211,26 +215,21 @@
           </linearGradient>
         </defs>
 
-        <!-- Dual Catenary Fairy-Light Wires -->
         <path d="M 0,8 Q 280,112 560,46 Q 700,14 840,46 Q 1120,112 1400,8" fill="none" stroke="url(#xgHeroWire)" stroke-width="2.1" />
         <path d="M 0,2 Q 350,82 700,26 Q 1050,82 1400,2" fill="none" stroke="#DFBA72" stroke-opacity="0.34" stroke-width="1.1" />
 
-        <!-- Lush Left Pine Boughs with Snow Tips & Holly Berries -->
         <g>
           <path d="M -12,-6 C 85,2 178,16 266,46 C 194,38 124,32 34,34 C 98,52 152,70 202,94 C 122,74 56,64 -12,58 Z" fill="#1A392D" />
           <path d="M -6,4 C 68,20 132,42 182,78 C 118,58 58,46 -6,38 Z" fill="#2A5542" />
           <path d="M -8,-4 C 54,12 112,26 164,50 C 102,40 46,34 -8,28 Z" fill="#3E6E54" opacity="0.88" />
-          <!-- Frosted Snow Accents -->
           <path d="M 28,8 Q 74,16 118,28" fill="none" stroke="#FFF9F1" stroke-opacity="0.52" stroke-width="2.2" stroke-linecap="round" />
           <path d="M 118,38 Q 152,50 176,64" fill="none" stroke="#FFF9F1" stroke-opacity="0.38" stroke-width="1.8" stroke-linecap="round" />
-          <!-- Pinecone & Berries -->
           <ellipse cx="142" cy="36" rx="9" ry="6" transform="rotate(24 142 36)" fill="#6E4731" stroke="#A67856" stroke-width="0.8" />
           <circle cx="96" cy="24" r="5" fill="#B83A40" />
           <circle cx="108" cy="30" r="4.2" fill="#C94B50" />
           <circle cx="90" cy="34" r="4" fill="#9A2633" />
         </g>
 
-        <!-- Lush Right Pine Boughs (Mirrored) -->
         <g transform="translate(1400, 0) scale(-1, 1)">
           <path d="M -12,-6 C 85,2 178,16 266,46 C 194,38 124,32 34,34 C 98,52 152,70 202,94 C 122,74 56,64 -12,58 Z" fill="#1A392D" />
           <path d="M -6,4 C 68,20 132,42 182,78 C 118,58 58,46 -6,38 Z" fill="#2A5542" />
@@ -243,7 +242,6 @@
           <circle cx="90" cy="34" r="4" fill="#9A2633" />
         </g>
 
-        <!-- Center Mini Pine & Star Medallion -->
         <g transform="translate(700, 14)">
           <path d="M -42,4 Q -18,-6 0,6 Q 18,-6 42,4 Q 18,12 0,8 Q -18,12 -42,4 Z" fill="#2B5642" />
           <circle cx="-14" cy="6" r="3" fill="#B83A40" />
@@ -251,18 +249,15 @@
           <path d="M 0,-7 L 2.8,1.8 L 11,4.5 L 2.8,7.2 L 0,16 L -2.8,7.2 L -11,4.5 L -2.8,1.8 Z" fill="url(#xgChampagne)" />
         </g>
 
-        <!-- Velvet Cranberry Bows at Garland Corners -->
         ${bowSvg(68, 22, 1)}
         ${bowSvg(1332, 22, -1)}
-
-        <!-- 15 Structured Socketed Fairy-Light Bulbs -->
-        ${bulbMarkup}
+        ${renderGroupedBulbs(bulbs, 0.94)}
       </svg>
     `;
   }
 
   /* ------------------------------------------------------------------------
-     3. Hero Hanging Ornament Clusters (Bauble + Star Left; Bells + Finial Right)
+     3. Hero Hanging Ornaments & Miniature Clay Tree/Gifts + Reindeer Vignettes
      ------------------------------------------------------------------------ */
   function createLeftOrnamentClusterHtml() {
     return `
@@ -274,22 +269,14 @@
               <stop offset="48%" stop-color="#A62F3C" />
               <stop offset="100%" stop-color="#581421" />
             </radialGradient>
-            <linearGradient id="xgStarGold" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#FFF2C6" />
-              <stop offset="50%" stop-color="#DFBA72" />
-              <stop offset="100%" stop-color="#9A712C" />
-            </linearGradient>
           </defs>
-          <!-- Hanging Crimson Glass Bauble -->
           <line x1="28" y1="0" x2="28" y2="86" stroke="#DFBA72" stroke-opacity="0.78" stroke-width="1.3" />
-          <rect x="22" y="86" width="12" height="7" rx="2" fill="url(#xgStarGold)" />
+          <rect x="22" y="86" width="12" height="7" rx="2" fill="url(#xgChampagne)" />
           <circle cx="28" cy="116" r="23" fill="url(#xgRedBauble)" stroke="#F5C878" stroke-opacity="0.52" stroke-width="1" />
           <path d="M 8,116 Q 28,104 48,116 Q 28,128 8,116 Z" fill="none" stroke="#FCE0A2" stroke-opacity="0.58" stroke-width="1.1" />
-          <path d="M 28,95 L 30.2,112 L 28,137 L 25.8,112 Z" fill="#FCE0A2" opacity="0.2" />
           <ellipse cx="19" cy="106" rx="5.2" ry="8" transform="rotate(-24 19 106)" fill="#FFF9F1" opacity="0.28" />
-          <!-- Small Champagne Bethlehem Star -->
           <line x1="68" y1="0" x2="68" y2="124" stroke="#DFBA72" stroke-opacity="0.65" stroke-width="1.1" />
-          <path d="M 68,124 L 72.2,140 L 88,144 L 72.2,148 L 68,164 L 63.8,148 L 48,144 L 63.8,140 Z" fill="url(#xgStarGold)" />
+          <path d="M 68,124 L 72.2,140 L 88,144 L 72.2,148 L 68,164 L 63.8,148 L 48,144 L 63.8,140 Z" fill="url(#xgChampagne)" />
           <circle cx="68" cy="144" r="3" fill="#FFF9E8" />
         </svg>
       </div>
@@ -301,37 +288,28 @@
       <div class="xmas-ornament-wrap xmas-ornament-right" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
         <svg width="96" height="184" viewBox="0 0 96 184">
           <defs>
-            <linearGradient id="xgBellMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#FFF2C8" />
-              <stop offset="48%" stop-color="#DFBA72" />
-              <stop offset="100%" stop-color="#8F6726" />
-            </linearGradient>
             <radialGradient id="xgGreenBauble" cx="35%" cy="30%" r="68%">
               <stop offset="0%" stop-color="#4B8064" />
               <stop offset="55%" stop-color="#234638" />
               <stop offset="100%" stop-color="#10251D" />
             </radialGradient>
           </defs>
-          <!-- Twin Golden Christmas Bells with Red Bow -->
           <line x1="64" y1="0" x2="64" y2="74" stroke="#DFBA72" stroke-opacity="0.78" stroke-width="1.3" />
           <g transform="translate(64, 80)">
-            <!-- Left & Right Bells -->
             <g transform="rotate(-18)">
-              <path d="M -8,4 C -10,16 -16,24 -18,28 L 8,28 C 6,24 2,16 0,4 Z" fill="url(#xgBellMetal)" stroke="#FFF0C4" stroke-opacity="0.45" stroke-width="0.8" />
+              <path d="M -8,4 C -10,16 -16,24 -18,28 L 8,28 C 6,24 2,16 0,4 Z" fill="url(#xgChampagne)" stroke="#FFF0C4" stroke-opacity="0.45" stroke-width="0.8" />
               <circle cx="-5" cy="30" r="3.4" fill="#9A722F" />
             </g>
             <g transform="rotate(18)">
-              <path d="M 0,4 C -2,16 -6,24 -8,28 L 18,28 C 16,24 10,16 8,4 Z" fill="url(#xgBellMetal)" stroke="#FFF0C4" stroke-opacity="0.45" stroke-width="0.8" />
+              <path d="M 0,4 C -2,16 -6,24 -8,28 L 18,28 C 16,24 10,16 8,4 Z" fill="url(#xgChampagne)" stroke="#FFF0C4" stroke-opacity="0.45" stroke-width="0.8" />
               <circle cx="5" cy="30" r="3.4" fill="#9A722F" />
             </g>
-            <!-- Mini Red Velvet Bow -->
             <path d="M 0,0 C -11,-9 -18,-1 -13,7 C -9,10 -3,6 0,3 Z" fill="#B83A40" />
             <path d="M 0,0 C 11,-9 18,-1 13,7 C 9,10 3,6 0,3 Z" fill="#9E2733" />
             <circle cx="0" cy="2" r="3.6" fill="#D9535B" />
           </g>
-          <!-- Hanging Evergreen & Gold Finial -->
           <line x1="24" y1="0" x2="24" y2="118" stroke="#DFBA72" stroke-opacity="0.65" stroke-width="1.1" />
-          <rect x="20" y="118" width="8" height="5" rx="1.5" fill="url(#xgBellMetal)" />
+          <rect x="20" y="118" width="8" height="5" rx="1.5" fill="url(#xgChampagne)" />
           <circle cx="24" cy="138" r="15.5" fill="url(#xgGreenBauble)" stroke="#DFBA72" stroke-opacity="0.58" stroke-width="1" />
           <path d="M 11,138 Q 24,130 37,138" fill="none" stroke="#F5C878" stroke-width="1.1" />
           <circle cx="24" cy="138" r="2.2" fill="#F5C878" />
@@ -340,11 +318,6 @@
     `;
   }
 
-  /* ------------------------------------------------------------------------
-     4. Hero Miniature Atelier Vignettes:
-        Left: Snow-Dusted Clay Christmas Tree + Wrapped Gift Boxes
-        Right: Sculpted Miniature Clay Reindeer + Tiny Lit Pine
-     ------------------------------------------------------------------------ */
   function createHeroTreeGiftsCornerHtml() {
     return `
       <div class="xmas-hero-corner-left" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
@@ -355,61 +328,52 @@
               <stop offset="55%" stop-color="#234638" />
               <stop offset="100%" stop-color="#132B22" />
             </linearGradient>
-            <linearGradient id="xgGiftRed" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#C9454E" />
-              <stop offset="100%" stop-color="#7E1E2B" />
-            </linearGradient>
             <linearGradient id="xgGiftCream" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#FFF8EC" />
               <stop offset="100%" stop-color="#DFCBB2" />
             </linearGradient>
-            <radialGradient id="xgTreeHalo" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#FFE69E" stop-opacity="0.95" />
-              <stop offset="100%" stop-color="#F5C878" stop-opacity="0" />
-            </radialGradient>
           </defs>
-
-          <!-- Soft Ground Contact Shadow -->
-          <ellipse cx="96" cy="200" rx="84" ry="10" fill="#060E0B" opacity="0.45" />
-
-          <!-- Sculpted Miniature Clay Christmas Tree -->
+          <ellipse cx="96" cy="200" rx="86" ry="11" fill="#060E0B" opacity="0.48" />
           <rect x="64" y="174" width="24" height="22" rx="4" fill="#7D5037" stroke="#533220" stroke-width="1" />
           <path d="M 18,176 C 32,144 46,126 76,120 C 106,126 120,144 134,176 C 110,184 42,184 18,176 Z" fill="url(#xgClayTree)" />
           <path d="M 28,136 C 40,108 52,92 76,86 C 100,92 112,108 124,136 C 104,142 48,142 28,136 Z" fill="url(#xgClayTree)" />
           <path d="M 42,98 C 52,70 62,54 76,40 C 90,54 100,70 110,98 C 94,104 58,104 42,98 Z" fill="#2E5B46" />
-
-          <!-- Snow-Dusted Tier Edges -->
-          <path d="M 22,174 Q 48,182 76,177 Q 104,182 130,174" fill="none" stroke="#FFF9F1" stroke-opacity="0.62" stroke-width="2.6" stroke-linecap="round" />
-          <path d="M 32,134 Q 54,141 76,136 Q 98,141 120,134" fill="none" stroke="#FFF9F1" stroke-opacity="0.65" stroke-width="2.4" stroke-linecap="round" />
-          <path d="M 46,96 Q 60,102 76,97 Q 92,102 106,96" fill="none" stroke="#FFF9F1" stroke-opacity="0.68" stroke-width="2.2" stroke-linecap="round" />
-
-          <!-- Tree Fairy-Light Garland & Twinkling Bulbs -->
+          <path d="M 22,174 Q 48,182 76,177 Q 104,182 130,174 M 32,134 Q 54,141 76,136 Q 98,141 120,134 M 46,96 Q 60,102 76,97 Q 92,102 106,96" fill="none" stroke="#FFF9F1" stroke-opacity="0.64" stroke-width="2.3" stroke-linecap="round" />
           <path d="M 52,82 Q 76,96 98,84 M 38,120 Q 76,138 114,122 M 28,158 Q 76,178 124,160" fill="none" stroke="#DFBA72" stroke-opacity="0.58" stroke-width="1.2" />
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="62" cy="86" r="11" fill="url(#xgTreeHalo)" /><circle class="xmas-bulb-core" cx="62" cy="86" r="3" fill="#FFE6A1" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="90" cy="88" r="10" fill="url(#xgTreeHalo)" /><circle class="xmas-bulb-core" cx="90" cy="88" r="3.4" fill="#D9454E" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="50" cy="126" r="11" fill="url(#xgTreeHalo)" /><circle class="xmas-bulb-core" cx="50" cy="126" r="3.6" fill="#D9454E" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="78" cy="130" r="12" fill="url(#xgTreeHalo)" /><circle class="xmas-bulb-core" cx="78" cy="130" r="3.2" fill="#FFE6A1" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="104" cy="124" r="10" fill="url(#xgTreeHalo)" /><circle class="xmas-bulb-core" cx="104" cy="124" r="3" fill="#FFF7DF" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="44" cy="162" r="11" fill="url(#xgTreeHalo)" /><circle class="xmas-bulb-core" cx="44" cy="162" r="3.2" fill="#FFE6A1" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="84" cy="166" r="12" fill="url(#xgTreeHalo)" /><circle class="xmas-bulb-core" cx="84" cy="166" r="3.8" fill="#D9454E" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="114" cy="160" r="10" fill="url(#xgTreeHalo)" /><circle class="xmas-bulb-core" cx="114" cy="160" r="3" fill="#FFE6A1" /></g>
-
-          <!-- Golden Star Topper -->
-          <g class="xmas-bulb-item">
-            <circle class="xmas-bulb-halo" cx="76" cy="30" r="19" fill="url(#xgTreeHalo)" />
+          <!-- 3-Phase Grouped Tree Glow Halos -->
+          <g class="xmas-lphase-0">
+            <circle cx="76" cy="30" r="18" fill="url(#xgBulbGold)" />
+            <circle cx="62" cy="86" r="11" fill="url(#xgBulbGold)" />
+            <circle cx="84" cy="166" r="12" fill="url(#xgBulbRuby)" />
+          </g>
+          <g class="xmas-lphase-1">
+            <circle cx="90" cy="88" r="10" fill="url(#xgBulbRuby)" />
+            <circle cx="78" cy="130" r="12" fill="url(#xgBulbGold)" />
+            <circle cx="44" cy="162" r="11" fill="url(#xgBulbGold)" />
+          </g>
+          <g class="xmas-lphase-2">
+            <circle cx="50" cy="126" r="11" fill="url(#xgBulbRuby)" />
+            <circle cx="104" cy="124" r="10" fill="url(#xgBulbIvory)" />
+            <circle cx="114" cy="160" r="10" fill="url(#xgBulbGold)" />
+          </g>
+          <g>
+            <circle cx="62" cy="86" r="3" fill="#FFE6A1" />
+            <circle cx="90" cy="88" r="3.4" fill="#D9454E" />
+            <circle cx="50" cy="126" r="3.6" fill="#D9454E" />
+            <circle cx="78" cy="130" r="3.2" fill="#FFE6A1" />
+            <circle cx="104" cy="124" r="3" fill="#FFF7DF" />
+            <circle cx="44" cy="162" r="3.2" fill="#FFE6A1" />
+            <circle cx="84" cy="166" r="3.8" fill="#D9454E" />
+            <circle cx="114" cy="160" r="3" fill="#FFE6A1" />
             <path d="M 76,14 L 80,26 L 92,30 L 80,34 L 76,46 L 72,34 L 60,30 L 72,26 Z" fill="#F7D27E" stroke="#FFF4D0" stroke-width="0.6" />
           </g>
-
-          <!-- Hand-Wrapped Cranberry Gift Box -->
           <g transform="translate(114, 152)">
-            <rect x="0" y="8" width="46" height="38" rx="4" fill="url(#xgGiftRed)" stroke="#F5C878" stroke-opacity="0.4" stroke-width="0.9" />
+            <rect x="0" y="8" width="46" height="38" rx="4" fill="url(#xgVelvetRed)" stroke="#F5C878" stroke-opacity="0.4" stroke-width="0.9" />
             <rect x="-2" y="4" width="50" height="9" rx="2.5" fill="#B83A40" />
             <rect x="19" y="4" width="8" height="42" fill="#E6C27A" />
             <rect x="0" y="22" width="46" height="6" fill="#E6C27A" opacity="0.9" />
             <path d="M 23,4 C 14,-8 6,-2 11,4 C 15,6 19,5 23,4 Z M 23,4 C 32,-8 40,-2 35,4 C 31,6 27,5 23,4 Z" fill="#F5C878" />
           </g>
-
-          <!-- Small Ivory Gift Box with Crimson Ribbon -->
           <g transform="translate(150, 168)">
             <rect x="0" y="5" width="32" height="26" rx="3.5" fill="url(#xgGiftCream)" stroke="#C8A985" stroke-width="0.8" />
             <rect x="13" y="5" width="6" height="26" fill="#A62F3C" />
@@ -431,67 +395,43 @@
               <stop offset="55%" stop-color="#8F5E41" />
               <stop offset="100%" stop-color="#613D29" />
             </linearGradient>
-            <linearGradient id="xgMiniPineR" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#3A6950" />
-              <stop offset="100%" stop-color="#193529" />
-            </linearGradient>
           </defs>
-
-          <!-- Contact Shadow -->
-          <ellipse cx="106" cy="186" rx="76" ry="9" fill="#060E0B" opacity="0.44" />
-
-          <!-- Small Snow-Frosted Companion Pine Behind Reindeer -->
+          <ellipse cx="106" cy="186" rx="78" ry="10" fill="#060E0B" opacity="0.46" />
           <g transform="translate(116, 48)">
             <rect x="28" y="114" width="12" height="22" rx="3" fill="#6D452F" />
-            <path d="M 4,118 C 14,94 22,82 34,76 C 46,82 54,94 64,118 C 48,123 20,123 4,118 Z" fill="url(#xgMiniPineR)" />
+            <path d="M 4,118 C 14,94 22,82 34,76 C 46,82 54,94 64,118 C 48,123 20,123 4,118 Z" fill="url(#xgPineDark)" />
             <path d="M 12,86 C 20,64 26,52 34,42 C 42,52 48,64 56,86 C 44,90 24,90 12,86 Z" fill="#2F5B46" />
             <path d="M 8,116 Q 34,122 60,116" fill="none" stroke="#FFF9F1" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round" />
-            <g class="xmas-bulb-item"><circle class="xmas-bulb-core" cx="24" cy="76" r="2.6" fill="#FFE6A1" /></g>
-            <g class="xmas-bulb-item"><circle class="xmas-bulb-core" cx="44" cy="96" r="2.8" fill="#D9454E" /></g>
-            <g class="xmas-bulb-item"><circle class="xmas-bulb-core" cx="22" cy="104" r="2.6" fill="#FFE6A1" /></g>
+            <circle cx="24" cy="76" r="2.6" fill="#FFE6A1" />
+            <circle cx="44" cy="96" r="2.8" fill="#D9454E" />
+            <circle cx="22" cy="104" r="2.6" fill="#FFE6A1" />
             <path d="M 34,30 L 36.2,37 L 43,39 L 36.2,41 L 34,48 L 31.8,41 L 25,39 L 31.8,37 Z" fill="#F5C878" />
           </g>
-
-          <!-- Hand-Sculpted Miniature Clay Reindeer -->
           <g transform="translate(18, 42)">
-            <!-- Legs -->
             <path d="M 42,102 L 38,140 C 38,143 44,143 45,140 L 49,104 Z" fill="#784C34" />
             <path d="M 55,104 L 56,141 C 56,144 62,144 62,141 L 62,104 Z" fill="#8C5B3E" />
             <path d="M 86,102 L 84,140 C 84,143 90,143 91,140 L 93,102 Z" fill="#784C34" />
             <path d="M 99,100 L 104,141 C 104,144 110,144 110,141 L 106,99 Z" fill="#8C5B3E" />
-            <!-- Hooves -->
             <ellipse cx="41.5" cy="142" rx="4" ry="2.2" fill="#3B2418" />
             <ellipse cx="59" cy="143" rx="4" ry="2.2" fill="#3B2418" />
             <ellipse cx="87.5" cy="142" rx="4" ry="2.2" fill="#3B2418" />
             <ellipse cx="107" cy="143" rx="4" ry="2.2" fill="#3B2418" />
-
-            <!-- Cozy Sculpted Clay Body & Cream Tail/Chest -->
             <ellipse cx="74" cy="94" rx="37" ry="20" fill="url(#xgClayDeer)" />
             <ellipse cx="46" cy="92" rx="12" ry="14" fill="#F3E5D5" opacity="0.88" />
             <path d="M 108,82 C 117,76 121,84 114,91 C 110,93 107,89 108,82 Z" fill="#F3E5D5" />
-
-            <!-- Animated Head & Golden Antlers (Gentle Clay Head-Tilt) -->
             <g class="xmas-reindeer-head">
-              <!-- Neck -->
               <path d="M 38,88 C 36,68 40,56 48,46 L 62,54 C 57,66 56,78 58,88 Z" fill="url(#xgClayDeer)" />
-              <!-- Golden Branched Antlers -->
               <path d="M 46,38 C 40,22 32,14 22,10 M 36,22 L 42,10 M 30,16 L 22,22" fill="none" stroke="#E2BE76" stroke-width="2.6" stroke-linecap="round" />
               <path d="M 56,36 C 60,20 70,12 80,8 M 64,20 L 60,8 M 70,15 L 78,21" fill="none" stroke="#DFBA72" stroke-width="2.6" stroke-linecap="round" />
-              <!-- Soft Ears -->
               <ellipse cx="38" cy="44" rx="7.5" ry="4" transform="rotate(-28 38 44)" fill="#8F5E41" />
               <ellipse cx="62" cy="44" rx="7.5" ry="4" transform="rotate(24 62 44)" fill="#8F5E41" />
-              <!-- Head -->
               <ellipse cx="46" cy="52" rx="18" ry="14.5" fill="url(#xgClayDeer)" />
-              <!-- Snout -->
               <ellipse cx="30" cy="56" rx="9" ry="7" fill="#D5B293" />
-              <!-- Glossy Bead Eye & Berry Nose -->
               <circle cx="42" cy="49" r="2.6" fill="#1B1310" />
               <circle cx="41.2" cy="48.2" r="0.9" fill="#FFF9F1" />
               <circle cx="23.5" cy="54.5" r="4" fill="#B83A40" />
               <circle cx="22.4" cy="53.4" r="1.2" fill="#FFD2D5" opacity="0.7" />
             </g>
-
-            <!-- Cranberry Velvet Neck Scarf & Tiny Gold Jingle Bell -->
             <path d="M 37,72 Q 48,80 60,73 L 58,82 Q 47,89 36,80 Z" fill="#A62F3C" stroke="#DFBA72" stroke-opacity="0.55" stroke-width="0.8" />
             <path d="M 38,79 L 31,96 L 40,94 L 44,82 Z" fill="#8C2130" />
             <circle cx="44" cy="84" r="4.5" fill="#F5C878" stroke="#A67932" stroke-width="0.9" />
@@ -502,7 +442,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Six Distinct Creative Section Dividers
+     4. Six Distinct Creative Section Dividers (Grouped Bulbs — Low Paint Cost)
      ------------------------------------------------------------------------ */
   function createDividerHtml(kind) {
     if (kind === 'lights') {
@@ -521,9 +461,8 @@
       return `
         <div class="xmas-divider xmas-divider--lights" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
           <svg viewBox="0 0 1200 66">
-            <defs>${sharedBulbDefs()}</defs>
             <path d="M 20,10 Q 300,56 600,14 Q 900,56 1180,10" fill="none" stroke="#D8B778" stroke-opacity="0.58" stroke-width="1.5" />
-            ${pts.map((p) => renderSocketedBulb(p.x, p.y, p.t, 0.72, 0)).join('')}
+            ${renderGroupedBulbs(pts, 0.72)}
             <g transform="translate(600, 22)">
               <path d="M -36,0 Q -16,-8 0,0 Q 16,-8 36,0 Q 16,8 0,2 Q -16,8 -36,0 Z" fill="#2E5B46" />
               <circle cx="-12" cy="1" r="2.8" fill="#B83A40" />
@@ -539,25 +478,26 @@
       return `
         <div class="xmas-divider xmas-divider--wreath" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
           <svg viewBox="0 0 1200 84">
-            <defs>${sharedBulbDefs()}</defs>
             <line x1="60" y1="42" x2="536" y2="42" stroke="#D8B778" stroke-opacity="0.4" stroke-width="1.2" />
             <line x1="664" y1="42" x2="1140" y2="42" stroke="#D8B778" stroke-opacity="0.4" stroke-width="1.2" />
             <circle cx="536" cy="42" r="2.5" fill="#D8B778" />
             <circle cx="664" cy="42" r="2.5" fill="#D8B778" />
-            <!-- Handcrafted Evergreen Wreath -->
             <g transform="translate(600, 42)">
               <circle cx="0" cy="0" r="27" fill="none" stroke="#1E4032" stroke-width="11" />
               <circle cx="0" cy="0" r="27" fill="none" stroke="#36624B" stroke-width="6.5" stroke-dasharray="9 5" />
               <circle cx="0" cy="0" r="27" fill="none" stroke="#DFBA72" stroke-opacity="0.55" stroke-width="1.1" />
-              <!-- Red Berries & Warm Mini Lights on Wreath -->
               <circle cx="-24" cy="-10" r="3.2" fill="#B83A40" />
               <circle cx="24" cy="-10" r="3.2" fill="#B83A40" />
               <circle cx="-22" cy="14" r="3" fill="#C94B50" />
               <circle cx="22" cy="14" r="3" fill="#C94B50" />
-              <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="-16" cy="-22" r="9" fill="url(#xgBulbGold)" /><circle class="xmas-bulb-core" cx="-16" cy="-22" r="2.6" fill="#FFE6A1" /></g>
-              <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="16" cy="-22" r="9" fill="url(#xgBulbGold)" /><circle class="xmas-bulb-core" cx="16" cy="-22" r="2.6" fill="#FFE6A1" /></g>
-              <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="0" cy="27" r="9" fill="url(#xgBulbGold)" /><circle class="xmas-bulb-core" cx="0" cy="27" r="2.6" fill="#FFE6A1" /></g>
-              <!-- Red Velvet Bow at Top of Wreath -->
+              <g class="xmas-lphase-0">
+                <circle cx="-16" cy="-22" r="9" fill="url(#xgBulbGold)" />
+                <circle cx="16" cy="-22" r="9" fill="url(#xgBulbGold)" />
+                <circle cx="0" cy="27" r="9" fill="url(#xgBulbGold)" />
+              </g>
+              <circle cx="-16" cy="-22" r="2.6" fill="#FFE6A1" />
+              <circle cx="16" cy="-22" r="2.6" fill="#FFE6A1" />
+              <circle cx="0" cy="27" r="2.6" fill="#FFE6A1" />
               <g transform="translate(0, -25)">
                 <path d="M 0,0 C -14,-10 -22,-1 -17,7 C -12,11 -4,6 0,2 Z" fill="url(#xgVelvetRed)" />
                 <path d="M 0,0 C 14,-10 22,-1 17,7 C 12,11 4,6 0,2 Z" fill="url(#xgVelvetRed)" />
@@ -574,12 +514,9 @@
       return `
         <div class="xmas-divider xmas-divider--ornaments" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
           <svg viewBox="0 0 1200 78">
-            <defs>${sharedBulbDefs()}</defs>
-            <path d="M 80,14 Q 600,14 1120,14" fill="none" stroke="#D8B778" stroke-opacity="0.46" stroke-width="1.2" />
-            <!-- Left Mini Pine Sprig -->
+            <path d="M 80,14 L 1120,14" fill="none" stroke="#D8B778" stroke-opacity="0.46" stroke-width="1.2" />
             <path d="M 480,14 C 504,4 532,6 554,14 C 532,22 504,22 480,14 Z" fill="#2E5A45" />
             <path d="M 720,14 C 696,4 668,6 646,14 C 668,22 696,22 720,14 Z" fill="#2E5A45" />
-            <!-- 3 Hanging Swinging Baubles -->
             <g class="xmas-divider-swing" transform="translate(556, 14)">
               <line x1="0" y1="0" x2="0" y2="24" stroke="#DFBA72" stroke-width="1" />
               <circle cx="0" cy="36" r="12" fill="url(#xgVelvetRed)" stroke="#F5C878" stroke-opacity="0.5" stroke-width="0.9" />
@@ -604,7 +541,6 @@
       return `
         <div class="xmas-divider xmas-divider--ribbon" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
           <svg viewBox="0 0 1200 58">
-            <defs>${sharedBulbDefs()}</defs>
             <path d="M 70,29 L 555,29 M 645,29 L 1130,29" stroke="#B83A40" stroke-opacity="0.58" stroke-width="4" stroke-linecap="round" />
             <path d="M 70,29 L 555,29 M 645,29 L 1130,29" stroke="#F5C878" stroke-opacity="0.65" stroke-width="1" stroke-dasharray="6 5" />
             <g transform="translate(600, 26)">
@@ -623,11 +559,9 @@
 
     if (kind === 'branches') {
       return `
-        <div class="xmas-divider xmas-divider--branches" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
+        <div class="xmas-divider xmas-divider--branches" data-xmas-node="1" aria-hidden="true">
           <svg viewBox="0 0 1200 58">
-            <defs>${sharedBulbDefs()}</defs>
-            <path d="M 120,29 Q 360,29 556,29 M 644,29 Q 840,29 1080,29" stroke="#D8B778" stroke-opacity="0.38" stroke-width="1.1" />
-            <!-- Left & Right Snowy Pine Twigs -->
+            <path d="M 120,29 L 556,29 M 644,29 L 1080,29" stroke="#D8B778" stroke-opacity="0.38" stroke-width="1.1" />
             <g fill="#2E5A45">
               <ellipse cx="520" cy="24" rx="16" ry="4.5" transform="rotate(-14 520 24)" />
               <ellipse cx="542" cy="34" rx="14" ry="4" transform="rotate(14 542 34)" />
@@ -636,7 +570,6 @@
             </g>
             <circle cx="556" cy="29" r="3.4" fill="#B83A40" />
             <circle cx="644" cy="29" r="3.4" fill="#B83A40" />
-            <!-- Central Crystalline Snowflake -->
             <g transform="translate(600, 29)" stroke="#DFBA72" stroke-width="1.5" stroke-linecap="round">
               <line x1="0" y1="-16" x2="0" y2="16" />
               <line x1="-14" y1="-8" x2="14" y2="8" />
@@ -648,19 +581,16 @@
       `;
     }
 
-    // kind === 'lantern'
     return `
       <div class="xmas-divider xmas-divider--lantern" data-xmas-node="1" data-xmas-anim="1" aria-hidden="true">
         <svg viewBox="0 0 1200 72">
-          <defs>${sharedBulbDefs()}</defs>
           <path d="M 90,34 Q 345,16 565,34 M 635,34 Q 855,16 1110,34" fill="none" stroke="#D8B778" stroke-opacity="0.44" stroke-width="1.2" />
-          ${renderSocketedBulb(360, 23, 'gold', 0.65, 0)}
-          ${renderSocketedBulb(840, 23, 'gold', 0.65, 0)}
+          ${renderGroupedBulbs([{ x: 360, y: 23, t: 'gold' }, { x: 840, y: 23, t: 'gold' }], 0.65)}
           <g transform="translate(600, 36)">
-            <circle class="xmas-bulb-halo" cx="0" cy="4" r="24" fill="url(#xgBulbGold)" />
+            <g class="xmas-lphase-1"><circle cx="0" cy="4" r="24" fill="url(#xgBulbGold)" /></g>
             <path d="M -8,-14 L 8,-14 L 11,-8 L -11,-8 Z" fill="#DFBA72" />
             <rect x="-9" y="-8" width="18" height="22" rx="3" fill="rgba(255, 224, 146, 0.35)" stroke="#DFBA72" stroke-width="1.4" />
-            <ellipse class="xmas-bulb-core" cx="0" cy="4" rx="4.2" ry="6.4" fill="#FFE6A1" />
+            <ellipse cx="0" cy="4" rx="4.2" ry="6.4" fill="#FFE6A1" />
             <rect x="-11" y="14" width="22" height="4" rx="1.5" fill="#B8934A" />
           </g>
         </svg>
@@ -669,20 +599,18 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Section-Specific Props (Gallery Corners, Workshop Tree, Portrait Arch,
-        Plaque Bow, Wax Seal, Gift Cluster, Holly Sprig)
+     5. Section-Specific Props (Static High-Art SVGs + Grouped Light Accents)
      ------------------------------------------------------------------------ */
   function createGalleryTopLeftCornerSvg() {
     return `
-      <svg class="xmas-gallery-corner-tl" data-xmas-node="1" data-xmas-anim="1" viewBox="0 0 130 112" aria-hidden="true">
-        <defs>${sharedBulbDefs()}</defs>
+      <svg class="xmas-gallery-corner-tl" data-xmas-node="1" viewBox="0 0 130 112" aria-hidden="true">
         <path d="M 4,14 C 38,4 78,4 114,18 C 82,22 50,24 22,34 C 14,56 12,82 14,104 C 4,76 2,42 4,14 Z" fill="#234638" />
         <path d="M 10,16 C 42,10 74,14 98,28 C 68,26 42,30 22,42 C 18,62 18,78 20,92 C 12,68 10,42 10,16 Z" fill="#37644C" opacity="0.9" />
         <circle cx="52" cy="22" r="4" fill="#B83A40" />
         <circle cx="62" cy="26" r="3.4" fill="#C94B50" />
         <circle cx="24" cy="56" r="3.6" fill="#B83A40" />
-        <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="84" cy="22" r="10" fill="url(#xgBulbGold)" /><circle class="xmas-bulb-core" cx="84" cy="22" r="2.8" fill="#FFE6A1" /></g>
-        <!-- Corner Red Velvet Bow -->
+        <circle cx="84" cy="22" r="10" fill="url(#xgBulbGold)" opacity="0.85" />
+        <circle cx="84" cy="22" r="2.8" fill="#FFE6A1" />
         <g transform="translate(26, 24) rotate(-28)">
           <path d="M 0,0 C -14,-10 -22,-1 -17,8 C -11,12 -3,6 0,2 Z" fill="url(#xgVelvetRed)" stroke="#DFBA72" stroke-opacity="0.45" stroke-width="0.8" />
           <path d="M 0,0 C 14,-10 22,-1 17,8 C 11,12 3,6 0,2 Z" fill="url(#xgVelvetRed)" stroke="#DFBA72" stroke-opacity="0.45" stroke-width="0.8" />
@@ -696,16 +624,13 @@
   function createMiniGiftClusterSvg(extraClass) {
     return `
       <svg class="${extraClass}" data-xmas-node="1" viewBox="0 0 112 72" aria-hidden="true">
-        <defs>${sharedBulbDefs()}</defs>
         <path d="M 8,58 C 28,44 58,42 98,58 C 72,64 34,64 8,58 Z" fill="#274E3D" opacity="0.88" />
-        <!-- Cranberry Gift -->
         <g transform="translate(18, 22)">
           <rect x="0" y="7" width="42" height="35" rx="3.5" fill="url(#xgVelvetRed)" stroke="#DFBA72" stroke-opacity="0.45" stroke-width="0.8" />
           <rect x="-2" y="3" width="46" height="8" rx="2" fill="#B83A40" />
           <rect x="17" y="3" width="8" height="39" fill="#E6C27A" />
           <path d="M 21,3 C 13,-7 6,-2 11,3 Z M 21,3 C 29,-7 36,-2 31,3 Z" fill="#F5C878" />
         </g>
-        <!-- Pine & Cream Gift -->
         <g transform="translate(56, 32)">
           <rect x="0" y="5" width="34" height="27" rx="3" fill="#FFF7EC" stroke="#C8A985" stroke-width="0.8" />
           <rect x="14" y="5" width="6" height="27" fill="#A62F3C" />
@@ -721,16 +646,24 @@
   function createMiniGlowingTreeSvg(extraClass) {
     return `
       <svg class="${extraClass}" data-xmas-node="1" data-xmas-anim="1" viewBox="0 0 96 124" aria-hidden="true">
-        <defs>${sharedBulbDefs()}</defs>
+        <ellipse cx="48" cy="118" rx="30" ry="4.5" fill="#060E0B" opacity="0.34" />
         <rect x="40" y="100" width="16" height="18" rx="3" fill="#7D5037" />
         <path d="M 12,102 C 22,82 32,70 48,66 C 64,70 74,82 84,102 C 66,108 30,108 12,102 Z" fill="#234638" />
         <path d="M 20,76 C 28,56 36,46 48,40 C 60,46 68,56 76,76 C 62,80 34,80 20,76 Z" fill="#2E5A45" />
         <path d="M 30,50 C 36,34 42,26 48,18 C 54,26 60,34 66,50 C 56,54 40,54 30,50 Z" fill="#3B6D53" />
         <path d="M 16,100 Q 48,107 80,100 M 24,74 Q 48,80 72,74" fill="none" stroke="#FFF9F1" stroke-opacity="0.58" stroke-width="2" stroke-linecap="round" />
-        <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="38" cy="46" r="8" fill="url(#xgBulbGold)" /><circle class="xmas-bulb-core" cx="38" cy="46" r="2.4" fill="#FFE6A1" /></g>
-        <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="58" cy="64" r="8" fill="url(#xgBulbRuby)" /><circle class="xmas-bulb-core" cx="58" cy="64" r="2.8" fill="#D9454E" /></g>
-        <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="36" cy="86" r="9" fill="url(#xgBulbGold)" /><circle class="xmas-bulb-core" cx="36" cy="86" r="2.6" fill="#FFE6A1" /></g>
-        <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="62" cy="92" r="8" fill="url(#xgBulbGold)" /><circle class="xmas-bulb-core" cx="62" cy="92" r="2.8" fill="#D9454E" /></g>
+        <g class="xmas-lphase-0">
+          <circle cx="38" cy="46" r="8" fill="url(#xgBulbGold)" />
+          <circle cx="62" cy="92" r="8" fill="url(#xgBulbRuby)" />
+        </g>
+        <g class="xmas-lphase-1">
+          <circle cx="58" cy="64" r="8" fill="url(#xgBulbRuby)" />
+          <circle cx="36" cy="86" r="9" fill="url(#xgBulbGold)" />
+        </g>
+        <circle cx="38" cy="46" r="2.4" fill="#FFE6A1" />
+        <circle cx="58" cy="64" r="2.8" fill="#D9454E" />
+        <circle cx="36" cy="86" r="2.6" fill="#FFE6A1" />
+        <circle cx="62" cy="92" r="2.8" fill="#D9454E" />
         <path d="M 48,5 L 50.6,13.4 L 59,16 L 50.6,18.6 L 48,27 L 45.4,18.6 L 37,16 L 45.4,13.4 Z" fill="url(#xgChampagne)" />
       </svg>
     `;
@@ -739,7 +672,6 @@
   function createVelvetBowSvg(extraClass) {
     return `
       <svg class="${extraClass}" data-xmas-node="1" data-xmas-anim="1" viewBox="0 0 80 46" aria-hidden="true">
-        <defs>${sharedBulbDefs()}</defs>
         <g transform="translate(40, 16)">
           <g class="xmas-bow-tails">
             <path d="M -3,3 L -18,28 L -8,23 L -2,29 Z" fill="#8C2130" />
@@ -755,8 +687,7 @@
 
   function createPortraitBotanicalSvg() {
     return `
-      <svg class="xmas-portrait-botanical" data-xmas-node="1" data-xmas-anim="1" viewBox="0 0 280 54" aria-hidden="true">
-        <defs>${sharedBulbDefs()}</defs>
+      <svg class="xmas-portrait-botanical" data-xmas-node="1" viewBox="0 0 280 54" aria-hidden="true">
         <path d="M 24,24 Q 82,42 140,34 Q 198,42 256,24" fill="none" stroke="#DFBA72" stroke-opacity="0.6" stroke-width="1.4" />
         <g fill="#264D3C">
           <ellipse cx="78" cy="30" rx="22" ry="7" transform="rotate(14 78 30)" />
@@ -766,9 +697,10 @@
         </g>
         <circle cx="94" cy="33" r="4.2" fill="#B83A40" />
         <circle cx="186" cy="33" r="4.2" fill="#B83A40" />
-        <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="60" cy="26" r="10" fill="url(#xgBulbGold)" /><circle class="xmas-bulb-core" cx="60" cy="26" r="2.8" fill="#FFE6A1" /></g>
-        <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="220" cy="26" r="10" fill="url(#xgBulbGold)" /><circle class="xmas-bulb-core" cx="220" cy="26" r="2.8" fill="#FFE6A1" /></g>
-        <!-- Center Red Bow -->
+        <circle cx="60" cy="26" r="10" fill="url(#xgBulbGold)" opacity="0.82" />
+        <circle cx="60" cy="26" r="2.8" fill="#FFE6A1" />
+        <circle cx="220" cy="26" r="10" fill="url(#xgBulbGold)" opacity="0.82" />
+        <circle cx="220" cy="26" r="2.8" fill="#FFE6A1" />
         <g transform="translate(140, 32)">
           <path d="M 0,0 C -15,-11 -24,-2 -18,7 C -12,11 -4,6 0,2 Z" fill="url(#xgVelvetRed)" />
           <path d="M 0,0 C 15,-11 24,-2 18,7 C 12,11 4,6 0,2 Z" fill="url(#xgVelvetRed)" />
@@ -781,7 +713,6 @@
   function createContactHollySprigSvg() {
     return `
       <svg class="xmas-contact-holly" data-xmas-node="1" viewBox="0 0 108 58" aria-hidden="true">
-        <defs>${sharedBulbDefs()}</defs>
         <path d="M 10,32 C 26,12 52,12 66,24 C 48,28 32,36 16,42 Z" fill="#2A5542" />
         <path d="M 46,24 C 66,8 92,10 102,26 C 84,28 68,36 52,32 Z" fill="#3B6D53" />
         <circle cx="48" cy="28" r="5" fill="#B83A40" />
@@ -812,7 +743,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Footer Finale: Fairy-Light Curtain + Miniature Christmas Village Panorama
+     6. Footer Finale: Grouped Fairy Curtain + Miniature Christmas Village
      ------------------------------------------------------------------------ */
   function createFooterLightsCurtainSvg() {
     const bulbs = [
@@ -832,9 +763,8 @@
     ];
     return `
       <svg class="xmas-footer-lights" data-xmas-node="1" data-xmas-anim="1" viewBox="0 0 1360 72" preserveAspectRatio="none" aria-hidden="true">
-        <defs>${sharedBulbDefs()}</defs>
         <path d="M 0,6 Q 235,62 475,18 Q 680,58 885,18 Q 1125,62 1360,6" fill="none" stroke="#D8B778" stroke-opacity="0.52" stroke-width="1.6" />
-        ${bulbs.map((b) => renderSocketedBulb(b.x, b.y, b.t, 0.78, 0)).join('')}
+        ${renderGroupedBulbs(bulbs, 0.78)}
       </svg>
     `;
   }
@@ -843,24 +773,17 @@
     return `
       <svg class="xmas-footer-village-svg" viewBox="0 0 720 156" aria-hidden="true">
         <defs>
-          ${sharedBulbDefs()}
           <linearGradient id="xgSnowHill" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stop-color="#FFF9F1" stop-opacity="0.92" />
             <stop offset="100%" stop-color="#DFD2C2" stop-opacity="0.28" />
           </linearGradient>
-          <radialGradient id="xgWinGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FFE69D" stop-opacity="0.95" />
-            <stop offset="100%" stop-color="#F5C878" stop-opacity="0" />
-          </radialGradient>
         </defs>
 
-        <!-- Distant Moon & Twinkling Stars -->
         <circle cx="360" cy="24" r="10" fill="#FFE6A1" opacity="0.88" />
         <circle cx="364" cy="22" r="8.5" fill="#132B23" opacity="0.35" />
         <path d="M 186,28 L 188,34 L 194,36 L 188,38 L 186,44 L 184,38 L 178,36 L 184,34 Z" fill="#F5C878" opacity="0.85" />
         <path d="M 538,24 L 540,30 L 546,32 L 540,34 L 538,40 L 536,34 L 530,32 L 536,30 Z" fill="#F5C878" opacity="0.85" />
 
-        <!-- Far Silhouette Pines -->
         <g fill="#1F4234" opacity="0.72">
           <path d="M 74,126 L 96,76 L 118,126 Z" />
           <path d="M 278,124 L 296,82 L 314,124 Z" />
@@ -868,66 +791,64 @@
           <path d="M 604,126 L 626,74 L 648,126 Z" />
         </g>
 
-        <!-- Left Miniature Christmas Tree (Lit) -->
         <g transform="translate(114, 38)">
           <rect x="26" y="76" width="12" height="14" rx="2" fill="#784C34" />
           <path d="M 4,78 L 32,46 L 60,78 Z" fill="#234638" />
           <path d="M 11,56 L 32,26 L 53,56 Z" fill="#2E5B46" />
           <path d="M 18,36 L 32,12 L 46,36 Z" fill="#3B6E54" />
           <path d="M 8,77 Q 32,82 56,77 M 14,55 Q 32,59 50,55" fill="none" stroke="#FFF9F1" stroke-opacity="0.6" stroke-width="1.8" />
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-core" cx="24" cy="48" r="2.4" fill="#FFE6A1" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-core" cx="40" cy="64" r="2.6" fill="#D9454E" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-core" cx="22" cy="68" r="2.4" fill="#FFE6A1" /></g>
+          <circle cx="24" cy="48" r="2.4" fill="#FFE6A1" />
+          <circle cx="40" cy="64" r="2.6" fill="#D9454E" />
+          <circle cx="22" cy="68" r="2.4" fill="#FFE6A1" />
           <path d="M 32,2 L 34,9 L 41,11 L 34,13 L 32,20 L 30,13 L 23,11 L 30,9 Z" fill="#F5C878" />
         </g>
 
-        <!-- Miniature Glowing Clay Cottage #1 (Left-Center) -->
         <g transform="translate(194, 62)">
           <rect x="44" y="6" width="10" height="20" rx="1.5" fill="#8C5A40" />
           <rect x="8" y="28" width="56" height="40" rx="3" fill="#EBD8C3" stroke="#B7987A" stroke-width="1" />
           <path d="M 0,32 L 36,4 L 72,32 Z" fill="#9E2D3B" />
           <path d="M 0,32 L 36,4 L 72,32" fill="none" stroke="#FFF9F1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-          <!-- Warm Glowing Arch Door & Window -->
-          <circle class="xmas-bulb-halo" cx="26" cy="52" r="18" fill="url(#xgWinGlow)" />
+          <circle cx="26" cy="52" r="18" fill="url(#xgBulbGold)" opacity="0.72" />
           <path d="M 18,68 L 18,48 A 8,8 0 0 1 34,48 L 34,68 Z" fill="#FFE49C" stroke="#8C5A40" stroke-width="1.2" />
           <rect x="43" y="42" width="13" height="13" rx="2" fill="#FFE49C" stroke="#8C5A40" stroke-width="1.1" />
           <line x1="49.5" y1="42" x2="49.5" y2="55" stroke="#8C5A40" stroke-width="0.9" />
           <line x1="43" y1="48.5" x2="56" y2="48.5" stroke="#8C5A40" stroke-width="0.9" />
         </g>
 
-        <!-- Central Grand Christmas Tree + Wrapped Gifts -->
         <g transform="translate(318, 22)">
           <rect x="36" y="92" width="14" height="16" rx="2" fill="#784C34" />
           <path d="M 6,94 L 43,54 L 80,94 Z" fill="#234638" />
           <path d="M 14,68 L 43,32 L 72,68 Z" fill="#2E5B46" />
           <path d="M 23,44 L 43,14 L 63,44 Z" fill="#3E7056" />
           <path d="M 10,93 Q 43,99 76,93 M 18,67 Q 43,72 68,67 M 26,43 Q 43,47 60,43" fill="none" stroke="#FFF9F1" stroke-opacity="0.65" stroke-width="2" />
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="34" cy="38" r="9" fill="url(#xgWinGlow)" /><circle class="xmas-bulb-core" cx="34" cy="38" r="2.6" fill="#FFE6A1" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="52" cy="56" r="9" fill="url(#xgBulbRuby)" /><circle class="xmas-bulb-core" cx="52" cy="56" r="3" fill="#D9454E" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="28" cy="78" r="10" fill="url(#xgWinGlow)" /><circle class="xmas-bulb-core" cx="28" cy="78" r="2.8" fill="#FFE6A1" /></g>
-          <g class="xmas-bulb-item"><circle class="xmas-bulb-halo" cx="58" cy="84" r="10" fill="url(#xgWinGlow)" /><circle class="xmas-bulb-core" cx="58" cy="84" r="3" fill="#D9454E" /></g>
-          <g class="xmas-bulb-item">
-            <circle class="xmas-bulb-halo" cx="43" cy="10" r="16" fill="url(#xgWinGlow)" />
-            <path d="M 43,-1 L 45.8,7.4 L 54,10 L 45.8,12.6 L 43,21 L 40.2,12.6 L 32,10 L 40.2,7.4 Z" fill="#F7D27E" />
+          <g class="xmas-lphase-0">
+            <circle cx="43" cy="10" r="16" fill="url(#xgBulbGold)" />
+            <circle cx="28" cy="78" r="10" fill="url(#xgBulbGold)" />
           </g>
-          <!-- Mini Wrapped Gifts under Central Tree -->
+          <g class="xmas-lphase-1">
+            <circle cx="52" cy="56" r="9" fill="url(#xgBulbRuby)" />
+            <circle cx="58" cy="84" r="10" fill="url(#xgBulbRuby)" />
+          </g>
+          <circle cx="34" cy="38" r="2.6" fill="#FFE6A1" />
+          <circle cx="52" cy="56" r="3" fill="#D9454E" />
+          <circle cx="28" cy="78" r="2.8" fill="#FFE6A1" />
+          <circle cx="58" cy="84" r="3" fill="#D9454E" />
+          <path d="M 43,-1 L 45.8,7.4 L 54,10 L 45.8,12.6 L 43,21 L 40.2,12.6 L 32,10 L 40.2,7.4 Z" fill="#F7D27E" />
           <rect x="6" y="92" width="18" height="15" rx="2" fill="#B83A40" />
           <rect x="13" y="92" width="4" height="15" fill="#F5C878" />
           <rect x="62" y="94" width="16" height="13" rx="2" fill="#FFF7EC" />
           <rect x="68" y="94" width="4" height="13" fill="#A62F3C" />
         </g>
 
-        <!-- Miniature Glowing Clay Cottage #2 (Right-Center) -->
         <g transform="translate(454, 66)">
           <rect x="6" y="24" width="54" height="38" rx="3" fill="#E3CEB5" stroke="#AE8D6E" stroke-width="1" />
           <path d="M 0,28 L 33,2 L 66,28 Z" fill="#2B5642" />
           <path d="M 0,28 L 33,2 L 66,28" fill="none" stroke="#FFF9F1" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
-          <circle class="xmas-bulb-halo" cx="33" cy="44" r="18" fill="url(#xgWinGlow)" />
+          <circle cx="33" cy="44" r="18" fill="url(#xgBulbGold)" opacity="0.72" />
           <circle cx="33" cy="40" r="7.5" fill="#FFE49C" stroke="#8C5A40" stroke-width="1.2" />
           <path d="M 28,62 L 28,50 A 5,5 0 0 1 38,50 L 38,62 Z" fill="#9E2D3B" />
         </g>
 
-        <!-- Charming Miniature Clay Reindeer on Right Snow Slope -->
         <g transform="translate(534, 72) scale(0.84)">
           <path d="M 18,44 L 16,64 M 26,44 L 26,64 M 44,44 L 43,64 M 51,43 L 54,64" stroke="#7A4D34" stroke-width="3.4" stroke-linecap="round" />
           <ellipse cx="36" cy="40" rx="21" ry="11" fill="#9B6647" />
@@ -942,22 +863,76 @@
           <circle cx="20" cy="34" r="2.4" fill="#F5C878" />
         </g>
 
-        <!-- Rolling Snowy Hill Foreground -->
         <path d="M 0,136 Q 180,116 360,128 Q 540,140 720,124 L 720,156 L 0,156 Z" fill="url(#xgSnowHill)" />
       </svg>
     `;
   }
 
   /* ------------------------------------------------------------------------
-     Main Christmas Wonderland V2.0 Controller
+     Pre-Baked Offscreen Snow Sprites (Allocated ONCE — Zero GC Per Frame)
+     ------------------------------------------------------------------------ */
+  function createSnowSprites() {
+    function makeRadialSprite(size, inner, mid, outer) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const g = c.getContext('2d');
+      const half = size / 2;
+      const grad = g.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, inner);
+      if (mid) grad.addColorStop(0.45, mid);
+      grad.addColorStop(1, outer);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, size, size);
+      return c;
+    }
+
+    function makeCrystalSprite(size, strokeColor) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const g = c.getContext('2d');
+      const half = size / 2;
+      const arm = half - 2;
+      g.strokeStyle = strokeColor;
+      g.lineWidth = 1.25;
+      g.lineCap = 'round';
+      g.beginPath();
+      for (let k = 0; k < 3; k++) {
+        const ang = (k * Math.PI) / 3;
+        g.moveTo(half - Math.cos(ang) * arm, half - Math.sin(ang) * arm);
+        g.lineTo(half + Math.cos(ang) * arm, half + Math.sin(ang) * arm);
+      }
+      g.stroke();
+      g.fillStyle = strokeColor;
+      g.beginPath();
+      g.arc(half, half, 1.4, 0, Math.PI * 2);
+      g.fill();
+      return c;
+    }
+
+    return {
+      nightSoft: makeRadialSprite(16, 'rgba(255,249,240,0.95)', 'rgba(255,249,240,0.42)', 'rgba(255,249,240,0)'),
+      nightWarm: makeRadialSprite(24, 'rgba(248,214,140,0.92)', 'rgba(245,200,120,0.34)', 'rgba(245,200,120,0)'),
+      daySoft: makeRadialSprite(16, 'rgba(255,252,247,0.95)', 'rgba(244,235,222,0.48)', 'rgba(244,235,222,0)'),
+      dayWarm: makeRadialSprite(20, 'rgba(202,146,68,0.72)', 'rgba(202,146,68,0.24)', 'rgba(202,146,68,0)'),
+      crystalNight: makeCrystalSprite(16, 'rgba(255,249,240,0.9)'),
+      crystalDay: makeCrystalSprite(16, 'rgba(216,183,120,0.85)'),
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     Main Christmas Wonderland V2.1 Controller
      ------------------------------------------------------------------------ */
   const controller = {
     mounted: false,
     config: null,
+    quality: 'high',
     cleanups: [],
     snowRaf: null,
     snowShakeFn: null,
     animObserver: null,
+    heroVisible: true,
 
     getLang() {
       return document.documentElement.getAttribute('lang') === 'vi' ? 'vi' : 'en';
@@ -965,6 +940,26 @@
 
     getCopy() {
       return CHRISTMAS_COPY[this.getLang()] || CHRISTMAS_COPY.en;
+    },
+
+    detectInitialQuality() {
+      if (prefersReducedMotion) return 'static';
+      const tier = root.getAttribute('data-motion') || 'enhanced';
+      const cores = Number(navigator.hardwareConcurrency || 4);
+      const mem = Number(navigator.deviceMemory || 4);
+      if (tier === 'lite' || cores <= 2 || mem <= 2) return 'low';
+      if (window.innerWidth <= 640 || tier === 'standard' || cores <= 4) return 'balanced';
+      return 'high';
+    },
+
+    setQuality(nextLevel) {
+      if (this.quality === nextLevel) return;
+      this.quality = nextLevel;
+      root.setAttribute('data-xmas-quality', nextLevel);
+      if (nextLevel === 'static' && this.snowRaf) {
+        cancelAnimationFrame(this.snowRaf);
+        this.snowRaf = null;
+      }
     },
 
     mount(cfg = {}) {
@@ -983,8 +978,10 @@
 
       this.destroy();
       this.config = normalized;
+      this.quality = this.detectInitialQuality();
       root.setAttribute('data-season', 'christmas');
       root.setAttribute('data-xmas-effects', this.config.effectsEnabled ? 'on' : 'off');
+      root.setAttribute('data-xmas-quality', this.quality);
       this.mounted = true;
 
       if (!document.getElementById('xmas-shared-defs')) {
@@ -1001,7 +998,7 @@
       if (this.config.isPreview) {
         this.mountPreviewBanner();
       }
-      if (this.config.snowfallEnabled && !prefersReducedMotion) {
+      if (this.config.snowfallEnabled && this.quality !== 'static') {
         this.mountSnowfallCanvas();
       }
 
@@ -1067,23 +1064,35 @@
         heroStage.insertAdjacentHTML('beforeend', createHeroTreeGiftsCornerHtml());
         heroStage.insertAdjacentHTML('beforeend', createHeroReindeerCornerHtml());
 
-        // Gentle pointer sway on desktop hanging ornaments
-        if (!prefersReducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        // Cached-rect, rAF-throttled pointer sway ONLY on high-quality desktop when Hero is visible
+        if (this.quality === 'high' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
           const ornaments = heroStage.querySelectorAll('.xmas-ornament-wrap');
+          let heroRect = heroStage.getBoundingClientRect();
+          let pendingNx = 0;
+          let swayScheduled = false;
+
+          const updateRect = () => { heroRect = heroStage.getBoundingClientRect(); };
           const onMove = (e) => {
-            const rect = heroStage.getBoundingClientRect();
-            const nx = (e.clientX - rect.left) / rect.width - 0.5;
-            ornaments.forEach((el, idx) => {
-              const factor = idx === 0 ? 11 : -11;
-              el.style.setProperty('--orn-x', `${(nx * factor).toFixed(1)}px`);
+            if (!this.heroVisible || this.quality !== 'high') return;
+            pendingNx = (e.clientX - heroRect.left) / Math.max(1, heroRect.width) - 0.5;
+            if (swayScheduled) return;
+            swayScheduled = true;
+            requestAnimationFrame(() => {
+              swayScheduled = false;
+              ornaments.forEach((el, idx) => {
+                const factor = idx === 0 ? 10 : -10;
+                el.style.setProperty('--orn-x', `${(pendingNx * factor).toFixed(1)}px`);
+              });
             });
           };
           const onLeave = () => {
             ornaments.forEach((el) => el.style.setProperty('--orn-x', '0px'));
           };
+          window.addEventListener('resize', updateRect, { passive: true });
           heroStage.addEventListener('mousemove', onMove, { passive: true });
           heroStage.addEventListener('mouseleave', onLeave, { passive: true });
           this.cleanups.push(() => {
+            window.removeEventListener('resize', updateRect);
             heroStage.removeEventListener('mousemove', onMove);
             heroStage.removeEventListener('mouseleave', onLeave);
           });
@@ -1106,19 +1115,23 @@
         globeBtn.id = 'xmas-globe-btn';
         globeBtn.setAttribute('data-xmas-node', '1');
         globeBtn.innerHTML = `<span class="xmas-globe-icon" aria-hidden="true">❄</span><span id="xmas-globe-label">${this.getCopy().globeBtn}</span>`;
+        let shimmerTimer = null;
         const onGlobeClick = () => {
           globeBtn.classList.remove('is-shaking');
-          void globeBtn.offsetWidth;
-          globeBtn.classList.add('is-shaking');
+          requestAnimationFrame(() => globeBtn.classList.add('is-shaking'));
           if (typeof this.snowShakeFn === 'function') this.snowShakeFn();
           const garland = document.getElementById('xmas-hero-garland');
           if (garland) {
             garland.classList.add('is-shimmering');
-            setTimeout(() => garland.classList.remove('is-shimmering'), 1750);
+            clearTimeout(shimmerTimer);
+            shimmerTimer = setTimeout(() => garland.classList.remove('is-shimmering'), 1500);
           }
         };
         globeBtn.addEventListener('click', onGlobeClick);
-        this.cleanups.push(() => globeBtn.removeEventListener('click', onGlobeClick));
+        this.cleanups.push(() => {
+          globeBtn.removeEventListener('click', onGlobeClick);
+          clearTimeout(shimmerTimer);
+        });
         heroStage.appendChild(globeBtn);
       }
     },
@@ -1141,7 +1154,6 @@
     },
 
     mountSectionProps() {
-      // 02 / Creations — Holiday Keepsake Tag inside info-card + Corner Pine Bow & Gifts
       const infoCard = document.querySelector('#creations .gallery-info-col .info-card');
       if (infoCard && !infoCard.querySelector('.xmas-gift-ribbon-tag')) {
         const tag = document.createElement('div');
@@ -1160,7 +1172,6 @@
         galleryStageWrap.insertAdjacentHTML('beforeend', createMiniGiftClusterSvg('xmas-gallery-corner-br'));
       }
 
-      // 03 / The Craft — Miniature Glowing Christmas Workshop Tree in header row
       const craftHeader = document.querySelector('#craft .craft-header-row');
       const craftArrows = document.querySelector('#craft .craft-nav-arrows');
       if (craftHeader && !craftHeader.querySelector('.xmas-craft-tree-accent')) {
@@ -1171,7 +1182,6 @@
         }
       }
 
-      // 04 / Custom Personalization — Velvet Bow on Plaque + Wax Seal + Wrapped Gift Trio
       const plaqueMock = document.getElementById('plaque-arch-mock');
       if (plaqueMock && !plaqueMock.querySelector('.xmas-plaque-bow')) {
         plaqueMock.insertAdjacentHTML('beforeend', createVelvetBowSvg('xmas-plaque-bow'));
@@ -1186,19 +1196,16 @@
         }
       }
 
-      // 05 / Meet Giang — Pine & Velvet Bow Botanical Arch below portrait
       const portraitWrap = document.querySelector('#story .maker-portrait-wrap');
       if (portraitWrap && !portraitWrap.querySelector('.xmas-portrait-botanical')) {
         portraitWrap.insertAdjacentHTML('beforeend', createPortraitBotanicalSvg());
       }
 
-      // 07 / Upcoming Story (Dragon) — Glowing Companion Pine at bottom-right
       const waitlistCard = document.querySelector('#waitlist .waitlist-card');
       if (waitlistCard && !waitlistCard.querySelector('.xmas-waitlist-tree')) {
         waitlistCard.insertAdjacentHTML('beforeend', createMiniGlowingTreeSvg('xmas-waitlist-tree'));
       }
 
-      // 09 / Contact — Holiday Letter Wax Seal, Holly Sprig & Winter Postage Stamp
       const contactPanel = document.querySelector('#contact .contact-panel');
       if (contactPanel) {
         if (!contactPanel.querySelector('.xmas-wax-seal')) {
@@ -1277,7 +1284,7 @@
     },
 
     /* ----------------------------------------------------------------------
-       Upgraded 3-Depth Snowfall Canvas (Soft Snow + Crystalline Stars + Bokeh)
+       Zero-Allocation Pre-Baked Sprite Snowfall + Adaptive Quality Monitor
        ---------------------------------------------------------------------- */
     mountSnowfallCanvas() {
       const canvas = document.createElement('canvas');
@@ -1287,175 +1294,203 @@
       canvas.setAttribute('aria-hidden', 'true');
       document.body.appendChild(canvas);
 
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { alpha: true });
       if (!ctx) return;
 
-      const motionTier = root.getAttribute('data-motion') || 'enhanced';
+      const sprites = createSnowSprites();
       let width = window.innerWidth;
       let height = window.innerHeight;
-      let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       let pointerWind = 0;
-
-      const getCount = () => {
-        if (motionTier === 'lite') return 22;
-        if (width <= 640) return 28;
-        if (width <= 1024) return 44;
-        return 62;
-      };
 
       const resize = () => {
         width = window.innerWidth;
         height = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // 1x CSS pixel buffer keeps soft bokeh snow crisp at 2.25x lower mobile fill-rate
+        canvas.width = width;
+        canvas.height = height;
       };
       resize();
 
-      function makeFlake(randomY = true, temporarySparkle = false) {
+      const getActiveLimit = () => {
+        const isMob = width <= 640;
+        if (this.quality === 'low') return isMob ? 12 : 16;
+        if (this.quality === 'balanced') return isMob ? 16 : 30;
+        return isMob ? 20 : 48;
+      };
+
+      const getFrameIntervalMs = () => {
+        if (this.quality === 'low') return 42;      // ~24 fps gentle snow
+        if (this.quality === 'balanced') return 32; // ~31 fps smooth snow
+        return 22;                                  // ~45 fps silky snow (caps 120Hz waste!)
+      };
+
+      // Fixed pre-allocated object pool (48 base + 14 burst slots = 62 max, zero push/splice GC)
+      const BASE_SLOTS = 48;
+      const BURST_SLOTS = 14;
+      const pool = new Array(BASE_SLOTS + BURST_SLOTS);
+
+      function initFlake(slot, randomY, isBurst) {
         const roll = Math.random();
-        const layer = temporarySparkle ? 2 : roll < 0.44 ? 0 : roll < 0.85 ? 1 : 2;
-        const r = layer === 0 ? 1.0 + Math.random() * 0.8 : layer === 1 ? 2.0 + Math.random() * 1.4 : 3.4 + Math.random() * 2.2;
-        const vy = layer === 0 ? 0.3 + Math.random() * 0.25 : layer === 1 ? 0.54 + Math.random() * 0.42 : 0.78 + Math.random() * 0.54;
-        return {
-          x: Math.random() * width,
-          y: randomY ? Math.random() * height : -14 - Math.random() * 28,
-          r,
-          vy,
-          vx: (Math.random() - 0.5) * 0.32,
-          phase: Math.random() * Math.PI * 2,
-          sway: 0.009 + Math.random() * 0.014,
-          amp: layer === 0 ? 0.24 : layer === 1 ? 0.48 : 0.74,
-          alpha: layer === 0 ? 0.26 + Math.random() * 0.22 : layer === 1 ? 0.5 + Math.random() * 0.28 : 0.38 + Math.random() * 0.28,
-          layer,
-          crystal: layer === 1 && Math.random() < 0.22,
-          warm: temporarySparkle || (layer === 2 && Math.random() < 0.48),
-          rot: Math.random() * Math.PI,
-          vrot: (Math.random() - 0.5) * 0.018,
-          life: temporarySparkle ? 1 : -1,
-        };
+        const layer = isBurst ? 2 : roll < 0.45 ? 0 : roll < 0.86 ? 1 : 2;
+        const size = layer === 0 ? 4 + Math.random() * 2.5 : layer === 1 ? 7.5 + Math.random() * 4 : 13 + Math.random() * 7;
+        const vy = layer === 0 ? 0.34 + Math.random() * 0.22 : layer === 1 ? 0.58 + Math.random() * 0.36 : 0.82 + Math.random() * 0.46;
+        slot.x = Math.random() * width;
+        slot.y = randomY ? Math.random() * height : -14 - Math.random() * 24;
+        slot.size = size;
+        slot.vy = vy;
+        slot.baseVy = vy;
+        slot.vx = (Math.random() - 0.5) * 0.28;
+        slot.phase = Math.random() * Math.PI * 2;
+        slot.sway = 0.01 + Math.random() * 0.012;
+        slot.amp = layer === 0 ? 0.22 : layer === 1 ? 0.44 : 0.68;
+        slot.alpha = layer === 0 ? 0.32 + Math.random() * 0.2 : layer === 1 ? 0.56 + Math.random() * 0.24 : 0.42 + Math.random() * 0.24;
+        slot.layer = layer;
+        slot.crystal = layer === 1 && Math.random() < 0.22;
+        slot.warm = isBurst || (layer === 2 && Math.random() < 0.48);
+        slot.burst = isBurst;
+        slot.life = isBurst ? 0 : -1;
       }
 
-      const flakes = Array.from({ length: getCount() }, () => makeFlake(true, false));
+      for (let i = 0; i < pool.length; i++) {
+        pool[i] = {};
+        initFlake(pool[i], true, i >= BASE_SLOTS);
+      }
 
       this.snowShakeFn = () => {
-        for (const f of flakes) {
-          f.vx += (Math.random() - 0.5) * 4.6;
-          f.vy = -1.7 - Math.random() * 2.3;
+        const limit = getActiveLimit();
+        for (let i = 0; i < limit; i++) {
+          pool[i].vx += (Math.random() - 0.5) * 4.4;
+          pool[i].vy = -1.6 - Math.random() * 2.1;
         }
-        for (let i = 0; i < 16; i++) {
-          const sp = makeFlake(true, true);
-          sp.vx = (Math.random() - 0.5) * 4.2;
-          sp.vy = -1.2 - Math.random() * 2.4;
-          flakes.push(sp);
+        for (let i = BASE_SLOTS; i < pool.length; i++) {
+          initFlake(pool[i], true, true);
+          pool[i].life = 1;
+          pool[i].vx = (Math.random() - 0.5) * 4.0;
+          pool[i].vy = -1.3 - Math.random() * 2.2;
         }
       };
 
-      const onResize = () => resize();
+      let resizeTimer = null;
+      const onResize = () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 120);
+      };
       const onPointerMove = (e) => {
-        pointerWind = (e.clientX / Math.max(1, width) - 0.5) * 0.55;
+        if (this.quality !== 'high') return;
+        pointerWind = (e.clientX / Math.max(1, width) - 0.5) * 0.45;
       };
 
       window.addEventListener('resize', onResize, { passive: true });
-      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+      }
 
-      let lastTs = 0;
+      // Adaptive Frame-Pacing Telemetry (rolling window with 3.5s downgrade hysteresis)
+      let lastRafTs = 0;
+      let lastDrawTs = 0;
+      let sampleSum = 0;
+      let sampleCount = 0;
+      let lastQualityShift = performance.now();
+
       const tick = (ts) => {
-        if (!this.mounted) return;
+        if (!this.mounted || this.quality === 'static') {
+          this.snowRaf = null;
+          return;
+        }
         if (document.hidden) {
           this.snowRaf = null;
           return;
         }
-        const dt = lastTs ? Math.min(2.2, (ts - lastTs) / 16.67) : 1;
-        lastTs = ts;
+
+        // Track real browser frame pacing for adaptive quality
+        if (lastRafTs) {
+          const rafDelta = ts - lastRafTs;
+          if (rafDelta > 2 && rafDelta < 250) {
+            sampleSum += rafDelta;
+            sampleCount += 1;
+            if (sampleCount >= 28) {
+              const avgFrameMs = sampleSum / sampleCount;
+              sampleSum = 0;
+              sampleCount = 0;
+              if (ts - lastQualityShift > 3500) {
+                if (avgFrameMs > 56 && this.quality !== 'static') {
+                  this.setQuality('low');
+                  lastQualityShift = ts;
+                } else if (avgFrameMs > 38 && this.quality === 'balanced') {
+                  this.setQuality('low');
+                  lastQualityShift = ts;
+                } else if (avgFrameMs > 26 && this.quality === 'high') {
+                  this.setQuality('balanced');
+                  lastQualityShift = ts;
+                }
+              }
+            }
+          }
+        }
+        lastRafTs = ts;
+
+        const minInterval = getFrameIntervalMs();
+        if (lastDrawTs && ts - lastDrawTs < minInterval) {
+          this.snowRaf = requestAnimationFrame(tick);
+          return;
+        }
+        const dt = lastDrawTs ? Math.min(2.4, (ts - lastDrawTs) / 16.67) : 1;
+        lastDrawTs = ts;
 
         ctx.clearRect(0, 0, width, height);
         const isNight = root.getAttribute('data-theme') !== 'day';
+        const activeBase = getActiveLimit();
+        const softSp = isNight ? sprites.nightSoft : sprites.daySoft;
+        const warmSp = isNight ? sprites.nightWarm : sprites.dayWarm;
+        const crystalSp = isNight ? sprites.crystalNight : sprites.crystalDay;
 
-        for (let i = flakes.length - 1; i >= 0; i--) {
-          const f = flakes[i];
-          const baseVy = f.layer === 0 ? 0.36 : f.layer === 1 ? 0.68 : 1.02;
-          f.vy += (baseVy - f.vy) * 0.032 * dt;
-          f.vx *= Math.pow(0.975, dt);
+        for (let i = 0; i < pool.length; i++) {
+          if (i >= activeBase && i < BASE_SLOTS) continue;
+          const f = pool[i];
+          if (f.burst && f.life <= 0) continue;
+
+          f.vy += (f.baseVy - f.vy) * 0.035 * dt;
+          f.vx *= Math.pow(0.972, dt);
           f.phase += f.sway * dt;
-          f.rot += f.vrot * dt;
-          f.x += (f.vx + Math.sin(f.phase) * f.amp + pointerWind * (f.layer + 1) * 0.42) * dt;
+          f.x += (f.vx + Math.sin(f.phase) * f.amp + pointerWind * (f.layer + 1) * 0.36) * dt;
           f.y += f.vy * dt;
 
-          if (f.life > 0) {
-            f.life -= 0.006 * dt;
-            if (f.life <= 0) {
-              flakes.splice(i, 1);
+          if (f.burst) {
+            f.life -= 0.007 * dt;
+            if (f.life <= 0 || f.y > height + 18) {
+              f.life = 0;
               continue;
             }
-          }
-
-          if (f.y > height + 16) {
-            if (f.life > 0) {
-              flakes.splice(i, 1);
-              continue;
-            }
+          } else if (f.y > height + 16) {
             f.y = -12;
             f.x = Math.random() * width;
           }
+
           if (f.x < -16) f.x = width + 16;
-          if (f.x > width + 16) f.x = -16;
+          else if (f.x > width + 16) f.x = -16;
 
-          const a = f.life > 0 ? f.alpha * Math.min(1, f.life * 1.4) : f.alpha;
-          const color =
-            f.warm && isNight
-              ? `rgba(248, 214, 140, ${a.toFixed(2)})`
-              : isNight
-                ? `rgba(255, 249, 240, ${a.toFixed(2)})`
-                : f.warm
-                  ? `rgba(202, 146, 68, ${(a * 0.72).toFixed(2)})`
-                  : `rgba(255, 252, 247, ${(a * 0.88).toFixed(2)})`;
-
-          if (f.layer === 2) {
-            const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.1);
-            grad.addColorStop(0, color);
-            grad.addColorStop(1, 'rgba(255, 250, 240, 0)');
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r * 2.1, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (f.crystal) {
-            ctx.save();
-            ctx.translate(f.x, f.y);
-            ctx.rotate(f.rot);
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 0.9;
-            const arm = f.r * 1.65;
-            ctx.beginPath();
-            for (let k = 0; k < 3; k++) {
-              const ang = (k * Math.PI) / 3;
-              ctx.moveTo(-Math.cos(ang) * arm, -Math.sin(ang) * arm);
-              ctx.lineTo(Math.cos(ang) * arm, Math.sin(ang) * arm);
-            }
-            ctx.stroke();
-            ctx.restore();
-          } else {
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
+          ctx.globalAlpha = f.burst ? f.alpha * Math.min(1, f.life * 1.4) : f.alpha;
+          const sp = f.crystal ? crystalSp : f.warm ? warmSp : softSp;
+          const half = f.size * 0.5;
+          ctx.drawImage(sp, f.x - half, f.y - half, f.size, f.size);
         }
+        ctx.globalAlpha = 1;
 
         this.snowRaf = requestAnimationFrame(tick);
       };
 
       const onVisChange = () => {
-        if (!this.mounted) return;
+        if (!this.mounted || this.quality === 'static') return;
         if (!document.hidden && !this.snowRaf) {
-          lastTs = 0;
+          lastRafTs = 0;
+          lastDrawTs = 0;
           this.snowRaf = requestAnimationFrame(tick);
         }
       };
       document.addEventListener('visibilitychange', onVisChange);
 
       this.cleanups.push(() => {
+        clearTimeout(resizeTimer);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('pointermove', onPointerMove);
         document.removeEventListener('visibilitychange', onVisChange);
@@ -1468,16 +1503,22 @@
     setupVisibilityGating() {
       if (!('IntersectionObserver' in window)) return;
       const targets = document.querySelectorAll('[data-xmas-anim="1"]');
-      if (!targets.length) return;
+      const heroSec = document.getElementById('hero');
+      if (!targets.length && !heroSec) return;
       this.animObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+            if (entry.target === heroSec) {
+              this.heroVisible = entry.isIntersecting;
+            } else {
+              entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+            }
           });
         },
-        { rootMargin: '120px 0px' }
+        { rootMargin: '100px 0px' }
       );
       targets.forEach((el) => this.animObserver.observe(el));
+      if (heroSec) this.animObserver.observe(heroSec);
     },
 
     applyChristmasCopy() {
@@ -1522,7 +1563,7 @@
         const onInput = () => {
           plaqueMock.classList.add('is-xmas-sparkle');
           clearTimeout(timer);
-          timer = setTimeout(() => plaqueMock.classList.remove('is-xmas-sparkle'), 420);
+          timer = setTimeout(() => plaqueMock.classList.remove('is-xmas-sparkle'), 400);
         };
         nameInput.addEventListener('input', onInput);
         this.cleanups.push(() => {
@@ -1531,26 +1572,32 @@
         });
       }
 
+      let lastTheme = root.getAttribute('data-theme');
+      let lastLang = root.getAttribute('lang');
+      let garlandTimer = null;
       const obs = new MutationObserver(() => {
-        if (this.mounted) this.applyChristmasCopy();
+        if (!this.mounted) return;
+        const nextTheme = root.getAttribute('data-theme');
+        const nextLang = root.getAttribute('lang');
+        if (nextTheme !== lastTheme || nextLang !== lastLang) {
+          this.applyChristmasCopy();
+          if (nextTheme === 'night' && lastTheme !== 'night') {
+            const garland = document.getElementById('xmas-hero-garland');
+            if (garland) {
+              garland.classList.add('is-shimmering');
+              clearTimeout(garlandTimer);
+              garlandTimer = setTimeout(() => garland.classList.remove('is-shimmering'), 1200);
+            }
+          }
+          lastTheme = nextTheme;
+          lastLang = nextLang;
+        }
       });
       obs.observe(root, { attributes: true, attributeFilter: ['data-theme', 'lang'] });
-      this.cleanups.push(() => obs.disconnect());
-
-      let lastTheme = root.getAttribute('data-theme');
-      const lightObs = new MutationObserver(() => {
-        const nextTheme = root.getAttribute('data-theme');
-        if (nextTheme === 'night' && lastTheme !== 'night') {
-          const garland = document.getElementById('xmas-hero-garland');
-          if (garland) {
-            garland.classList.add('is-shimmering');
-            setTimeout(() => garland.classList.remove('is-shimmering'), 1400);
-          }
-        }
-        lastTheme = nextTheme;
+      this.cleanups.push(() => {
+        obs.disconnect();
+        clearTimeout(garlandTimer);
       });
-      lightObs.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-      this.cleanups.push(() => lightObs.disconnect());
     },
 
     destroy() {
@@ -1570,6 +1617,7 @@
       }
       document.querySelectorAll('[data-xmas-node="1"]').forEach((node) => node.remove());
       root.removeAttribute('data-xmas-effects');
+      root.removeAttribute('data-xmas-quality');
     },
   };
 

@@ -801,7 +801,7 @@ async function serveStatic(req, res, pathname) {
 /* ==========================================================================
    Seasonal Theme Preview Tokens & Zero-Flash Index SSR Injection
    ========================================================================== */
-const CHRISTMAS_ASSET_VER = '4';
+const CHRISTMAS_ASSET_VER = '7';
 
 function signPreviewToken(config) {
   const secret = process.env.ADMIN_PASSWORD || '';
