@@ -50,7 +50,20 @@ const MAX_JSON_BYTES = 2 * 1024 * 1024;
 const POSTS_FILE = path.join(DATA_DIR, 'posts.json');
 const CONTENT_FILE = path.join(DATA_DIR, 'site-content.json');
 const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
-const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music']);
+const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme']);
+const VALID_SEASONS = new Set(['default', 'christmas']);
+
+function sanitizeThemeConfig(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const active = String(src.activeTheme || 'default').trim().toLowerCase();
+  return {
+    activeTheme: VALID_SEASONS.has(active) ? active : 'default',
+    effectsEnabled: src.effectsEnabled !== false,
+    snowfallEnabled: src.snowfallEnabled !== false,
+    introEnabled: src.introEnabled !== false,
+    announcementEnabled: src.announcementEnabled !== false,
+  };
+}
 
 const UPLOAD_MIME_EXT = {
   'image/jpeg': '.jpg',
@@ -103,7 +116,9 @@ const PUBLIC_ROOT_FILES = new Set([
   'index.html',
   'admin.html',
   'styles.css',
+  'christmas.css',
   'script.js',
+  'christmas.js',
   'i18n.js',
   'admin.js',
 ]);
@@ -467,10 +482,12 @@ async function handleContentApi(req, res, urlObj) {
     const next = data && typeof data === 'object' ? { ...data } : {};
 
     if (body.section && ALLOWED_SECTIONS.has(body.section)) {
-      next[body.section] = body.data;
+      next[body.section] = body.section === 'theme' ? sanitizeThemeConfig(body.data) : body.data;
     } else if (body.content && typeof body.content === 'object') {
       for (const key of ALLOWED_SECTIONS) {
-        if (body.content[key] !== undefined) next[key] = body.content[key];
+        if (body.content[key] !== undefined) {
+          next[key] = key === 'theme' ? sanitizeThemeConfig(body.content[key]) : body.content[key];
+        }
       }
     } else {
       return sendJson(res, 400, { ok: false, error: 'Provide a valid section or content payload.' });
@@ -782,6 +799,128 @@ async function serveStatic(req, res, pathname) {
 }
 
 /* ==========================================================================
+   Seasonal Theme Preview Tokens & Zero-Flash Index SSR Injection
+   ========================================================================== */
+const CHRISTMAS_ASSET_VER = '2';
+
+function signPreviewToken(config) {
+  const secret = process.env.ADMIN_PASSWORD || '';
+  const clean = sanitizeThemeConfig(config);
+  const payload = { ...clean, exp: Date.now() + 60 * 60 * 1000 };
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(encoded).digest('base64url');
+  return { token: `${encoded}.${sig}`, expiresAt: payload.exp, config: clean };
+}
+
+function verifyPreviewToken(token) {
+  const secret = process.env.ADMIN_PASSWORD || '';
+  if (!token || !secret || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [encoded, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', secret).update(encoded).digest('base64url');
+  if (!safeCompare(sig, expectedSig)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+    if (!parsed || typeof parsed !== 'object' || Number(parsed.exp) <= Date.now()) return null;
+    return sanitizeThemeConfig(parsed);
+  } catch (_) {
+    return null;
+  }
+}
+
+async function handleThemePreviewApi(req, res, urlObj) {
+  if (req.method === 'GET') {
+    const token = String(urlObj.searchParams.get('token') || '').trim();
+    const cfg = verifyPreviewToken(token);
+    if (!cfg) {
+      return sendJson(res, 401, { ok: false, valid: false, error: 'Liên kết xem trước không hợp lệ hoặc đã hết hạn.' });
+    }
+    return sendJson(res, 200, { ok: true, valid: true, config: cfg });
+  }
+
+  if (req.method === 'POST') {
+    const auth = checkAuth(req);
+    if (!auth.ok) return sendJson(res, auth.status, { ok: false, error: auth.error });
+    const body = await readJsonBody(req);
+    const { token, expiresAt, config } = signPreviewToken(body);
+    return sendJson(res, 200, {
+      ok: true,
+      token,
+      previewUrl: `/?season_preview=${encodeURIComponent(token)}`,
+      expiresAt,
+      config,
+    });
+  }
+
+  return sendJson(res, 405, { ok: false, error: 'Method not allowed.' });
+}
+
+async function serveIndexHtml(req, res, urlObj) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Method Not Allowed');
+    return;
+  }
+
+  const indexPath = path.join(ROOT_DIR, 'index.html');
+  let html = await fsp.readFile(indexPath, 'utf8');
+
+  const { data } = await readJsonFile(CONTENT_FILE, {});
+  const storedTheme = sanitizeThemeConfig(data && data.theme);
+
+  const previewToken = String(urlObj.searchParams.get('season_preview') || '').trim();
+  const previewConfig = previewToken ? verifyPreviewToken(previewToken) : null;
+  const isPreview = Boolean(previewConfig);
+  const effective = previewConfig || storedTheme;
+  const isChristmas = effective.activeTheme === 'christmas';
+
+  // SSR inject data-season so initial paint has zero flash of default/christmas mismatch
+  const seasonPayload = JSON.stringify({
+    ...effective,
+    isPreview,
+  }).replace(/</g, '\\u003c');
+
+  html = html.replace(
+    /<html\b([^>]*)>/i,
+    (match, attrs) => `<html${attrs} data-season="${effective.activeTheme}">`
+  );
+
+  const headInject = [
+    `<script>window.__PEACHY_SEASON__=${seasonPayload};</script>`,
+    isChristmas
+      ? `<link rel="stylesheet" href="./christmas.css?v=${CHRISTMAS_ASSET_VER}" id="peachy-christmas-css" />`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n  ');
+
+  html = html.replace('</head>', `  ${headInject}\n</head>`);
+
+  if (isChristmas) {
+    html = html.replace(
+      /(<script\s+src="\.\/script\.js[^"]*"\s+defer><\/script>)/i,
+      `$1\n  <script src="./christmas.js?v=${CHRISTMAS_ASSET_VER}" id="peachy-christmas-js" defer></script>`
+    );
+  }
+
+  const buf = Buffer.from(html, 'utf8');
+  const headers = getSecurityHeaders({
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Length': buf.length,
+    'Cache-Control': isPreview ? 'no-store' : 'no-cache',
+    ...(isPreview ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
+  });
+
+  res.writeHead(200, headers);
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
+  res.end(buf);
+}
+
+/* ==========================================================================
    Server Boot
    ========================================================================== */
 const server = http.createServer(async (req, res) => {
@@ -803,6 +942,12 @@ const server = http.createServer(async (req, res) => {
     }
     if (pathname === '/api/upload') {
       return await handleUploadApi(req, res, urlObj);
+    }
+    if (pathname === '/api/theme-preview') {
+      return await handleThemePreviewApi(req, res, urlObj);
+    }
+    if (pathname === '/' || pathname === '/index.html') {
+      return await serveIndexHtml(req, res, urlObj);
     }
 
     return await serveStatic(req, res, pathname);

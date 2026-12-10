@@ -69,13 +69,16 @@
   const heroCaption = document.getElementById('hero-mode-caption');
   const drawerThemeToggle = document.getElementById('drawer-theme-toggle');
 
-  function applyTheme(theme) {
+  function applyTheme(theme, persist = true) {
     const isNight = theme === 'night';
     const d = getDict();
     root.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem('peachy-theme', theme);
-    } catch (_) {}
+    root.setAttribute('data-lighting', isNight ? 'night' : 'daylight');
+    if (persist) {
+      try {
+        localStorage.setItem('peachy-theme', theme);
+      } catch (_) {}
+    }
 
     if (headerToggle) headerToggle.setAttribute('aria-checked', String(isNight));
     if (headerIcon) headerIcon.textContent = isNight ? '🌙' : '☀️';
@@ -91,7 +94,17 @@
         ? `<span>${isNight ? d.theme.drawerToDay : d.theme.drawerToNight}</span>`
         : (isNight ? '<span>Switch to Daylight</span>' : '<span>Switch to Night Glow</span>');
     }
+    if (window.PeachyChristmas && window.PeachyChristmas.mounted) {
+      window.PeachyChristmas.applyChristmasCopy();
+    }
   }
+
+  window.__setPeachyLighting = (theme, persist = true) => {
+    const next = theme === 'day' ? 'day' : 'night';
+    triggerThemeRipple(null, next);
+    triggerLanternIgnition();
+    applyTheme(next, persist);
+  };
 
   const themeRippleEl = document.getElementById('theme-ripple');
   function triggerThemeRipple(ev, nextTheme) {
@@ -132,10 +145,23 @@
     applyTheme(next);
   }
 
+  const previewLightingParam = (() => {
+    try {
+      const p = new URLSearchParams(window.location.search).get('lighting');
+      return p === 'day' || p === 'night' ? p : null;
+    } catch (_) {
+      return null;
+    }
+  })();
+
   const savedTheme = (() => {
     try { return localStorage.getItem('peachy-theme'); } catch (_) { return null; }
   })();
-  applyTheme(savedTheme === 'day' ? 'day' : 'night');
+  if (previewLightingParam) {
+    applyTheme(previewLightingParam, false);
+  } else {
+    applyTheme(savedTheme === 'day' ? 'day' : 'night', true);
+  }
 
   [headerToggle, heroLightToggle, drawerThemeToggle].forEach((btn) => {
     if (btn) btn.addEventListener('click', toggleTheme);
@@ -2323,6 +2349,10 @@
       window.__applyCmsContent();
     }
 
+    if (window.PeachyChristmas && window.PeachyChristmas.mounted) {
+      window.PeachyChristmas.applyChristmasCopy();
+    }
+
     if (typeof window.ScrollTrigger !== 'undefined') {
       ScrollTrigger.refresh();
     }
@@ -3228,6 +3258,11 @@
       if (typeof window.__applyMusicConfig === 'function') {
         window.__applyMusicConfig(cmsData.music || null);
       }
+
+      // 7. Seasonal Theme Synchronization (non-preview public state)
+      if (typeof window.__syncSeasonalTheme === 'function') {
+        window.__syncSeasonalTheme(cmsData.theme || null);
+      }
     }
 
     window.__applyCmsContent = applyCmsContent;
@@ -3987,12 +4022,142 @@
     };
   }
 
+  /* ------------------------------------------------------------------------
+     12. Seasonal Theme Coordinator (Zero-Bloat Dynamic Loader & Cleanup)
+     ------------------------------------------------------------------------ */
+  function initSeasonalThemeManager() {
+    let activeKey = '';
+    let isLockedPreview = Boolean(window.__PEACHY_SEASON__ && window.__PEACHY_SEASON__.isPreview);
+
+    function normalizeSeason(raw) {
+      const src = raw && typeof raw === 'object' ? raw : {};
+      const active = String(src.activeTheme || 'default').trim().toLowerCase();
+      return {
+        activeTheme: active === 'christmas' ? 'christmas' : 'default',
+        effectsEnabled: src.effectsEnabled !== false,
+        snowfallEnabled: src.snowfallEnabled !== false,
+        introEnabled: src.introEnabled !== false,
+        announcementEnabled: src.announcementEnabled !== false,
+        isPreview: Boolean(src.isPreview),
+      };
+    }
+
+    function ensureChristmasCss() {
+      if (document.getElementById('peachy-christmas-css')) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = './christmas.css?v=2';
+      link.id = 'peachy-christmas-css';
+      document.head.appendChild(link);
+    }
+
+    function ensureChristmasJs(onReady) {
+      if (window.PeachyChristmas) {
+        onReady();
+        return;
+      }
+      const existing = document.getElementById('peachy-christmas-js');
+      if (existing) {
+        existing.addEventListener('load', onReady, { once: true });
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = './christmas.js?v=2';
+      script.id = 'peachy-christmas-js';
+      script.defer = true;
+      script.addEventListener('load', onReady, { once: true });
+      document.body.appendChild(script);
+    }
+
+    function deactivateChristmas() {
+      const wasActive =
+        root.getAttribute('data-season') === 'christmas' ||
+        Boolean(window.PeachyChristmas && window.PeachyChristmas.mounted) ||
+        Boolean(document.getElementById('peachy-christmas-css'));
+      if (window.PeachyChristmas && typeof window.PeachyChristmas.destroy === 'function') {
+        window.PeachyChristmas.destroy();
+      }
+      const css = document.getElementById('peachy-christmas-css');
+      if (css) css.remove();
+      root.setAttribute('data-season', 'default');
+      window.__PEACHY_SEASON__ = { activeTheme: 'default', isPreview: false };
+      if (wasActive) {
+        applyLanguage(currentLang);
+        applyTheme(root.getAttribute('data-theme') || 'night', false);
+      }
+    }
+
+    function applySeason(rawCfg) {
+      const cfg = normalizeSeason(rawCfg);
+      const nextKey = JSON.stringify(cfg);
+      if (nextKey === activeKey) return;
+      activeKey = nextKey;
+
+      if (cfg.activeTheme === 'christmas') {
+        window.__PEACHY_SEASON__ = cfg;
+        root.setAttribute('data-season', 'christmas');
+        ensureChristmasCss();
+        ensureChristmasJs(() => {
+          if (window.PeachyChristmas && window.__PEACHY_SEASON__ && window.__PEACHY_SEASON__.activeTheme === 'christmas') {
+            window.PeachyChristmas.mount(window.__PEACHY_SEASON__);
+          }
+        });
+      } else {
+        deactivateChristmas();
+      }
+    }
+
+    window.__syncSeasonalTheme = function syncSeasonalTheme(rawCfg) {
+      if (isLockedPreview) return;
+      applySeason(rawCfg);
+    };
+
+    // 1. Honor SSR-injected config from VPS server.js first
+    if (window.__PEACHY_SEASON__ && typeof window.__PEACHY_SEASON__ === 'object') {
+      const bootCfg = normalizeSeason(window.__PEACHY_SEASON__);
+      if (bootCfg.isPreview) isLockedPreview = true;
+      if (bootCfg.activeTheme === 'christmas') {
+        applySeason(bootCfg);
+      } else {
+        root.setAttribute('data-season', 'default');
+      }
+      return;
+    }
+
+    // 2. Fallback for static / Vercel hosting: check signed preview token or local demo preview
+    const params = new URLSearchParams(window.location.search);
+    const previewToken = params.get('season_preview');
+    if (previewToken) {
+      fetch(`/api/theme-preview?token=${encodeURIComponent(previewToken)}`, { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && data.ok && data.valid && data.config) {
+            isLockedPreview = true;
+            applySeason({ ...data.config, isPreview: true });
+          }
+        })
+        .catch(() => {});
+      return;
+    }
+
+    if (params.get('local_season_preview') === '1') {
+      try {
+        const raw = sessionStorage.getItem('peachy-local-season-preview');
+        if (raw) {
+          isLockedPreview = true;
+          applySeason({ ...JSON.parse(raw), isPreview: true });
+        }
+      } catch (_) {}
+    }
+  }
+
   function initMotion() {
     if (typeof window.gsap !== 'undefined') {
       gsap.registerPlugin(ScrollTrigger);
     }
 
     applyLanguage(currentLang);
+    initSeasonalThemeManager();
     initAmbientMusic();
     initStudioJournal();
     initCmsContent();

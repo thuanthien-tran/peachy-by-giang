@@ -872,6 +872,166 @@
       border: 0;
     }
 
+    /* Seasonal Theme Manager */
+    .theme-banner-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      padding: 0.85rem 1.05rem;
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      margin-bottom: 1.15rem;
+    }
+    .theme-banner-bar.is-christmas {
+      border-color: rgba(216, 183, 120, 0.48);
+      background: linear-gradient(135deg, rgba(16, 37, 31, 0.78), rgba(110, 35, 53, 0.34));
+    }
+    .theme-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid rgba(110, 217, 155, 0.38);
+      background: rgba(110, 217, 155, 0.12);
+      color: var(--ok);
+    }
+    .theme-status-pill.is-christmas {
+      border-color: rgba(245, 200, 120, 0.55);
+      background: rgba(245, 200, 120, 0.16);
+      color: #F5C878;
+    }
+    .theme-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+    .theme-option-card {
+      border-radius: 1.25rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .theme-option-card.is-published {
+      border-color: rgba(244, 185, 90, 0.62);
+      box-shadow: 0 14px 36px -16px rgba(244, 185, 90, 0.24);
+    }
+    .theme-preview-stage {
+      position: relative;
+      height: 152px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .theme-preview-default {
+      background:
+        radial-gradient(circle at 78% 24%, rgba(244, 185, 90, 0.34), transparent 44%),
+        radial-gradient(circle at 18% 82%, rgba(77, 121, 184, 0.28), transparent 48%),
+        linear-gradient(140deg, #0B0F1A 0%, #151D31 60%, #241F27 100%);
+    }
+    .theme-preview-christmas {
+      background:
+        radial-gradient(circle at 75% 22%, rgba(245, 200, 120, 0.38), transparent 40%),
+        radial-gradient(circle at 22% 85%, rgba(166, 47, 60, 0.34), transparent 48%),
+        linear-gradient(145deg, #0D1E19 0%, #17342B 55%, #2B1820 100%);
+    }
+    .theme-swatch-strip {
+      display: inline-flex;
+      gap: 0.35rem;
+      align-items: center;
+      padding: 0.26rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(7, 10, 19, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      width: fit-content;
+    }
+    .theme-swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .theme-preview-caption {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      color: #FFF9F1;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .theme-preview-caption em {
+      font-style: italic;
+      color: #F5C878;
+    }
+    .theme-card-body {
+      padding: 1.05rem 1.15rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex: 1;
+    }
+    .theme-card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .theme-card-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .theme-card-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.55;
+      flex: 1;
+    }
+    .theme-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    .theme-toggle-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 0.9rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+    }
+    .theme-toggle-item input {
+      width: auto;
+      margin-top: 0.2rem;
+      accent-color: var(--accent);
+    }
+    .theme-toggle-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+    }
+    .theme-toggle-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 0.14rem;
+    }
+
     .empty-note {
       color: var(--muted);
       font-size: 0.84rem;
@@ -882,7 +1042,7 @@
     }
 
     @media (max-width: 840px) {
-      .grid-2, .grid-creations, .field-row { grid-template-columns: 1fr; }
+      .grid-2, .grid-creations, .field-row, .theme-cards-grid, .theme-toggle-grid { grid-template-columns: 1fr; }
       .card { padding: 1.1rem; }
     }
   </style>
@@ -959,6 +1119,7 @@
         <button type="button" class="cms-tab" data-tab="faq" role="tab" aria-selected="false">FAQ (08)</button>
         <button type="button" class="cms-tab" data-tab="maker" role="tab" aria-selected="false">Giang &amp; Studio (05–06)</button>
         <button type="button" class="cms-tab" data-tab="music" role="tab" aria-selected="false">Nhạc nền ♪</button>
+        <button type="button" class="cms-tab" data-tab="appearance" role="tab" aria-selected="false">Giao diện ✦</button>
         <button type="button" class="cms-tab" data-tab="inbox" role="tab" aria-selected="false">Hộp thư <span class="inbox-badge is-hidden" id="inbox-badge">0</span></button>
       </nav>
 
@@ -1376,6 +1537,117 @@
         </div>
       </section>
 
+      <!-- TAB 8: APPEARANCE & SEASONAL THEME MANAGEMENT -->
+      <section class="tab-panel is-hidden" id="tab-appearance">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.85rem; flex-wrap:wrap; margin-bottom:0.9rem;">
+            <div>
+              <p class="kicker">APPEARANCE · SEASONAL THEMES</p>
+              <h2 class="card-title" style="margin-bottom:0.2rem;">Quản lý giao diện theo mùa</h2>
+              <p style="font-size:0.84rem; color:var(--muted);">Xem trước riêng tư giao diện Giáng sinh trước khi công khai, hoặc bật/tắt tức thì mà không cần deploy lại code.</p>
+            </div>
+          </div>
+
+          <div class="theme-banner-bar" id="th-published-banner">
+            <div>
+              <div style="font-size:0.74rem; color:var(--muted); margin-bottom:0.2rem;">TRẠNG THÁI ĐANG XUẤT BẢN CÔNG KHAI</div>
+              <strong id="th-published-label" style="font-size:0.96rem;">Giao diện Mặc định — Peachy Tiny Studio</strong>
+            </div>
+            <span class="theme-status-pill" id="th-published-pill">● DEFAULT ACTIVE</span>
+          </div>
+
+          <div class="theme-cards-grid">
+            <!-- Card 1: Default Theme -->
+            <article class="theme-option-card is-published" id="th-card-default">
+              <div class="theme-preview-stage theme-preview-default">
+                <div class="theme-swatch-strip" aria-hidden="true">
+                  <span class="theme-swatch-dot" style="background:#0B0F1A;"></span>
+                  <span class="theme-swatch-dot" style="background:#FAF5EE;"></span>
+                  <span class="theme-swatch-dot" style="background:#D9825B;"></span>
+                  <span class="theme-swatch-dot" style="background:#F4B95A;"></span>
+                </div>
+                <div class="theme-preview-caption">Peachy <em>Original</em></div>
+              </div>
+              <div class="theme-card-body">
+                <div class="theme-card-title-row">
+                  <span class="theme-card-name">Default Theme</span>
+                  <span class="inbox-pill is-done" id="th-badge-default">Đang xuất bản</span>
+                </div>
+                <p class="theme-card-desc">Giao diện gốc đặc trưng của Peachy By Giang với chế độ Daylight Cottage &amp; Night Glow, không tải tài nguyên Giáng sinh.</p>
+                <div class="btn-row">
+                  <button type="button" class="btn-primary" id="th-activate-default">Kích hoạt Mặc định</button>
+                  <button type="button" class="btn-ghost" id="th-preview-default">Xem trước</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2: Christmas Wonderland -->
+            <article class="theme-option-card" id="th-card-christmas">
+              <div class="theme-preview-stage theme-preview-christmas">
+                <div class="theme-swatch-strip" aria-hidden="true">
+                  <span class="theme-swatch-dot" style="background:#10251F;"></span>
+                  <span class="theme-swatch-dot" style="background:#234638;"></span>
+                  <span class="theme-swatch-dot" style="background:#A62F3C;"></span>
+                  <span class="theme-swatch-dot" style="background:#D8B778;"></span>
+                  <span class="theme-swatch-dot" style="background:#FAF5EE;"></span>
+                </div>
+                <div class="theme-preview-caption">Christmas <em>Wonderland</em> ✦</div>
+              </div>
+              <div class="theme-card-body">
+                <div class="theme-card-title-row">
+                  <span class="theme-card-name">Christmas Wonderland</span>
+                  <span class="inbox-pill is-hidden" id="th-badge-christmas">Đang xuất bản</span>
+                </div>
+                <p class="theme-card-desc">Thế giới Giáng sinh thu nhỏ thủ công — khung cửa sổ tuyết tương tác, đèn dây vàng ấm, tuyết rơi 3 lớp chiều sâu, con dấu sáp &amp; hỗ trợ cả Christmas Daylight / Night Glow.</p>
+                <div class="btn-row">
+                  <button type="button" class="btn-primary" id="th-activate-christmas">Xuất bản Giáng sinh ✦</button>
+                  <button type="button" class="btn-ghost" id="th-preview-xmas-night">Xem trước (Night)</button>
+                  <button type="button" class="btn-ghost" id="th-preview-xmas-day">Xem trước (Day)</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="sub-block" style="margin-top:0.25rem;">
+            <p class="kicker">TÙY CHỈNH HIỆU ỨNG CHRISTMAS WONDERLAND</p>
+            <div class="theme-toggle-grid">
+              <label class="theme-toggle-item">
+                <input type="checkbox" id="th-effects" checked />
+                <span>
+                  <span class="theme-toggle-title">Trang trí &amp; Ánh sáng Giáng sinh</span>
+                  <span class="theme-toggle-sub">Đèn dây fairy lights, cành thông, quả châu đung đưa, con dấu sáp &amp; viền vàng Champagne.</span>
+                </span>
+              </label>
+              <label class="theme-toggle-item">
+                <input type="checkbox" id="th-snow" checked />
+                <span>
+                  <span class="theme-toggle-title">Tuyết rơi 3 lớp chiều sâu (Snowfall)</span>
+                  <span class="theme-toggle-sub">Canvas 1-RAF tối ưu, tự giảm mật độ trên mobile và tự tắt khi bật Reduced Motion.</span>
+                </span>
+              </label>
+              <label class="theme-toggle-item">
+                <input type="checkbox" id="th-intro" checked />
+                <span>
+                  <span class="theme-toggle-title">Intro Quả cầu tuyết (Christmas Intro)</span>
+                  <span class="theme-toggle-sub">Mở màn ngắn ~1.8s có thể bấm Skip tức thì, chỉ chạy 1 lần trong phiên.</span>
+                </span>
+              </label>
+              <label class="theme-toggle-item">
+                <input type="checkbox" id="th-announcement" checked />
+                <span>
+                  <span class="theme-toggle-title">Dải lời chúc Giáng sinh tinh tế</span>
+                  <span class="theme-toggle-sub">Thông điệp thủ công mùa lễ hội nhẹ nhàng ở Hero &amp; Footer (không tạo sale giả).</span>
+                </span>
+              </label>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" id="th-save-options">Lưu tùy chọn hiệu ứng</button>
+            </div>
+            <p class="status-msg" id="th-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB 6: CUSTOMER INBOX (CONTACT & CUSTOM INQUIRIES) -->
       <section class="tab-panel is-hidden" id="tab-inbox">
         <div class="card">
@@ -1408,6 +1680,6 @@
     </main>
   </div>
 
-  <script type="module" src="./admin.js?v=10"></script>
+  <script type="module" src="./admin.js?v=11"></script>
 </body>
 </html>

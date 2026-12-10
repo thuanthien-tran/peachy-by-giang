@@ -2,7 +2,20 @@ import crypto from 'node:crypto';
 import { list, put } from '@vercel/blob';
 
 const CONTENT_PATH = 'cms/site-content.json';
-const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music']);
+const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme']);
+const VALID_SEASONS = new Set(['default', 'christmas']);
+
+function sanitizeThemeConfig(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const active = String(src.activeTheme || 'default').trim().toLowerCase();
+  return {
+    activeTheme: VALID_SEASONS.has(active) ? active : 'default',
+    effectsEnabled: src.effectsEnabled !== false,
+    snowfallEnabled: src.snowfallEnabled !== false,
+    introEnabled: src.introEnabled !== false,
+    announcementEnabled: src.announcementEnabled !== false,
+  };
+}
 
 function safeCompare(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !b.length) return false;
@@ -79,11 +92,11 @@ export default async function handler(req, res) {
       const next = { ...content };
 
       if (body.section && ALLOWED_SECTIONS.has(body.section)) {
-        next[body.section] = body.data;
+        next[body.section] = body.section === 'theme' ? sanitizeThemeConfig(body.data) : body.data;
       } else if (body.content && typeof body.content === 'object') {
         for (const key of ALLOWED_SECTIONS) {
           if (body.content[key] !== undefined) {
-            next[key] = body.content[key];
+            next[key] = key === 'theme' ? sanitizeThemeConfig(body.content[key]) : body.content[key];
           }
         }
       } else {
