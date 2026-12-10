@@ -822,6 +822,56 @@
     }
     .angle-row img, .angle-row video { width: 58px; height: 48px; border-radius: 0.45rem; object-fit: cover; background: #070A13; }
 
+    /* Background Music Studio Library */
+    .music-track-card {
+      padding: 0.85rem 0.95rem;
+      border-radius: 0.95rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .music-track-card.is-active {
+      border-color: rgba(244, 185, 90, 0.58);
+      background: rgba(244, 185, 90, 0.08);
+    }
+    .music-track-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .music-track-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .music-track-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.12rem;
+    }
+    .music-audio-preview {
+      width: 100%;
+      height: 36px;
+      border-radius: 999px;
+      accent-color: var(--accent);
+    }
+    .music-vol-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .music-vol-row input[type="range"] {
+      flex: 1;
+      padding: 0;
+      accent-color: var(--accent);
+      background: transparent;
+      border: 0;
+    }
+
     .empty-note {
       color: var(--muted);
       font-size: 0.84rem;
@@ -908,6 +958,7 @@
         <button type="button" class="cms-tab" data-tab="next" role="tab" aria-selected="false">Sắp ra mắt (07)</button>
         <button type="button" class="cms-tab" data-tab="faq" role="tab" aria-selected="false">FAQ (08)</button>
         <button type="button" class="cms-tab" data-tab="maker" role="tab" aria-selected="false">Giang &amp; Studio (05–06)</button>
+        <button type="button" class="cms-tab" data-tab="music" role="tab" aria-selected="false">Nhạc nền ♪</button>
         <button type="button" class="cms-tab" data-tab="inbox" role="tab" aria-selected="false">Hộp thư <span class="inbox-badge is-hidden" id="inbox-badge">0</span></button>
       </nav>
 
@@ -1237,6 +1288,94 @@
         </div>
       </section>
 
+      <!-- TAB 7: BACKGROUND MUSIC LIBRARY & PLAYBACK SETTINGS -->
+      <section class="tab-panel is-hidden" id="tab-music">
+        <div class="grid-2">
+          <div class="card">
+            <p class="kicker">AMBIENT SOUNDTRACK · SELF-SERVICE</p>
+            <h2 class="card-title">Thêm nhạc nền &amp; Cài đặt phát</h2>
+
+            <div class="field">
+              <label>Tải file nhạc từ máy (.mp3, .m4a, .ogg, .wav)</label>
+              <label class="dropzone" for="mu-file" id="mu-dropzone" style="padding:1rem;">
+                <span id="mu-file-label">Chọn hoặc kéo thả file nhạc vào đây (nên &le; 15 MB để khách tải nhanh)</span>
+                <input type="file" id="mu-file" accept=".mp3,.m4a,.ogg,.wav,.aac,audio/*" />
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="mu-url">Hoặc dán link nhạc trực tiếp (URL .mp3 / .m4a)</label>
+              <input type="url" id="mu-url" placeholder="https://... hoặc để trống nếu vừa chọn file ở trên" />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="mu-title">Tên bài hát hiển thị</label>
+                <input type="text" id="mu-title" maxlength="80" placeholder="Ví dụ: Warm Clay Morning" />
+              </div>
+              <div class="field">
+                <label for="mu-subtitle">Nghệ sĩ / Mood (tuỳ chọn)</label>
+                <input type="text" id="mu-subtitle" maxlength="80" placeholder="Ví dụ: Acoustic Guitar · 3:12" />
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-bottom: 1rem;">
+              <button type="button" class="btn-ghost" id="mu-add-btn">+ Thêm bài vào thư viện</button>
+            </div>
+            <p class="status-msg" id="mu-upload-status" role="status" style="margin-top:0; margin-bottom:1rem;"></p>
+
+            <div class="sub-block">
+              <p class="kicker">CHẾ ĐỘ PHÁT TRÊN TRANG CHỦ</p>
+              <div class="check-row" style="margin-bottom: 0.9rem;">
+                <label><input type="checkbox" id="mu-enabled" checked /> Bật trình phát nhạc nền trên Landing Page</label>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="mu-autoplay">Cách bắt đầu phát</label>
+                  <select id="mu-autoplay">
+                    <option value="first-touch">Tự phát êm sau cú chạm/click đầu tiên của khách (Khuyên dùng)</option>
+                    <option value="manual">Chỉ phát khi khách tự bấm nút ♪ Nhạc nền</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="mu-playmode">Chế độ playlist</label>
+                  <select id="mu-playmode">
+                    <option value="playlist">Phát lần lượt xoay vòng cả thư viện</option>
+                    <option value="single">Chỉ lặp lại 1 bài đang chọn làm chủ đạo</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field" style="margin-bottom:0;">
+                <label for="mu-volume">Âm lượng mặc định dịu nhẹ (<span id="mu-volume-val">25%</span>)</label>
+                <div class="music-vol-row">
+                  <span style="font-size:0.75rem; color:var(--muted);">5%</span>
+                  <input type="range" id="mu-volume" min="5" max="80" step="1" value="25" />
+                  <span style="font-size:0.75rem; color:var(--muted);">80%</span>
+                </div>
+                <p style="font-size:0.75rem; color:var(--muted); margin-top:0.35rem;">Gợi ý: 20% – 30% là vừa đủ êm ấm, tự động hạ nhỏ khi khách mở video có tiếng (Rồng / Mèo / Nhật ký).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+              <div>
+                <p class="kicker">STUDIO SOUNDTRACK LIBRARY</p>
+                <h2 class="card-title" style="margin-bottom:0;">Danh sách nhạc đã chọn</h2>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn-primary" id="mu-save-btn">Lưu cấu hình nhạc ♪</button>
+                <button type="button" class="btn-sm is-danger" id="mu-reset-btn">Xóa hết</button>
+              </div>
+            </div>
+            <p class="status-msg" id="mu-status" role="status" style="margin-top:0; margin-bottom:0.85rem;"></p>
+            <div class="list-stack" id="mu-track-list"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB 6: CUSTOMER INBOX (CONTACT & CUSTOM INQUIRIES) -->
       <section class="tab-panel is-hidden" id="tab-inbox">
         <div class="card">
@@ -1269,6 +1408,6 @@
     </main>
   </div>
 
-  <script type="module" src="./admin.js?v=9"></script>
+  <script type="module" src="./admin.js?v=10"></script>
 </body>
 </html>

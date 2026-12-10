@@ -50,7 +50,7 @@ const MAX_JSON_BYTES = 2 * 1024 * 1024;
 const POSTS_FILE = path.join(DATA_DIR, 'posts.json');
 const CONTENT_FILE = path.join(DATA_DIR, 'site-content.json');
 const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
-const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio']);
+const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music']);
 
 const UPLOAD_MIME_EXT = {
   'image/jpeg': '.jpg',
@@ -61,7 +61,19 @@ const UPLOAD_MIME_EXT = {
   'video/mp4': '.mp4',
   'video/quicktime': '.mov',
   'video/webm': '.webm',
+  'audio/mpeg': '.mp3',
+  'audio/mp3': '.mp3',
+  'audio/mp4': '.m4a',
+  'audio/x-m4a': '.m4a',
+  'audio/aac': '.aac',
+  'audio/ogg': '.ogg',
+  'audio/wav': '.wav',
+  'audio/wave': '.wav',
+  'audio/x-wav': '.wav',
+  'audio/webm': '.webm',
 };
+
+const AUDIO_FALLBACK_EXT = new Set(['.mp3', '.m4a', '.aac', '.ogg', '.wav']);
 
 const STATIC_MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -78,6 +90,11 @@ const STATIC_MIME = {
   '.mp4': 'video/mp4',
   '.mov': 'video/quicktime',
   '.webm': 'video/webm',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.aac': 'audio/aac',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
 };
@@ -584,11 +601,15 @@ async function handleUploadApi(req, res, urlObj) {
   if (!auth.ok) return sendJson(res, auth.status, { ok: false, error: auth.error });
 
   const mime = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
-  const extFromMime = UPLOAD_MIME_EXT[mime];
+  const requestedExt = path.extname(String(urlObj.searchParams.get('filename') || '')).toLowerCase();
+  let extFromMime = UPLOAD_MIME_EXT[mime];
+  if (!extFromMime && (mime === 'application/octet-stream' || !mime) && AUDIO_FALLBACK_EXT.has(requestedExt)) {
+    extFromMime = requestedExt;
+  }
   if (!extFromMime) {
     return sendJson(res, 400, {
       ok: false,
-      error: `Định dạng tệp không được hỗ trợ (${mime || 'unknown'}). Chỉ hỗ trợ JPG, PNG, WebP, GIF, MP4, MOV, WebM.`,
+      error: `Định dạng tệp không được hỗ trợ (${mime || 'unknown'}). Chỉ hỗ trợ JPG, PNG, WebP, GIF, MP4, MOV, WebM, MP3, M4A, AAC, OGG, WAV.`,
     });
   }
 

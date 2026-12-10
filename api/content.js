@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { list, put } from '@vercel/blob';
 
 const CONTENT_PATH = 'cms/site-content.json';
-const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio']);
+const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music']);
 
 function safeCompare(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !b.length) return false;

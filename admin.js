@@ -204,6 +204,18 @@ let makerPhotoUrl = DEFAULT_MAKER.photoUrl;
 let makerPhotoFile = null;
 let studioPhotosList = structuredClone(DEFAULT_STUDIO_PHOTOS);
 
+// Background Music state
+const DEFAULT_MUSIC_CONFIG = {
+  enabled: true,
+  autoplayMode: 'first-touch',
+  playMode: 'playlist',
+  defaultVolume: 25,
+  activeTrackId: '',
+  tracks: [],
+};
+let musicConfig = structuredClone(DEFAULT_MUSIC_CONFIG);
+let muSelectedFile = null;
+
 // Journal form state
 let jSelectedFile = null;
 let jPreviewUrl = null;
@@ -1189,6 +1201,7 @@ async function hydrateAllTabs() {
   renderFaqEditor();
   renderMakerEditor();
   renderStudioEditor();
+  renderMusicEditor();
   await loadInquiries();
 }
 
@@ -1274,6 +1287,273 @@ if ($('s-reset-btn')) {
     await resetCmsSection('studio');
     renderStudioEditor();
     setStatus($('s-status'), 'Đã khôi phục 3 ảnh mặc định.');
+  });
+}
+
+/* ==========================================================================
+   TAB 7: BACKGROUND MUSIC LIBRARY & PLAYBACK SETTINGS
+   ========================================================================== */
+function normalizeMusicConfig(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const tracks = Array.isArray(src.tracks)
+    ? src.tracks
+        .filter((t) => t && typeof t === 'object' && String(t.url || '').trim())
+        .map((t, i) => ({
+          id: String(t.id || `trk_${i + 1}`),
+          title: String(t.title || `Track ${i + 1}`).trim().slice(0, 80),
+          subtitle: String(t.subtitle || '').trim().slice(0, 80),
+          url: String(t.url || '').trim(),
+        }))
+    : [];
+  const activeExists = tracks.some((t) => t.id === src.activeTrackId);
+  const vol = Number(src.defaultVolume);
+  return {
+    enabled: src.enabled !== false,
+    autoplayMode: src.autoplayMode === 'manual' ? 'manual' : 'first-touch',
+    playMode: src.playMode === 'single' ? 'single' : 'playlist',
+    defaultVolume: Number.isFinite(vol) ? Math.min(80, Math.max(5, Math.round(vol))) : 25,
+    activeTrackId: activeExists ? String(src.activeTrackId) : (tracks[0] ? tracks[0].id : ''),
+    tracks,
+  };
+}
+
+function collectMusicFormSettings() {
+  if ($('mu-enabled')) musicConfig.enabled = $('mu-enabled').checked;
+  if ($('mu-autoplay')) musicConfig.autoplayMode = $('mu-autoplay').value === 'manual' ? 'manual' : 'first-touch';
+  if ($('mu-playmode')) musicConfig.playMode = $('mu-playmode').value === 'single' ? 'single' : 'playlist';
+  if ($('mu-volume')) {
+    const v = Number($('mu-volume').value);
+    musicConfig.defaultVolume = Number.isFinite(v) ? Math.min(80, Math.max(5, Math.round(v))) : 25;
+  }
+}
+
+function renderMusicEditor() {
+  musicConfig = normalizeMusicConfig(cmsContent.music);
+  if ($('mu-enabled')) $('mu-enabled').checked = musicConfig.enabled;
+  if ($('mu-autoplay')) $('mu-autoplay').value = musicConfig.autoplayMode;
+  if ($('mu-playmode')) $('mu-playmode').value = musicConfig.playMode;
+  if ($('mu-volume')) $('mu-volume').value = String(musicConfig.defaultVolume);
+  if ($('mu-volume-val')) $('mu-volume-val').textContent = `${musicConfig.defaultVolume}%`;
+  renderMusicTrackList();
+}
+
+function renderMusicTrackList() {
+  const wrap = $('mu-track-list');
+  if (!wrap) return;
+  if (!musicConfig.tracks.length) {
+    wrap.innerHTML = `<div class="empty-note">Chưa có bản nhạc nào. Giang hãy chọn file nhạc (.mp3, .m4a...) hoặc dán link ở cột bên trái để thêm nhạc nền cho trang chủ nhé!</div>`;
+    return;
+  }
+
+  wrap.innerHTML = '';
+  musicConfig.tracks.forEach((trk, idx) => {
+    const isActive = trk.id === musicConfig.activeTrackId || (!musicConfig.activeTrackId && idx === 0);
+    const card = document.createElement('div');
+    card.className = `music-track-card${isActive ? ' is-active' : ''}`;
+    card.innerHTML = `
+      <div class="music-track-head">
+        <div style="flex:1; min-width:180px;">
+          <div class="music-track-title">${escapeHtml(trk.title || 'Untitled Track')}</div>
+          ${trk.subtitle ? `<div class="music-track-sub">${escapeHtml(trk.subtitle)}</div>` : ''}
+        </div>
+        <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+          <button type="button" class="btn-sm${isActive ? ' is-on' : ''}" data-mu-active="${idx}">${isActive ? '★ Bài chính' : 'Chọn làm bài chính'}</button>
+          ${musicConfig.tracks.length > 1 ? `<button type="button" class="btn-sm" data-mu-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="Đưa lên">↑</button>` : ''}
+          ${musicConfig.tracks.length > 1 ? `<button type="button" class="btn-sm" data-mu-down="${idx}" ${idx === musicConfig.tracks.length - 1 ? 'disabled' : ''} title="Đưa xuống">↓</button>` : ''}
+          <button type="button" class="btn-sm is-danger" data-mu-del="${idx}">Xóa</button>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field" style="margin-bottom:0;"><label>Tên bài hiển thị</label><input type="text" maxlength="80" data-mu-title="${idx}" value="${escapeHtml(trk.title || '')}" /></div>
+        <div class="field" style="margin-bottom:0;"><label>Nghệ sĩ / Mood</label><input type="text" maxlength="80" data-mu-sub="${idx}" value="${escapeHtml(trk.subtitle || '')}" /></div>
+      </div>
+      <audio class="music-audio-preview" controls preload="metadata" src="${escapeHtml(trk.url)}"></audio>
+    `;
+
+    card.querySelector(`[data-mu-title="${idx}"]`).addEventListener('input', (e) => {
+      trk.title = e.target.value;
+    });
+    card.querySelector(`[data-mu-sub="${idx}"]`).addEventListener('input', (e) => {
+      trk.subtitle = e.target.value;
+    });
+    card.querySelector(`[data-mu-active="${idx}"]`).addEventListener('click', () => {
+      musicConfig.activeTrackId = trk.id;
+      renderMusicTrackList();
+      setStatus($('mu-status'), `Đã chọn "${trk.title || 'bài hát'}" làm bài chính (bấm Lưu cấu hình nhạc ♪).`);
+    });
+
+    const upBtn = card.querySelector(`[data-mu-up="${idx}"]`);
+    if (upBtn) {
+      upBtn.addEventListener('click', () => {
+        if (idx <= 0) return;
+        const [moved] = musicConfig.tracks.splice(idx, 1);
+        musicConfig.tracks.splice(idx - 1, 0, moved);
+        renderMusicTrackList();
+      });
+    }
+    const downBtn = card.querySelector(`[data-mu-down="${idx}"]`);
+    if (downBtn) {
+      downBtn.addEventListener('click', () => {
+        if (idx >= musicConfig.tracks.length - 1) return;
+        const [moved] = musicConfig.tracks.splice(idx, 1);
+        musicConfig.tracks.splice(idx + 1, 0, moved);
+        renderMusicTrackList();
+      });
+    }
+    card.querySelector(`[data-mu-del="${idx}"]`).addEventListener('click', () => {
+      if (!confirm(`Xóa bài "${trk.title || 'này'}" khỏi thư viện?`)) return;
+      const wasActive = musicConfig.activeTrackId === trk.id;
+      musicConfig.tracks.splice(idx, 1);
+      if (wasActive) {
+        musicConfig.activeTrackId = musicConfig.tracks[0] ? musicConfig.tracks[0].id : '';
+      }
+      renderMusicTrackList();
+      setStatus($('mu-status'), 'Đã gỡ bài khỏi danh sách (bấm Lưu cấu hình nhạc ♪ để cập nhật trang chủ).');
+    });
+
+    wrap.appendChild(card);
+  });
+}
+
+function handleMusicFilePick(file) {
+  if (!file) return;
+  const isAudioMime = /^audio\//i.test(file.type || '');
+  const isAudioExt = /\.(mp3|m4a|ogg|wav|aac|webm)$/i.test(file.name || '');
+  if (!isAudioMime && !isAudioExt) {
+    setStatus($('mu-upload-status'), 'Vui lòng chọn đúng file âm thanh (.mp3, .m4a, .ogg, .wav, .aac).', true);
+    return;
+  }
+  muSelectedFile = file;
+  const mb = (file.size / 1048576).toFixed(2);
+  if ($('mu-file-label')) {
+    $('mu-file-label').textContent = `Đã chọn: ${file.name} (${mb} MB)`;
+  }
+  if ($('mu-title') && !$('mu-title').value.trim()) {
+    $('mu-title').value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 80);
+  }
+  setStatus(
+    $('mu-upload-status'),
+    file.size > 15 * 1024 * 1024
+      ? 'File hơi lớn (>15 MB), khách dùng 4G có thể tải chậm một chút. Bấm "+ Thêm bài vào thư viện" để upload.'
+      : 'Sẵn sàng! Bấm "+ Thêm bài vào thư viện" để tải lên.'
+  );
+}
+
+if ($('mu-file')) {
+  $('mu-file').addEventListener('change', (e) => {
+    handleMusicFilePick(e.target.files[0]);
+  });
+}
+
+if ($('mu-dropzone')) {
+  $('mu-dropzone').addEventListener('dragover', (e) => {
+    e.preventDefault();
+    $('mu-dropzone').classList.add('is-drag');
+  });
+  $('mu-dropzone').addEventListener('dragleave', () => {
+    $('mu-dropzone').classList.remove('is-drag');
+  });
+  $('mu-dropzone').addEventListener('drop', (e) => {
+    e.preventDefault();
+    $('mu-dropzone').classList.remove('is-drag');
+    if (e.dataTransfer && e.dataTransfer.files[0]) {
+      handleMusicFilePick(e.dataTransfer.files[0]);
+    }
+  });
+}
+
+if ($('mu-volume')) {
+  $('mu-volume').addEventListener('input', (e) => {
+    if ($('mu-volume-val')) $('mu-volume-val').textContent = `${e.target.value}%`;
+  });
+}
+
+if ($('mu-add-btn')) {
+  $('mu-add-btn').addEventListener('click', async () => {
+    const addBtn = $('mu-add-btn');
+    const typedUrl = $('mu-url') ? $('mu-url').value.trim() : '';
+    const titleInput = $('mu-title') ? $('mu-title').value.trim() : '';
+    const subInput = $('mu-subtitle') ? $('mu-subtitle').value.trim() : '';
+
+    if (!muSelectedFile && !typedUrl) {
+      setStatus($('mu-upload-status'), 'Hãy chọn file nhạc từ máy hoặc dán link URL trước nhé.', true);
+      return;
+    }
+
+    addBtn.disabled = true;
+    setStatus($('mu-upload-status'), muSelectedFile ? 'Đang tải file nhạc lên máy chủ...' : 'Đang thêm bài hát...');
+    try {
+      let finalUrl = typedUrl;
+      if (muSelectedFile) {
+        finalUrl = await uploadMediaFile(muSelectedFile, 'cms/music');
+      } else if (!/^(https?:\/\/|\.\/|\/|data:audio\/)/i.test(finalUrl)) {
+        throw new Error('Link nhạc phải bắt đầu bằng https://, http:// hoặc /...');
+      }
+
+      const fallbackName = muSelectedFile
+        ? muSelectedFile.name.replace(/\.[^.]+$/, '')
+        : `Peachy Track ${musicConfig.tracks.length + 1}`;
+      const newTrack = {
+        id: `trk_${Date.now().toString(36)}`,
+        title: (titleInput || fallbackName).slice(0, 80),
+        subtitle: subInput.slice(0, 80),
+        url: finalUrl,
+      };
+
+      collectMusicFormSettings();
+      musicConfig.tracks.push(newTrack);
+      if (!musicConfig.activeTrackId || musicConfig.tracks.length === 1) {
+        musicConfig.activeTrackId = newTrack.id;
+      }
+
+      await saveCmsSection('music', normalizeMusicConfig(musicConfig));
+      cmsContent.music = normalizeMusicConfig(musicConfig);
+
+      muSelectedFile = null;
+      if ($('mu-file')) $('mu-file').value = '';
+      if ($('mu-file-label')) $('mu-file-label').textContent = 'Chọn hoặc kéo thả file nhạc vào đây (nên ≤ 15 MB để khách tải nhanh)';
+      if ($('mu-url')) $('mu-url').value = '';
+      if ($('mu-title')) $('mu-title').value = '';
+      if ($('mu-subtitle')) $('mu-subtitle').value = '';
+
+      renderMusicTrackList();
+      setStatus($('mu-upload-status'), `Đã thêm "${newTrack.title}" & lưu lên trang chủ!`, false, 'hero');
+      setStatus($('mu-status'), 'Thư viện nhạc đã đồng bộ lên trang chủ.', false, 'hero');
+    } catch (err) {
+      setStatus($('mu-upload-status'), err.message || 'Không thể thêm nhạc.', true);
+    } finally {
+      addBtn.disabled = false;
+    }
+  });
+}
+
+if ($('mu-save-btn')) {
+  $('mu-save-btn').addEventListener('click', async () => {
+    const btn = $('mu-save-btn');
+    btn.disabled = true;
+    setStatus($('mu-status'), 'Đang lưu cấu hình nhạc nền...');
+    try {
+      collectMusicFormSettings();
+      const payload = normalizeMusicConfig(musicConfig);
+      await saveCmsSection('music', payload);
+      cmsContent.music = payload;
+      renderMusicEditor();
+      setStatus($('mu-status'), 'Đã lưu cấu hình nhạc nền lên trang chủ!', false, 'hero');
+    } catch (err) {
+      setStatus($('mu-status'), err.message || 'Lỗi lưu cấu hình nhạc.', true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+if ($('mu-reset-btn')) {
+  $('mu-reset-btn').addEventListener('click', async () => {
+    if (!confirm('Xóa toàn bộ thư viện nhạc nền và tắt trình phát nhạc trên trang chủ?')) return;
+    await resetCmsSection('music');
+    delete cmsContent.music;
+    renderMusicEditor();
+    setStatus($('mu-status'), 'Đã xóa toàn bộ thư viện nhạc nền.');
   });
 }
 

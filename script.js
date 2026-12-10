@@ -45,6 +45,13 @@
     return fallback;
   }
 
+  function safeAudioUrl(url, fallback = '') {
+    const val = String(url || '').trim();
+    if (!val) return fallback;
+    if (/^(https?:\/\/|\.\/|\/|data:audio\/)/i.test(val)) return val;
+    return fallback;
+  }
+
   function safeEmail(raw, fallback = 'giangpeachy@gmail.com') {
     const val = String(raw || '').trim();
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return val;
@@ -2292,6 +2299,10 @@
       if (fabTopBtn) fabTopBtn.title = d.fab.backTop;
     }
 
+    if (typeof window.__updateMusicI18n === 'function') {
+      window.__updateMusicI18n();
+    }
+
     // Footer
     setText('.footer-note', d.footer.note);
 
@@ -2804,6 +2815,13 @@
 
       if (post.mediaType === 'video') {
         modalMedia.innerHTML = `<video src="${escapeHtml(post.mediaUrl)}" ${post.posterUrl ? `poster="${escapeHtml(post.posterUrl)}"` : ''} controls autoplay playsinline></video>`;
+        const modalVid = modalMedia.querySelector('video');
+        if (modalVid && typeof window.__syncAmbientAudioDucking === 'function') {
+          ['play', 'pause', 'ended', 'volumechange'].forEach((evt) => {
+            modalVid.addEventListener(evt, () => window.__syncAmbientAudioDucking());
+          });
+          window.__syncAmbientAudioDucking();
+        }
       } else {
         modalMedia.innerHTML = `<img src="${escapeHtml(post.mediaUrl)}" alt="${escapeHtml(post.tag || 'Studio journal photo')}" />`;
       }
@@ -2822,6 +2840,9 @@
       modal.setAttribute('aria-hidden', 'true');
       if (modalMedia) modalMedia.innerHTML = '';
       document.body.style.overflow = '';
+      if (typeof window.__syncAmbientAudioDucking === 'function') {
+        window.__syncAmbientAudioDucking();
+      }
     }
 
     if (closeModalBtn) closeModalBtn.addEventListener('click', closeJournalModal);
@@ -3202,6 +3223,11 @@
         });
         showStudioPhoto(activeStudioIndex);
       }
+
+      // 6. Ambient Background Music Library
+      if (typeof window.__applyMusicConfig === 'function') {
+        window.__applyMusicConfig(cmsData.music || null);
+      }
     }
 
     window.__applyCmsContent = applyCmsContent;
@@ -3516,12 +3542,458 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+     11. Ambient Studio Music Player (Playlist, Soft Fade, Smart Video Ducking)
+     ------------------------------------------------------------------------ */
+  function initAmbientMusic() {
+    const dock = document.getElementById('music-dock');
+    const popover = document.getElementById('music-popover');
+    const toggleBtn = document.getElementById('music-toggle-btn');
+    const menuBtn = document.getElementById('music-menu-btn');
+    const pillLabel = document.getElementById('music-pill-label');
+    const popTitle = document.getElementById('music-pop-title');
+    const popSub = document.getElementById('music-pop-sub');
+    const popClose = document.getElementById('music-pop-close');
+    const popPlayBtn = document.getElementById('music-pop-play');
+    const popPlayIcon = document.getElementById('music-pop-play-icon');
+    const popPlayLabel = document.getElementById('music-pop-play-label');
+    const prevBtn = document.getElementById('music-prev-btn');
+    const nextBtn = document.getElementById('music-next-btn');
+    const volSlider = document.getElementById('music-vol-slider');
+    const volPct = document.getElementById('music-vol-pct');
+    const volLabel = document.getElementById('music-vol-label');
+    const duckNote = document.getElementById('music-duck-note');
+    const playlistSec = document.getElementById('music-playlist-section');
+    const playlistKicker = document.getElementById('music-playlist-kicker');
+    const playlistList = document.getElementById('music-playlist-list');
+    const audioEl = document.getElementById('ambient-audio');
+
+    if (!dock || !audioEl) return;
+
+    let config = {
+      enabled: false,
+      autoplayMode: 'first-touch',
+      playMode: 'playlist',
+      defaultVolume: 25,
+      activeTrackId: '',
+      tracks: [],
+    };
+    let currentIdx = 0;
+    let isPlaying = false;
+    let wantPlay = false;
+    let isDucked = false;
+    let pausedByTab = false;
+    let firstTouchArmed = false;
+    let fadeRaf = null;
+    let userVolume = (() => {
+      try {
+        const saved = localStorage.getItem('peachy-music-vol');
+        if (saved !== null) {
+          const n = Number(saved);
+          if (Number.isFinite(n) && n >= 0 && n <= 1) return n;
+        }
+      } catch (_) {}
+      return 0.25;
+    })();
+
+    function getMusicLabels() {
+      const d = getDict();
+      if (d && d.music) return d.music;
+      return currentLang === 'vi'
+        ? {
+            pillOff: 'Nhạc nền',
+            pillOn: 'Đang phát',
+            togglePlay: 'Phát nhạc nền studio',
+            togglePause: 'Tạm dừng nhạc nền',
+            menuLabel: 'Mở trình điều khiển nhạc nền',
+            duckingNote: 'Tự hạ nhỏ khi đang bật tiếng video',
+            volumeLabel: 'Âm lượng',
+            playlistLabel: 'DANH SÁCH NHẠC',
+            prevTrack: 'Bài trước',
+            nextTrack: 'Bài tiếp theo',
+          }
+        : {
+            pillOff: 'Music',
+            pillOn: 'Playing',
+            togglePlay: 'Play studio background music',
+            togglePause: 'Pause studio background music',
+            menuLabel: 'Open music player controls',
+            duckingNote: 'Softened while video sound is playing',
+            volumeLabel: 'Volume',
+            playlistLabel: 'STUDIO PLAYLIST',
+            prevTrack: 'Previous track',
+            nextTrack: 'Next track',
+          };
+    }
+
+    function cancelFade() {
+      if (fadeRaf) {
+        cancelAnimationFrame(fadeRaf);
+        fadeRaf = null;
+      }
+    }
+
+    function getTargetVolume() {
+      if (userVolume <= 0) return 0;
+      return isDucked ? Math.min(userVolume * 0.14, 0.045) : userVolume;
+    }
+
+    function rampVolumeTo(target, durationMs = 650, onDone = null) {
+      cancelFade();
+      const clampedTarget = Math.max(0, Math.min(1, target));
+      const startVol = Number.isFinite(audioEl.volume) ? audioEl.volume : 0;
+      if (durationMs <= 0 || Math.abs(clampedTarget - startVol) < 0.004 || prefersReducedMotion) {
+        audioEl.volume = clampedTarget;
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+      const startTime = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - t, 2);
+        audioEl.volume = Math.max(0, Math.min(1, startVol + (clampedTarget - startVol) * eased));
+        if (t < 1) {
+          fadeRaf = requestAnimationFrame(step);
+        } else {
+          fadeRaf = null;
+          if (typeof onDone === 'function') onDone();
+        }
+      }
+      fadeRaf = requestAnimationFrame(step);
+    }
+
+    function isAnyPageVideoWithSoundPlaying() {
+      const vids = [
+        document.getElementById('gallery-video'),
+        document.getElementById('dragon-video'),
+        document.querySelector('#journal-modal-media video'),
+      ];
+      return vids.some((v) => v && !v.paused && !v.ended && !v.muted && v.volume > 0);
+    }
+
+    function syncDucking() {
+      const nextDuck = isAnyPageVideoWithSoundPlaying();
+      if (nextDuck === isDucked) return;
+      isDucked = nextDuck;
+      dock.classList.toggle('is-ducked', isDucked);
+      if (duckNote) duckNote.classList.toggle('is-hidden', !isDucked);
+      if (isPlaying && !audioEl.paused) {
+        rampVolumeTo(getTargetVolume(), isDucked ? 380 : 720);
+      }
+    }
+
+    window.__syncAmbientAudioDucking = syncDucking;
+
+    [document.getElementById('gallery-video'), document.getElementById('dragon-video')].forEach((vid) => {
+      if (!vid) return;
+      ['play', 'pause', 'ended', 'volumechange'].forEach((evt) => {
+        vid.addEventListener(evt, syncDucking);
+      });
+    });
+
+    function syncPlayerUI() {
+      const L = getMusicLabels();
+      const trk = config.tracks[currentIdx] || null;
+      const playing = Boolean(isPlaying && !audioEl.paused);
+
+      dock.classList.toggle('is-playing', playing);
+      dock.classList.toggle('is-ready-hint', config.tracks.length > 0 && !playing);
+
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-pressed', String(playing));
+        toggleBtn.setAttribute('aria-label', playing ? L.togglePause : L.togglePlay);
+        toggleBtn.title = playing ? L.togglePause : L.togglePlay;
+      }
+      if (menuBtn) {
+        menuBtn.setAttribute('aria-label', L.menuLabel);
+      }
+      if (pillLabel) {
+        pillLabel.textContent = playing && trk ? trk.title : L.pillOff;
+      }
+      if (popTitle) popTitle.textContent = trk ? trk.title : 'Peachy Studio';
+      if (popSub) {
+        popSub.textContent = trk && trk.subtitle ? trk.subtitle : '';
+        popSub.classList.toggle('is-hidden', !(trk && trk.subtitle));
+      }
+      if (popPlayIcon) popPlayIcon.textContent = playing ? '⏸' : '▶';
+      if (popPlayLabel) popPlayLabel.textContent = playing ? (currentLang === 'vi' ? 'Tạm dừng' : 'Pause') : (currentLang === 'vi' ? 'Phát nhạc' : 'Play');
+      if (popPlayBtn) popPlayBtn.setAttribute('aria-label', playing ? L.togglePause : L.togglePlay);
+      if (duckNote) duckNote.textContent = L.duckingNote;
+      if (volLabel) volLabel.textContent = L.volumeLabel;
+      if (playlistKicker) playlistKicker.textContent = L.playlistLabel;
+      if (prevBtn) {
+        prevBtn.title = L.prevTrack;
+        prevBtn.setAttribute('aria-label', L.prevTrack);
+      }
+      if (nextBtn) {
+        nextBtn.title = L.nextTrack;
+        nextBtn.setAttribute('aria-label', L.nextTrack);
+      }
+
+      const pct = Math.round(userVolume * 100);
+      if (volSlider) volSlider.value = String(pct);
+      if (volPct) volPct.textContent = `${pct}%`;
+
+      const multi = config.tracks.length > 1;
+      if (prevBtn) prevBtn.classList.toggle('is-hidden', !multi);
+      if (nextBtn) nextBtn.classList.toggle('is-hidden', !multi);
+      if (playlistSec) playlistSec.classList.toggle('is-hidden', !multi);
+
+      if (playlistList) {
+        playlistList.querySelectorAll('.music-track-item').forEach((btn, idx) => {
+          btn.classList.toggle('is-active', idx === currentIdx);
+        });
+      }
+    }
+
+    window.__updateMusicI18n = syncPlayerUI;
+
+    function renderPlaylist() {
+      if (!playlistList) return;
+      playlistList.innerHTML = '';
+      config.tracks.forEach((trk, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `music-track-item${idx === currentIdx ? ' is-active' : ''}`;
+        btn.innerHTML = `<span class="mono" style="opacity:0.65;font-size:0.65rem;">${String(idx + 1).padStart(2, '0')}</span><span>${escHtml(trk.title)}</span>`;
+        btn.addEventListener('click', () => {
+          selectTrack(idx, true);
+        });
+        playlistList.appendChild(btn);
+      });
+    }
+
+    function selectTrack(idx, autoPlay = false) {
+      if (!config.tracks.length) return;
+      const len = config.tracks.length;
+      currentIdx = ((idx % len) + len) % len;
+      const trk = config.tracks[currentIdx];
+      const nextSrc = safeAudioUrl(trk.url, '');
+      if (!nextSrc) return;
+      if (audioEl.getAttribute('src') !== nextSrc) {
+        audioEl.setAttribute('src', nextSrc);
+        audioEl.load();
+      }
+      renderPlaylist();
+      syncPlayerUI();
+      if (autoPlay) {
+        playMusic();
+      }
+    }
+
+    function playMusic() {
+      const trk = config.tracks[currentIdx];
+      if (!trk) return;
+      const src = safeAudioUrl(trk.url, '');
+      if (!src) return;
+      if (audioEl.getAttribute('src') !== src) {
+        audioEl.setAttribute('src', src);
+      }
+      wantPlay = true;
+      pausedByTab = false;
+      try { sessionStorage.setItem('peachy-music-pref', 'on'); } catch (_) {}
+
+      syncDucking();
+      audioEl.volume = 0;
+      const p = audioEl.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          isPlaying = true;
+          syncPlayerUI();
+          rampVolumeTo(getTargetVolume(), 950);
+        }).catch(() => {
+          isPlaying = false;
+          syncPlayerUI();
+        });
+      } else {
+        isPlaying = true;
+        syncPlayerUI();
+        rampVolumeTo(getTargetVolume(), 950);
+      }
+    }
+
+    function pauseMusic(saveUserPref = true) {
+      wantPlay = false;
+      isPlaying = false;
+      if (saveUserPref) {
+        try { sessionStorage.setItem('peachy-music-pref', 'off'); } catch (_) {}
+      }
+      syncPlayerUI();
+      rampVolumeTo(0, 360, () => {
+        if (!wantPlay) audioEl.pause();
+      });
+    }
+
+    function togglePlay() {
+      if (isPlaying && !audioEl.paused) {
+        pauseMusic(true);
+      } else {
+        playMusic();
+      }
+    }
+
+    function setPopoverOpen(open) {
+      if (!popover || !menuBtn) return;
+      popover.classList.toggle('is-open', open);
+      popover.setAttribute('aria-hidden', String(!open));
+      menuBtn.setAttribute('aria-expanded', String(open));
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', togglePlay);
+    if (popPlayBtn) popPlayBtn.addEventListener('click', togglePlay);
+    if (menuBtn && popover) {
+      menuBtn.addEventListener('click', () => {
+        setPopoverOpen(!popover.classList.contains('is-open'));
+      });
+    }
+    if (popClose) popClose.addEventListener('click', () => setPopoverOpen(false));
+    if (prevBtn) prevBtn.addEventListener('click', () => selectTrack(currentIdx - 1, true));
+    if (nextBtn) nextBtn.addEventListener('click', () => selectTrack(currentIdx + 1, true));
+
+    if (volSlider) {
+      volSlider.addEventListener('input', (e) => {
+        const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+        userVolume = val / 100;
+        if (volPct) volPct.textContent = `${val}%`;
+        try { localStorage.setItem('peachy-music-vol', String(userVolume)); } catch (_) {}
+        cancelFade();
+        if (isPlaying && !audioEl.paused) {
+          audioEl.volume = getTargetVolume();
+        }
+      });
+    }
+
+    audioEl.addEventListener('ended', () => {
+      if (!config.tracks.length) return;
+      if (config.playMode === 'playlist' && config.tracks.length > 1) {
+        selectTrack(currentIdx + 1, true);
+      } else {
+        audioEl.currentTime = 0;
+        audioEl.play().catch(() => {});
+      }
+    });
+
+    audioEl.addEventListener('play', () => {
+      isPlaying = true;
+      syncPlayerUI();
+    });
+    audioEl.addEventListener('pause', () => {
+      if (!pausedByTab) {
+        isPlaying = false;
+        syncPlayerUI();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (popover && popover.classList.contains('is-open') && !dock.contains(e.target)) {
+        setPopoverOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && popover && popover.classList.contains('is-open')) {
+        setPopoverOpen(false);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!config.enabled || !config.tracks.length) return;
+      if (document.hidden) {
+        if (!audioEl.paused) {
+          pausedByTab = true;
+          cancelFade();
+          audioEl.pause();
+        }
+      } else if (pausedByTab && wantPlay) {
+        pausedByTab = false;
+        playMusic();
+      }
+    });
+
+    function onFirstGesture(e) {
+      firstTouchArmed = false;
+      window.removeEventListener('pointerdown', onFirstGesture, true);
+      window.removeEventListener('keydown', onFirstGesture, true);
+      if (!config.enabled || !config.tracks.length) return;
+      if (e.target && dock.contains(e.target)) return;
+      let pref = '';
+      try { pref = sessionStorage.getItem('peachy-music-pref') || ''; } catch (_) {}
+      if (pref === 'off' || isPlaying || wantPlay) return;
+      playMusic();
+    }
+
+    function armFirstTouchIfNeeded() {
+      let pref = '';
+      try { pref = sessionStorage.getItem('peachy-music-pref') || ''; } catch (_) {}
+      if (config.enabled && config.tracks.length && config.autoplayMode === 'first-touch' && pref !== 'off' && !isPlaying && !firstTouchArmed) {
+        firstTouchArmed = true;
+        window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+        window.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
+      }
+    }
+
+    window.__applyMusicConfig = function applyMusicConfig(raw) {
+      const next = raw && typeof raw === 'object' ? raw : null;
+      const validTracks = next && Array.isArray(next.tracks)
+        ? next.tracks
+            .map((t, i) => ({
+              id: String((t && t.id) || `trk_${i + 1}`),
+              title: String((t && t.title) || `Track ${i + 1}`).trim(),
+              subtitle: String((t && t.subtitle) || '').trim(),
+              url: safeAudioUrl(t && t.url, ''),
+            }))
+            .filter((t) => Boolean(t.url))
+        : [];
+
+      const hadCustomVol = (() => {
+        try { return localStorage.getItem('peachy-music-vol') !== null; } catch (_) { return false; }
+      })();
+
+      config = {
+        enabled: Boolean(next && next.enabled !== false && validTracks.length > 0),
+        autoplayMode: next && next.autoplayMode === 'manual' ? 'manual' : 'first-touch',
+        playMode: next && next.playMode === 'single' ? 'single' : 'playlist',
+        defaultVolume: next && Number.isFinite(Number(next.defaultVolume)) ? Math.min(80, Math.max(5, Number(next.defaultVolume))) : 25,
+        activeTrackId: next && next.activeTrackId ? String(next.activeTrackId) : (validTracks[0] ? validTracks[0].id : ''),
+        tracks: validTracks,
+      };
+
+      if (!hadCustomVol) {
+        userVolume = config.defaultVolume / 100;
+      }
+
+      if (!config.enabled || !config.tracks.length) {
+        dock.classList.add('is-hidden');
+        setPopoverOpen(false);
+        pauseMusic(false);
+        audioEl.removeAttribute('src');
+        return;
+      }
+
+      dock.classList.remove('is-hidden');
+      const activeIdx = config.tracks.findIndex((t) => t.id === config.activeTrackId);
+      const nextIdx = activeIdx >= 0 ? activeIdx : 0;
+      const currentUrl = audioEl.getAttribute('src') || '';
+      const stillExists = config.tracks.findIndex((t) => t.url === currentUrl);
+      const keepCurrent = isPlaying && stillExists >= 0 && config.tracks[nextIdx].url === currentUrl;
+      if (!keepCurrent) {
+        selectTrack(nextIdx, isPlaying);
+      } else {
+        currentIdx = stillExists;
+        renderPlaylist();
+        syncPlayerUI();
+      }
+      armFirstTouchIfNeeded();
+    };
+  }
+
   function initMotion() {
     if (typeof window.gsap !== 'undefined') {
       gsap.registerPlugin(ScrollTrigger);
     }
 
     applyLanguage(currentLang);
+    initAmbientMusic();
     initStudioJournal();
     initCmsContent();
     initScrollReveals();
