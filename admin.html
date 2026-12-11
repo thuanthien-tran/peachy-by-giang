@@ -747,6 +747,27 @@
       font-size: 0.8rem;
       border-radius: 0.6rem;
     }
+    .inbox-mail-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.72rem 0.95rem;
+      margin-bottom: 0.85rem;
+      border-radius: 0.9rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.82rem;
+    }
+    .inbox-mail-banner.is-ok {
+      border-color: rgba(110, 217, 155, 0.35);
+      background: rgba(110, 217, 155, 0.08);
+    }
+    .inbox-mail-banner.is-warn {
+      border-color: rgba(244, 185, 90, 0.38);
+      background: rgba(244, 185, 90, 0.08);
+    }
 
     /* Creations Piece List */
     .piece-item-btn {
@@ -893,6 +914,14 @@
       border-color: rgba(243, 198, 78, 0.56);
       background: linear-gradient(135deg, rgba(120, 28, 40, 0.76), rgba(24, 53, 43, 0.72));
     }
+    .theme-banner-bar.is-summer {
+      border-color: rgba(128, 208, 199, 0.56);
+      background: linear-gradient(135deg, rgba(21, 59, 80, 0.82), rgba(41, 76, 57, 0.72));
+    }
+    .theme-banner-bar.is-autumn {
+      border-color: rgba(230, 173, 98, 0.58);
+      background: linear-gradient(135deg, rgba(83, 44, 47, 0.84), rgba(56, 39, 34, 0.78));
+    }
     .theme-banner-pills {
       display: flex;
       align-items: center;
@@ -922,6 +951,16 @@
       border-color: rgba(243, 198, 78, 0.65);
       background: rgba(166, 38, 50, 0.36);
       color: #F8D97A;
+    }
+    .theme-status-pill.is-summer {
+      border-color: rgba(128, 208, 199, 0.62);
+      background: rgba(45, 127, 142, 0.34);
+      color: #9EE6DD;
+    }
+    .theme-status-pill.is-autumn {
+      border-color: rgba(230, 173, 98, 0.64);
+      background: rgba(150, 59, 53, 0.36);
+      color: #F5D596;
     }
     .theme-status-pill.is-preview-pill {
       border-color: rgba(232, 164, 175, 0.46);
@@ -973,6 +1012,18 @@
         radial-gradient(circle at 76% 22%, rgba(243, 198, 78, 0.44), transparent 42%),
         radial-gradient(circle at 20% 82%, rgba(166, 38, 50, 0.56), transparent 52%),
         linear-gradient(145deg, #2A0E15 0%, #5B1924 46%, #18352B 100%);
+    }
+    .theme-preview-summer {
+      background:
+        radial-gradient(circle at 78% 24%, rgba(234, 196, 110, 0.44), transparent 42%),
+        radial-gradient(circle at 22% 84%, rgba(128, 208, 199, 0.46), transparent 52%),
+        linear-gradient(145deg, #0B2338 0%, #1C5C6C 48%, #294C39 100%);
+    }
+    .theme-preview-autumn {
+      background:
+        radial-gradient(circle at 76% 24%, rgba(230, 173, 98, 0.44), transparent 42%),
+        radial-gradient(circle at 22% 82%, rgba(150, 59, 53, 0.56), transparent 52%),
+        linear-gradient(145deg, #211C24 0%, #532C2F 48%, #382722 100%);
     }
     .theme-future-strip {
       display: grid;
@@ -1099,6 +1150,470 @@
       margin-top: 0.14rem;
     }
 
+    /* Peachy Content Studio V3.1 Workspace */
+    .cs-topbar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding: 0.95rem 1.05rem;
+      border-radius: 1.05rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .cs-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .cs-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .cs-pill-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.44rem 0.85rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(246, 239, 230, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(246, 239, 230, 0.88);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .cs-pill-btn:hover { border-color: var(--accent); color: var(--ink); }
+    .cs-pill-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #16100A;
+    }
+    .cs-pill-btn.has-dirty::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #F4B95A;
+      border: 1px solid #16100A;
+    }
+    .cs-pill-btn.is-active.has-dirty::after {
+      background: #16100A;
+    }
+    .cs-lang-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .cs-lang-dot.is-filled { background: var(--ok); }
+    .cs-pill-btn.is-active .cs-lang-dot.is-filled { background: #16100A; }
+
+    .cs-scope-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      align-items: center;
+    }
+    .cs-ctx-chip {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.05em;
+      padding: 0.24rem 0.6rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+    }
+    .cs-ctx-chip.is-dirty { border-color: rgba(244, 185, 90, 0.6); color: #F5C878; background: rgba(244, 185, 90, 0.14); }
+    .cs-ctx-chip.is-draft { border-color: rgba(140, 188, 255, 0.5); color: #9FC4FF; background: rgba(140, 188, 255, 0.12); }
+    .cs-ctx-chip.is-pub { border-color: rgba(110, 217, 155, 0.45); color: var(--ok); background: rgba(110, 217, 155, 0.12); }
+
+    .cs-workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 1.2rem;
+      align-items: start;
+    }
+    .cs-fields-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .cs-field-card {
+      padding: 0.9rem 1rem;
+      border-radius: 0.95rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .cs-field-card.is-mode-custom {
+      border-color: rgba(244, 185, 90, 0.34);
+    }
+    .cs-field-card.is-mode-hidden {
+      opacity: 0.8;
+      border-style: dashed;
+    }
+    .cs-field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+    .cs-field-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 180px;
+    }
+    .cs-field-label {
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+    .cs-inherit-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.61rem;
+      letter-spacing: 0.04em;
+      padding: 0.18rem 0.52rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .cs-inherit-badge.is-custom {
+      border-color: rgba(244, 185, 90, 0.5);
+      background: rgba(244, 185, 90, 0.12);
+      color: #F5C878;
+    }
+    .cs-inherit-badge.is-hidden-badge {
+      border-color: rgba(240, 122, 122, 0.45);
+      background: rgba(240, 122, 122, 0.1);
+      color: #F6A4A4;
+    }
+    .cs-mode-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+    .cs-mode-btn, .cs-reset-field-btn {
+      padding: 0.26rem 0.58rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cs-mode-btn:hover, .cs-reset-field-btn:hover { border-color: var(--accent); color: var(--ink); }
+    .cs-mode-btn.is-active {
+      border-color: var(--accent);
+      background: rgba(244, 185, 90, 0.18);
+      color: var(--accent);
+    }
+    .cs-field-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      line-height: 1.45;
+    }
+    .cs-inherited-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      padding: 0.62rem 0.8rem;
+      border-radius: 0.72rem;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      background: rgba(7, 10, 19, 0.45);
+      font-size: 0.84rem;
+      color: rgba(246, 239, 230, 0.78);
+    }
+    .cs-inherited-val {
+      flex: 1;
+      min-width: 150px;
+      white-space: pre-line;
+      overflow-wrap: break-word;
+    }
+    .cs-fixed-prefix, .cs-fixed-prefix-box {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .cs-prefixed-input {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .cs-fixed-prefix-box {
+      padding: 0.66rem 0.78rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(244, 185, 90, 0.35);
+      background: rgba(244, 185, 90, 0.1);
+    }
+    .cs-hidden-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 0.6rem 0.78rem;
+      border-radius: 0.72rem;
+      background: rgba(240, 122, 122, 0.06);
+      border: 1px dashed rgba(240, 122, 122, 0.3);
+    }
+    .cs-counter {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      margin-top: 0.38rem;
+      line-height: 1.4;
+    }
+    .cs-counter.is-ok { color: var(--ok); }
+    .cs-counter.is-info { color: #9FC4FF; }
+    .cs-counter.is-warn { color: #F5C878; }
+    .cs-counter.is-err { color: var(--danger); font-weight: 600; }
+
+    .cs-emphasis-box {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(244, 185, 90, 0.22);
+      background: rgba(244, 185, 90, 0.04);
+    }
+    .cs-emphasis-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 78px;
+      gap: 0.5rem;
+      align-items: end;
+    }
+    .cs-emphasis-row label {
+      display: block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .cs-emphasis-row input, .cs-emphasis-row select {
+      padding: 0.45rem 0.65rem;
+      font-size: 0.8rem;
+      border-radius: 0.6rem;
+    }
+    .cs-emp-feedback {
+      font-size: 0.72rem;
+      margin-top: 0.38rem;
+      color: var(--muted);
+    }
+    .cs-emp-feedback.is-ok { color: var(--ok); }
+    .cs-emp-feedback.is-warn { color: #F5C878; }
+    .cs-emp-feedback.is-err { color: var(--danger); }
+
+    /* Marquee & Paragraph Block Lists */
+    .cs-mq-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 0.8rem;
+      background: rgba(7, 10, 19, 0.45);
+      border: 1px solid var(--border);
+      margin-bottom: 0.75rem;
+    }
+    .cs-check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cs-check-pill input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .cs-speed-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .cs-speed-wrap select { width: auto; padding: 0.35rem 0.65rem; font-size: 0.78rem; }
+    .cs-mq-counters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .cs-pill-stat {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      padding: 0.24rem 0.6rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
+    }
+    .cs-pill-stat.is-warn { border-color: rgba(244, 185, 90, 0.5); color: #F5C878; }
+    .cs-pill-stat.is-err { border-color: rgba(240, 122, 122, 0.5); color: var(--danger); }
+
+    .cs-block-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .cs-block-row {
+      padding: 0.7rem 0.8rem;
+      border-radius: 0.8rem;
+      border: 1px solid var(--border);
+      background: rgba(7, 10, 19, 0.42);
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .cs-block-row.is-disabled-block { opacity: 0.56; }
+    .cs-block-row.is-dragging { opacity: 0.45; }
+    .cs-block-row.is-drag-over { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .cs-block-head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.48rem;
+    }
+    .cs-drag-handle {
+      cursor: grab;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 0 0.25rem;
+      user-select: none;
+    }
+    .cs-block-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .cs-inline-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .cs-inline-toggle input { width: 14px; height: 14px; accent-color: var(--accent); }
+    .cs-block-actions {
+      margin-left: auto;
+      display: inline-flex;
+      gap: 0.28rem;
+      flex-wrap: wrap;
+    }
+    .cs-block-footer {
+      margin-top: 0.75rem;
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .cs-val-summary {
+      margin-top: 0.85rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.85rem;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+    .cs-val-summary ul { margin: 0.35rem 0 0 1.1rem; }
+    .cs-val-summary.is-err {
+      border: 1px solid rgba(240, 122, 122, 0.45);
+      background: rgba(240, 122, 122, 0.1);
+      color: #F7B4B4;
+    }
+    .cs-val-summary.is-warn {
+      border: 1px solid rgba(244, 185, 90, 0.4);
+      background: rgba(244, 185, 90, 0.08);
+      color: #F6D896;
+    }
+
+    .cs-action-bar {
+      margin-top: 1rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .cs-conflict-banner {
+      margin-bottom: 0.85rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 0.9rem;
+      border: 1px solid rgba(240, 122, 122, 0.55);
+      background: rgba(240, 122, 122, 0.12);
+      color: #FFD3D3;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .cs-workspace-grid > .card {
+      min-width: 0;
+    }
+    /* Realistic Live Preview Pane */
+    .cs-preview-card {
+      position: sticky;
+      top: 1rem;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .cs-preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+      min-width: 0;
+    }
+    .cs-preview-stage {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      border-radius: 1rem;
+      border: 1px solid rgba(244, 185, 90, 0.32);
+      background: #060912;
+      padding: 10px;
+    }
+    .cs-preview-iframe {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 0.7rem;
+      background: #0B0F1A;
+      transform-origin: top center;
+      display: block;
+    }
+
+    @media (max-width: 1120px) {
+      .cs-workspace-grid { grid-template-columns: 1fr; }
+      .cs-preview-card { position: static; }
+    }
+    @media (max-width: 640px) {
+      .cs-emphasis-row { grid-template-columns: 1fr; }
+    }
+
     .empty-note {
       color: var(--muted);
       font-size: 0.84rem;
@@ -1187,6 +1702,7 @@
         <button type="button" class="cms-tab" data-tab="maker" role="tab" aria-selected="false">Giang &amp; Studio (05–06)</button>
         <button type="button" class="cms-tab" data-tab="music" role="tab" aria-selected="false">Nhạc nền ♪</button>
         <button type="button" class="cms-tab" data-tab="appearance" role="tab" aria-selected="false">Giao diện ✦</button>
+        <button type="button" class="cms-tab" data-tab="content-studio" role="tab" aria-selected="false">Content Studio ✎</button>
         <button type="button" class="cms-tab" data-tab="inbox" role="tab" aria-selected="false">Hộp thư <span class="inbox-badge is-hidden" id="inbox-badge">0</span></button>
       </nav>
 
@@ -1702,6 +2218,58 @@
                 </div>
               </div>
             </article>
+
+            <!-- Card 4: Summer Daydream — Where the Garden Meets the Sea -->
+            <article class="theme-option-card" id="th-card-summer">
+              <div class="theme-preview-stage theme-preview-summer">
+                <div class="theme-swatch-strip" aria-hidden="true">
+                  <span class="theme-swatch-dot" style="background:#459EAE;"></span>
+                  <span class="theme-swatch-dot" style="background:#80D0C7;"></span>
+                  <span class="theme-swatch-dot" style="background:#527B52;"></span>
+                  <span class="theme-swatch-dot" style="background:#EAC46E;"></span>
+                  <span class="theme-swatch-dot" style="background:#FAF5E8;"></span>
+                </div>
+                <div class="theme-preview-caption">Where the <em>Garden</em> Meets the Sea ☀</div>
+              </div>
+              <div class="theme-card-body">
+                <div class="theme-card-title-row">
+                  <span class="theme-card-name">Summer Daydream (Garden &amp; Ocean)</span>
+                  <span class="inbox-pill is-hidden" id="th-badge-summer">Đang xuất bản</span>
+                </div>
+                <p class="theme-card-desc">Khu vườn hoa dại gặp biển xanh ngọc — sóng biển chuyển động nhẹ, vỏ sò ngọc trai, thuyền buồm, hải đăng &amp; đom đóm biển hỗ trợ đầy đủ Daylight / Night Glow.</p>
+                <div class="btn-row">
+                  <button type="button" class="btn-primary" id="th-activate-summer">Xuất bản Mùa Hạ ☀</button>
+                  <button type="button" class="btn-ghost" id="th-preview-summer-night">Xem trước (Night)</button>
+                  <button type="button" class="btn-ghost" id="th-preview-summer-day">Xem trước (Day)</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 5: Autumn Whisper — The Golden Woodland -->
+            <article class="theme-option-card" id="th-card-autumn">
+              <div class="theme-preview-stage theme-preview-autumn">
+                <div class="theme-swatch-strip" aria-hidden="true">
+                  <span class="theme-swatch-dot" style="background:#963B35;"></span>
+                  <span class="theme-swatch-dot" style="background:#B85D36;"></span>
+                  <span class="theme-swatch-dot" style="background:#E2B65F;"></span>
+                  <span class="theme-swatch-dot" style="background:#798052;"></span>
+                  <span class="theme-swatch-dot" style="background:#FAF0DF;"></span>
+                </div>
+                <div class="theme-preview-caption">The Golden <em>Woodland</em> 🍁</div>
+              </div>
+              <div class="theme-card-body">
+                <div class="theme-card-title-row">
+                  <span class="theme-card-name">Autumn Whisper (The Golden Woodland)</span>
+                  <span class="inbox-pill is-hidden" id="th-badge-autumn">Đang xuất bản</span>
+                </div>
+                <p class="theme-card-desc">Khu rừng mùa thu thu nhỏ — cây phong đỏ, bạch quả vàng, hồ nước phản chiếu, cầu gỗ, nấm đất sét, đèn lồng cổ &amp; lá thu bay nhẹ ở cả Daylight / Night Glow.</p>
+                <div class="btn-row">
+                  <button type="button" class="btn-primary" id="th-activate-autumn">Xuất bản Mùa Thu 🍁</button>
+                  <button type="button" class="btn-ghost" id="th-preview-autumn-night">Xem trước (Night)</button>
+                  <button type="button" class="btn-ghost" id="th-preview-autumn-day">Xem trước (Day)</button>
+                </div>
+              </div>
+            </article>
           </div>
 
           <!-- Extensibility Roadmap: Coming Soon Seasonal Themes (Non-publishable) -->
@@ -1710,20 +2278,6 @@
               <div>
                 <span class="theme-future-name">Spring Blossom</span>
                 <span class="theme-future-sub">Mùa xuân vườn đất sét &amp; sương mai</span>
-              </div>
-              <span class="theme-soon-badge">Coming Soon</span>
-            </div>
-            <div class="theme-future-card">
-              <div>
-                <span class="theme-future-name">Summer Daydream</span>
-                <span class="theme-future-sub">Nắng hạ trong trẻo &amp; khu vườn nhỏ</span>
-              </div>
-              <span class="theme-soon-badge">Coming Soon</span>
-            </div>
-            <div class="theme-future-card">
-              <div>
-                <span class="theme-future-name">Autumn Whisper</span>
-                <span class="theme-future-sub">Thu vàng trung thu &amp; đèn lồng giấy</span>
               </div>
               <span class="theme-soon-badge">Coming Soon</span>
             </div>
@@ -1763,8 +2317,125 @@
             </div>
             <div class="btn-row">
               <button type="button" class="btn-ghost" id="th-save-options">Lưu tùy chọn hiệu ứng</button>
+              <button type="button" class="btn-ghost" id="th-open-content-studio">Chỉnh nội dung mùa trong Content Studio ✎</button>
             </div>
             <p class="status-msg" id="th-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: PEACHY CONTENT STUDIO V3.1 (HERO · PHILOSOPHY · MARQUEE · CREATIVE CORNER) -->
+      <section class="tab-panel is-hidden" id="tab-content-studio">
+        <div class="cs-topbar">
+          <div class="cs-bar-row">
+            <div>
+              <p class="kicker" style="margin-bottom:0.15rem;">PEACHY CONTENT STUDIO V3.1 · GLOBAL + SEASONAL + VI/EN</p>
+              <h2 class="card-title" style="margin-bottom:0; font-size:1.45rem;">Quản trị nội dung động &amp; Xem trước trực tiếp</h2>
+            </div>
+            <div class="cs-pill-group" role="group" aria-label="Chọn ngôn ngữ chỉnh sửa">
+              <button type="button" class="cs-pill-btn is-active" data-cs-lang="vi">
+                <span class="cs-lang-dot" aria-hidden="true"></span> Tiếng Việt (VI)
+              </button>
+              <button type="button" class="cs-pill-btn" data-cs-lang="en">
+                <span class="cs-lang-dot" aria-hidden="true"></span> English (EN)
+              </button>
+            </div>
+          </div>
+
+          <div class="cs-bar-row">
+            <div class="cs-pill-group" role="group" aria-label="Chọn phạm vi mùa nội dung">
+              <span style="font-family:'DM Mono',monospace; font-size:0.65rem; color:var(--muted); margin-right:0.2rem;">PHẠM VI:</span>
+              <button type="button" class="cs-pill-btn" data-cs-scope="global">Dùng chung (Global)</button>
+              <button type="button" class="cs-pill-btn" data-cs-scope="default">Default Theme</button>
+              <button type="button" class="cs-pill-btn" data-cs-scope="christmas">Christmas ✦</button>
+              <button type="button" class="cs-pill-btn is-active" data-cs-scope="tet">Tết Nguyên Đán ✿</button>
+              <button type="button" class="cs-pill-btn" data-cs-scope="summer">Summer Daydream ☀</button>
+              <button type="button" class="cs-pill-btn" data-cs-scope="autumn">Autumn Whisper 🍁</button>
+            </div>
+
+            <div class="cs-pill-group" role="group" aria-label="Chọn khu vực nội dung">
+              <button type="button" class="cs-pill-btn is-active" data-cs-section="hero">1. Hero</button>
+              <button type="button" class="cs-pill-btn" data-cs-section="philosophy">2. Philosophy (01 /)</button>
+              <button type="button" class="cs-pill-btn" data-cs-section="marquee">3. Marquee</button>
+              <button type="button" class="cs-pill-btn" data-cs-section="creativeCorner">4. Creative Corner (06 /)</button>
+            </div>
+          </div>
+
+          <div class="cs-scope-summary" id="cs-scope-summary"></div>
+        </div>
+
+        <div class="cs-conflict-banner is-hidden" id="cs-conflict-banner" role="alert">
+          <div id="cs-conflict-text">Nội dung vừa được thay đổi ở phiên quản trị khác.</div>
+          <div class="btn-row">
+            <button type="button" class="btn-ghost" id="cs-conflict-reload">Tải bản mới nhất từ máy chủ</button>
+            <button type="button" class="btn-sm is-danger" id="cs-conflict-force">Ghi đè bằng bản đang soạn của tôi</button>
+          </div>
+        </div>
+
+        <div class="cs-workspace-grid">
+          <!-- Left: Structured Field & Block Editor -->
+          <div class="card">
+            <div class="cs-fields-wrap" id="cs-fields-wrap"></div>
+
+            <div class="cs-val-summary is-hidden" id="cs-validation-summary" role="status"></div>
+
+            <div class="cs-action-bar">
+              <div class="btn-row">
+                <button type="button" class="btn-ghost" id="cs-btn-save-draft">Lưu nháp riêng tư</button>
+                <button type="button" class="btn-primary" id="cs-btn-publish">Xuất bản phạm vi này ✦</button>
+                <button type="button" class="btn-sm is-hidden" id="cs-btn-discard-draft">Hủy nháp</button>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn-sm" id="cs-btn-revert-global">Kế thừa Global (Xóa ghi đè mùa)</button>
+                <button type="button" class="btn-sm is-danger" id="cs-btn-reset-original">Khôi phục nội dung gốc (Original)</button>
+              </div>
+              <p class="status-msg" id="cs-status" role="status" style="margin-top:0;"></p>
+            </div>
+          </div>
+
+          <!-- Right: Realistic Same-CSS Live Preview Iframe -->
+          <div class="card cs-preview-card">
+            <div class="cs-preview-toolbar">
+              <div>
+                <p class="kicker" style="margin-bottom:0.1rem;">REALISTIC LIVE PREVIEW (DRAFT ISOLATED)</p>
+                <span style="font-size:0.74rem; color:var(--muted);">Cùng CSS, font &amp; bộ phân giải với trang công khai · Không lưu tự động</span>
+              </div>
+              <span class="cs-pill-stat" id="cs-preview-dims">1280px</span>
+            </div>
+
+            <div class="cs-preview-toolbar">
+              <div class="cs-pill-group">
+                <button type="button" class="btn-sm is-on" data-cs-vp="desktop">Desktop</button>
+                <button type="button" class="btn-sm" data-cs-vp="tablet">Tablet</button>
+                <button type="button" class="btn-sm" data-cs-vp="mobile">Mobile</button>
+                <button type="button" class="btn-sm" data-cs-vp="mini">320px</button>
+              </div>
+              <div class="cs-pill-group">
+                <button type="button" class="btn-sm is-on" data-cs-plight="night">🌙 Night</button>
+                <button type="button" class="btn-sm" data-cs-plight="day">☀️ Day</button>
+              </div>
+            </div>
+
+            <div class="cs-preview-toolbar">
+              <select id="cs-preview-theme-mode" aria-label="Chọn giao diện xem trước" style="width:auto; padding:0.32rem 0.62rem; font-size:0.74rem;">
+                <option value="editing">Xem trên Theme đang sửa</option>
+                <option value="published">Xem trên Theme công khai</option>
+              </select>
+              <label class="cs-inline-toggle">
+                <input type="checkbox" id="cs-preview-rm" />
+                <span>Reduced Motion</span>
+              </label>
+              <button type="button" class="btn-sm" id="cs-preview-scroll">Cuộn tới mục này ↓</button>
+            </div>
+
+            <div class="cs-preview-stage" id="cs-preview-stage">
+              <iframe
+                id="cs-preview-iframe"
+                class="cs-preview-iframe"
+                title="Xem trước trực tiếp Peachy Content Studio"
+                loading="lazy"
+              ></iframe>
+            </div>
           </div>
         </div>
       </section>
@@ -1780,6 +2451,16 @@
             <div class="btn-row">
               <button type="button" class="btn-ghost" id="inbox-export-csv">Xuất CSV (Excel)</button>
               <button type="button" class="btn-ghost" id="inbox-refresh-btn">Tải lại hộp thư</button>
+            </div>
+          </div>
+
+          <div class="inbox-mail-banner" id="inbox-mail-banner">
+            <div>
+              <strong id="inbox-mail-title">Thông báo Gmail App Password: Đang kiểm tra...</strong>
+              <div id="inbox-mail-sub" style="font-size:0.74rem; color:var(--muted); margin-top:0.15rem;"></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-sm" id="inbox-test-email-btn">Gửi thử Email test</button>
             </div>
           </div>
 
@@ -1801,6 +2482,8 @@
     </main>
   </div>
 
-  <script type="module" src="./admin.js?v=12"></script>
+  <script src="./content-studio.js?v=3" defer></script>
+  <script src="./admin-content-studio.js?v=2" defer></script>
+  <script type="module" src="./admin.js?v=14"></script>
 </body>
 </html>

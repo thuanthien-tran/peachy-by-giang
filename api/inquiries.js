@@ -1,7 +1,16 @@
 import crypto from 'node:crypto';
 import { list, put } from '@vercel/blob';
+import {
+  getMailerConfig,
+  isValidEmail,
+  maskEmail,
+  resolveNotificationRecipient,
+  sendInquiryEmailNotification,
+  sendTestEmailNotification,
+} from './_mailer.js';
 
 const INQUIRIES_PATH = 'cms/inquiries.json';
+const CONTENT_PATH = 'cms/site-content.json';
 
 function safeCompare(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !b.length) return false;
@@ -50,11 +59,46 @@ async function saveInquiries(inquiries) {
   return inquiries;
 }
 
+async function readSiteContentSafe() {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return {};
+  try {
+    const { blobs } = await list({ prefix: CONTENT_PATH, limit: 5 });
+    const manifest = blobs.find((b) => b.pathname === CONTENT_PATH) || blobs[0];
+    if (!manifest) return {};
+    const resp = await fetch(`${manifest.url}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!resp.ok) return {};
+    const data = await resp.json();
+    return data && typeof data === 'object' ? data : {};
+  } catch (_) {
+    return {};
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const action = String((req.query && req.query.action) || '').trim();
+
+    if (req.method === 'POST' && action === 'test-email') {
+      const auth = checkAuth(req);
+      if (!auth.ok) return res.status(auth.status).json({ ok: false, error: auth.error });
+      const cfg = getMailerConfig();
+      if (!cfg.configured) {
+        return res.status(400).json({
+          ok: false,
+          error: 'Chưa cấu hình SMTP_USER và SMTP_PASS (Gmail App Password) trong Environment Variables.',
+        });
+      }
+      const siteContent = await readSiteContentSafe();
+      const result = await sendTestEmailNotification(siteContent);
+      return res.status(200).json({
+        ok: true,
+        sent: Boolean(result && result.sent),
+        to: result && result.to ? result.to : resolveNotificationRecipient(siteContent),
+      });
+    }
 
     // Public POST: Customer submits Contact Studio or Custom Piece Inquiry
     if (req.method === 'POST') {
@@ -67,15 +111,10 @@ export default async function handler(req, res) {
       const finish = String(body.finish || '').trim().slice(0, 40);
       const plaqueName = String(body.plaqueName || '').trim().slice(0, 60);
 
-      if (!name || !email || !message) {
-        return res.status(400).json({ ok: false, error: 'Name, email, and message are required.' });
+      if (!name || !isValidEmail(email) || !message) {
+        return res.status(400).json({ ok: false, error: 'Name, valid email, and message are required.' });
       }
 
-      if (!process.env.BLOB_READ_WRITE_TOKEN) {
-        return res.status(200).json({ ok: true, stored: false });
-      }
-
-      const { inquiries } = await readInquiries();
       const entry = {
         id: `inq_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
         source,
@@ -90,9 +129,28 @@ export default async function handler(req, res) {
         createdAt: new Date().toISOString(),
       };
 
-      const next = [entry, ...inquiries].slice(0, 300);
-      await saveInquiries(next);
-      return res.status(201).json({ ok: true, stored: true, inquiry: entry });
+      const hasBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+      let storedList = null;
+      if (hasBlob) {
+        const { inquiries } = await readInquiries();
+        storedList = [entry, ...inquiries].slice(0, 300);
+        await saveInquiries(storedList);
+      }
+
+      let emailed = false;
+      try {
+        const siteContent = await readSiteContentSafe();
+        const mailRes = await sendInquiryEmailNotification(entry, siteContent);
+        emailed = Boolean(mailRes && mailRes.sent);
+        if (emailed && hasBlob && storedList) {
+          entry.notifiedAt = new Date().toISOString();
+          await saveInquiries(storedList);
+        }
+      } catch (mailErr) {
+        console.error('[api/inquiries:mail]', mailErr && mailErr.message ? mailErr.message : mailErr);
+      }
+
+      return res.status(201).json({ ok: true, stored: hasBlob, emailed, inquiry: entry });
     }
 
     // Admin-only GET / PUT / DELETE
@@ -102,8 +160,21 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'GET') {
-      const { configured, inquiries } = await readInquiries();
-      return res.status(200).json({ ok: true, configured, inquiries });
+      const [{ configured, inquiries }, siteContent] = await Promise.all([
+        readInquiries(),
+        readSiteContentSafe(),
+      ]);
+      const cfg = getMailerConfig();
+      return res.status(200).json({
+        ok: true,
+        configured,
+        inquiries,
+        emailStatus: {
+          configured: cfg.configured,
+          smtpUserMasked: cfg.user ? maskEmail(cfg.user) : '',
+          recipient: resolveNotificationRecipient(siteContent),
+        },
+      });
     }
 
     if (!process.env.BLOB_READ_WRITE_TOKEN) {

@@ -1115,12 +1115,13 @@
         }
       }
 
-      if (heroContent && this.config.announcementEnabled) {
+      if (heroContent) {
         const ribbon = document.createElement('div');
         ribbon.className = 'xmas-hero-ribbon';
         ribbon.id = 'xmas-hero-ribbon';
         ribbon.setAttribute('data-xmas-node', '1');
         ribbon.textContent = this.getCopy().heroRibbon;
+        if (!this.config.announcementEnabled) ribbon.classList.add('is-hidden');
         heroContent.insertBefore(ribbon, heroContent.firstChild);
       }
 
@@ -1544,7 +1545,7 @@
       if (heroSec) this.animObserver.observe(heroSec);
     },
 
-    applyChristmasCopy() {
+    applyChristmasCopy(opts = {}) {
       if (!this.mounted) return;
       const copy = this.getCopy();
       const isNight = root.getAttribute('data-theme') !== 'day';
@@ -1558,15 +1559,23 @@
         if (el) el.innerHTML = val;
       };
 
-      if (this.config.announcementEnabled) {
-        setTxt('.hero-eyebrow span:last-child', copy.heroEyebrow);
-        setTxt('#xmas-hero-ribbon', copy.heroRibbon);
+      if (window.PeachyContentStudio && typeof window.PeachyContentStudio.applyToDocument === 'function') {
+        if (opts && opts.lightingOnly && typeof window.PeachyContentStudio.applyHeroLightingOnly === 'function') {
+          window.PeachyContentStudio.applyHeroLightingOnly();
+        } else {
+          window.PeachyContentStudio.applyToDocument({ onlyHero: true });
+        }
+      } else {
+        if (this.config.announcementEnabled) {
+          setTxt('.hero-eyebrow span:last-child', copy.heroEyebrow);
+          setTxt('#xmas-hero-ribbon', copy.heroRibbon);
+        }
+        setHtml('.hero-title', copy.heroTitleHtml);
+        setTxt('.hero-subtitle', copy.heroSubtitle);
+        setTxt('.hero-cta-row a.btn-primary span:first-child', copy.heroCta);
+        setTxt('#hero-light-label', isNight ? copy.heroLightToDay : copy.heroLightToNight);
+        setTxt('#hero-mode-caption', isNight ? copy.heroCaptionNight : copy.heroCaptionDay);
       }
-      setHtml('.hero-title', copy.heroTitleHtml);
-      setTxt('.hero-subtitle', copy.heroSubtitle);
-      setTxt('.hero-cta-row a.btn-primary span:first-child', copy.heroCta);
-      setTxt('#hero-light-label', isNight ? copy.heroLightToDay : copy.heroLightToNight);
-      setTxt('#hero-mode-caption', isNight ? copy.heroCaptionNight : copy.heroCaptionDay);
       setTxt('#xmas-intro-script', copy.introScript);
       setTxt('#xmas-globe-label', copy.globeBtn);
       setTxt('#xmas-keepsake-tag', copy.keepsakeTag);
@@ -1603,7 +1612,7 @@
         const nextTheme = root.getAttribute('data-theme');
         const nextLang = root.getAttribute('lang');
         if (nextTheme !== lastTheme || nextLang !== lastLang) {
-          this.applyChristmasCopy();
+          this.applyChristmasCopy({ lightingOnly: nextLang === lastLang });
           if (nextTheme === 'night' && lastTheme !== 'night') {
             const garland = document.getElementById('xmas-hero-garland');
             if (garland) {

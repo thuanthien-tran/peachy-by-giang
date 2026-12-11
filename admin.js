@@ -348,19 +348,38 @@ async function resetCmsSection(section) {
 /* ==========================================================================
    Tabs Navigation
    ========================================================================== */
-document.querySelectorAll('.cms-tab').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const target = btn.dataset.tab;
-    document.querySelectorAll('.cms-tab').forEach((b) => {
-      const active = b === btn;
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-selected', String(active));
-    });
-    document.querySelectorAll('.tab-panel').forEach((panel) => {
-      panel.classList.toggle('is-hidden', panel.id !== `tab-${target}`);
-    });
+function activateAdminTab(target) {
+  document.querySelectorAll('.cms-tab').forEach((b) => {
+    const active = b.dataset.tab === target;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', String(active));
   });
+  document.querySelectorAll('.tab-panel').forEach((panel) => {
+    panel.classList.toggle('is-hidden', panel.id !== `tab-${target}`);
+  });
+  if (target === 'content-studio' && window.PeachyAdminContentStudio) {
+    window.PeachyAdminContentStudio.onTabActivated();
+  }
+}
+
+document.querySelectorAll('.cms-tab').forEach((btn) => {
+  btn.addEventListener('click', () => activateAdminTab(btn.dataset.tab));
 });
+
+window.__peachyAdminBridge = {
+  getPassword: () => adminPassword,
+  isApiAvailable: () => apiAvailable,
+  getCmsContent: () => cmsContent,
+  setCmsContent: (next) => { cmsContent = next || {}; },
+  saveLocalCms: (section, data) => {
+    const local = readLocalStorage('peachy-local-cms', {});
+    local[section] = data;
+    writeLocalStorage('peachy-local-cms', local);
+    cmsContent = local;
+  },
+  openTab: (tabId) => activateAdminTab(tabId),
+  getActivePublishedTheme: () => (cmsContent.theme && cmsContent.theme.activeTheme) || 'default',
+};
 
 /* ==========================================================================
    TAB 1: STUDIO JOURNAL (CREATE, READ, UPDATE, DELETE, PIN, HIDE)
@@ -1145,6 +1164,7 @@ $('maker-form').addEventListener('submit', async (e) => {
       email: $('m-email').value.trim() || 'giangpeachy@gmail.com',
     });
     setStatus($('m-status'), 'Đã cập nhật hồ sơ Meet Giang!', false, 'story');
+    if (apiAvailable) loadInquiries();
   } catch (err) {
     setStatus($('m-status'), err.message, true);
   } finally {
@@ -1176,7 +1196,10 @@ async function hydrateAllTabs() {
     try {
       const [jRes, cRes] = await Promise.all([
         fetch('/api/journal?all=1', { cache: 'no-store' }),
-        fetch('/api/content', { cache: 'no-store' }),
+        fetch('/api/content?includeDrafts=1', {
+          cache: 'no-store',
+          headers: adminPassword ? { 'x-admin-password': adminPassword } : {},
+        }),
       ]);
       const jData = jRes.ok ? await jRes.json() : { posts: [] };
       const cData = cRes.ok ? await cRes.json() : { content: {} };
@@ -1203,6 +1226,9 @@ async function hydrateAllTabs() {
   renderStudioEditor();
   renderMusicEditor();
   renderAppearanceEditor();
+  if (window.PeachyAdminContentStudio && typeof window.PeachyAdminContentStudio.hydrate === 'function') {
+    window.PeachyAdminContentStudio.hydrate(cmsContent);
+  }
   await loadInquiries();
 }
 
@@ -1589,6 +1615,24 @@ const SEASON_META = {
     activatingMsg: 'Đang kích hoạt A Little Tết Wonderland...',
     publishedMsg: 'Đã xuất bản A Little Tết Wonderland lên trang chủ!',
   },
+  summer: {
+    id: 'summer',
+    title: 'Summer Daydream — Where the Garden Meets the Sea (Đang bật công khai)',
+    shortName: 'Summer Daydream',
+    pill: '☀ SUMMER DAYDREAM LIVE',
+    confirmPrompt: 'Xuất bản giao diện Summer Daydream (Where the Garden Meets the Sea) cho toàn bộ khách truy cập trang chủ?',
+    activatingMsg: 'Đang kích hoạt Summer Daydream...',
+    publishedMsg: 'Đã xuất bản Summer Daydream lên trang chủ!',
+  },
+  autumn: {
+    id: 'autumn',
+    title: 'Autumn Whisper — The Golden Woodland (Đang bật công khai)',
+    shortName: 'Autumn Whisper',
+    pill: '🍁 AUTUMN WHISPER LIVE',
+    confirmPrompt: 'Xuất bản giao diện Autumn Whisper (The Golden Woodland) cho toàn bộ khách truy cập trang chủ?',
+    activatingMsg: 'Đang kích hoạt Autumn Whisper...',
+    publishedMsg: 'Đã xuất bản Autumn Whisper lên trang chủ!',
+  },
 };
 
 const DEFAULT_THEME_SETTINGS = {
@@ -1635,19 +1679,23 @@ function renderAppearanceEditor() {
   if (banner) {
     banner.classList.toggle('is-christmas', active === 'christmas');
     banner.classList.toggle('is-tet', active === 'tet');
+    banner.classList.toggle('is-summer', active === 'summer');
+    banner.classList.toggle('is-autumn', active === 'autumn');
   }
   if (label) label.textContent = meta.title;
   if (pill) {
     pill.textContent = meta.pill;
     pill.classList.toggle('is-christmas', active === 'christmas');
     pill.classList.toggle('is-tet', active === 'tet');
+    pill.classList.toggle('is-summer', active === 'summer');
+    pill.classList.toggle('is-autumn', active === 'autumn');
   }
   if (prevPill) {
     prevPill.classList.toggle('is-hidden', !lastPreviewedInfo);
     if (lastPreviewedInfo) prevPill.textContent = `PREVIEW: ${lastPreviewedInfo}`;
   }
 
-  ['default', 'christmas', 'tet'].forEach((id) => {
+  ['default', 'christmas', 'tet', 'summer', 'autumn'].forEach((id) => {
     const isAct = active === id;
     const card = $(`th-card-${id}`);
     const badge = $(`th-badge-${id}`);
@@ -1659,6 +1707,8 @@ function renderAppearanceEditor() {
       if (id === 'default') btn.textContent = isAct ? 'Đang áp dụng Mặc định' : 'Quay về Mặc định';
       else if (id === 'christmas') btn.textContent = isAct ? 'Đang xuất bản Giáng sinh ✦' : 'Xuất bản Giáng sinh ✦';
       else if (id === 'tet') btn.textContent = isAct ? 'Đang xuất bản Tết Việt ✿' : 'Xuất bản Tết Việt ✿';
+      else if (id === 'summer') btn.textContent = isAct ? 'Đang xuất bản Mùa Hạ ☀' : 'Xuất bản Mùa Hạ ☀';
+      else if (id === 'autumn') btn.textContent = isAct ? 'Đang xuất bản Mùa Thu 🍁' : 'Xuất bản Mùa Thu 🍁';
     }
   });
 
@@ -1738,6 +1788,12 @@ if ($('th-activate-christmas')) {
 if ($('th-activate-tet')) {
   $('th-activate-tet').addEventListener('click', () => publishSeasonalTheme('tet'));
 }
+if ($('th-activate-summer')) {
+  $('th-activate-summer').addEventListener('click', () => publishSeasonalTheme('summer'));
+}
+if ($('th-activate-autumn')) {
+  $('th-activate-autumn').addEventListener('click', () => publishSeasonalTheme('autumn'));
+}
 if ($('th-preview-default')) {
   $('th-preview-default').addEventListener('click', () => openSeasonalPreview('default'));
 }
@@ -1752,6 +1808,18 @@ if ($('th-preview-tet-night')) {
 }
 if ($('th-preview-tet-day')) {
   $('th-preview-tet-day').addEventListener('click', () => openSeasonalPreview('tet', 'day'));
+}
+if ($('th-preview-summer-night')) {
+  $('th-preview-summer-night').addEventListener('click', () => openSeasonalPreview('summer', 'night'));
+}
+if ($('th-preview-summer-day')) {
+  $('th-preview-summer-day').addEventListener('click', () => openSeasonalPreview('summer', 'day'));
+}
+if ($('th-preview-autumn-night')) {
+  $('th-preview-autumn-night').addEventListener('click', () => openSeasonalPreview('autumn', 'night'));
+}
+if ($('th-preview-autumn-day')) {
+  $('th-preview-autumn-day').addEventListener('click', () => openSeasonalPreview('autumn', 'day'));
 }
 if ($('th-save-options')) {
   $('th-save-options').addEventListener('click', async () => {
@@ -1779,6 +1847,40 @@ if ($('th-save-options')) {
 let inquiriesList = [];
 let inboxFilter = 'all';
 let inboxSearchQuery = '';
+let inboxEmailStatus = null;
+
+function renderEmailStatusBanner() {
+  const banner = $('inbox-mail-banner');
+  const titleEl = $('inbox-mail-title');
+  const subEl = $('inbox-mail-sub');
+  const testBtn = $('inbox-test-email-btn');
+  if (!banner || !titleEl || !subEl) return;
+
+  const fallbackRecipient = (cmsContent.maker && cmsContent.maker.email) || 'giangpeachy@gmail.com';
+  const recipient = (inboxEmailStatus && inboxEmailStatus.recipient) || fallbackRecipient;
+  const configured = Boolean(inboxEmailStatus && inboxEmailStatus.configured);
+  const maskedSender = (inboxEmailStatus && inboxEmailStatus.smtpUserMasked) || '';
+
+  banner.classList.toggle('is-ok', configured);
+  banner.classList.toggle('is-warn', !configured);
+
+  if (!apiAvailable) {
+    titleEl.textContent = `Nhận thông báo về: ${recipient} (Chế độ Local demo)`;
+    subEl.textContent = 'Cần chạy server Node.js/Vercel kèm SMTP_USER & SMTP_PASS để gửi Gmail tự động.';
+    if (testBtn) testBtn.disabled = true;
+    return;
+  }
+
+  if (configured) {
+    titleEl.textContent = `✓ Tự động báo Gmail đang BẬT → ${recipient}`;
+    subEl.textContent = `Gửi qua Gmail App Password (${maskedSender}) ngay khi có khách gửi form 04 hoặc 09.`;
+    if (testBtn) testBtn.disabled = false;
+  } else {
+    titleEl.textContent = `⚠ Chưa cấu hình Gmail App Password (vẫn lưu về Hộp thư)`;
+    subEl.textContent = `Email nhận hiện tại: ${recipient}. Hãy thêm SMTP_USER và SMTP_PASS (16 ký tự App Password) vào .env trên VPS hoặc Vercel Environment Variables.`;
+    if (testBtn) testBtn.disabled = true;
+  }
+}
 
 function formatInquiryDate(iso) {
   if (!iso) return '';
@@ -1875,6 +1977,7 @@ function renderInbox() {
             </div>
             <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
               <span class="inbox-pill">${escapeHtml(sourceLabel)}</span>
+              ${item.notifiedAt ? '<span class="inbox-pill is-done" title="Đã gửi email thông báo tới Gmail">Đã báo mail ✓</span>' : ''}
               <span class="inbox-pill${item.replied ? ' is-done' : ''}">${item.replied ? 'Đã trả lời' : 'Chưa trả lời'}</span>
             </div>
           </div>
@@ -1981,6 +2084,8 @@ async function loadInquiries() {
   if (!apiAvailable) {
     const local = readLocalStorage('peachy-local-inquiries', []);
     inquiriesList = Array.isArray(local) ? local : [];
+    inboxEmailStatus = null;
+    renderEmailStatusBanner();
     renderInbox();
     return;
   }
@@ -1992,8 +2097,11 @@ async function loadInquiries() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Không thể tải hộp thư');
     inquiriesList = Array.isArray(data.inquiries) ? data.inquiries : [];
+    inboxEmailStatus = data.emailStatus || null;
+    renderEmailStatusBanner();
     renderInbox();
   } catch (err) {
+    renderEmailStatusBanner();
     setStatus($('inbox-status'), err.message, true);
   }
 }
@@ -2072,6 +2180,27 @@ if ($('inbox-refresh-btn')) {
   $('inbox-refresh-btn').addEventListener('click', () => {
     setStatus($('inbox-status'), 'Đang tải lại hộp thư...');
     loadInquiries().then(() => setStatus($('inbox-status'), 'Đã cập nhật hộp thư mới nhất.'));
+  });
+}
+
+if ($('inbox-test-email-btn')) {
+  $('inbox-test-email-btn').addEventListener('click', async () => {
+    const btn = $('inbox-test-email-btn');
+    btn.disabled = true;
+    setStatus($('inbox-status'), 'Đang gửi email kiểm tra qua Gmail SMTP...');
+    try {
+      const res = await fetch('/api/inquiries?action=test-email', {
+        method: 'POST',
+        headers: { 'x-admin-password': adminPassword },
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Không thể gửi email thử.');
+      setStatus($('inbox-status'), `Đã gửi email test thành công tới ${data.to}! Hãy kiểm tra hộp thư đến (hoặc tab Quảng cáo/Spam).`);
+    } catch (err) {
+      setStatus($('inbox-status'), `Lỗi gửi email: ${err.message}`, true);
+    } finally {
+      btn.disabled = false;
+    }
   });
 }
 

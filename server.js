@@ -4,6 +4,18 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import {
+  applyContentStudioMutation,
+  sanitizePublicContentResponse,
+} from './api/_content-studio-validator.js';
+import {
+  getMailerConfig,
+  isValidEmail,
+  maskEmail,
+  resolveNotificationRecipient,
+  sendInquiryEmailNotification,
+  sendTestEmailNotification,
+} from './api/_mailer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,8 +62,8 @@ const MAX_JSON_BYTES = 2 * 1024 * 1024;
 const POSTS_FILE = path.join(DATA_DIR, 'posts.json');
 const CONTENT_FILE = path.join(DATA_DIR, 'site-content.json');
 const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
-const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme']);
-const VALID_SEASONS = new Set(['default', 'christmas', 'tet']);
+const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme', 'contentStudio']);
+const VALID_SEASONS = new Set(['default', 'christmas', 'tet', 'summer', 'autumn']);
 
 function sanitizeThemeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
@@ -119,11 +131,17 @@ const PUBLIC_ROOT_FILES = new Set([
   'styles.css',
   'christmas.css',
   'tet.css',
+  'summer.css',
+  'autumn.css',
   'script.js',
   'christmas.js',
   'tet.js',
+  'summer.js',
+  'autumn.js',
   'i18n.js',
+  'content-studio.js',
   'admin.js',
+  'admin-content-studio.js',
 ]);
 
 const DEFAULT_SEED_POSTS = [
@@ -472,7 +490,16 @@ async function handleJournalApi(req, res, urlObj) {
 async function handleContentApi(req, res, urlObj) {
   if (req.method === 'GET') {
     const { data } = await readJsonFile(CONTENT_FILE, {});
-    const content = data && typeof data === 'object' ? data : {};
+    const rawContent = data && typeof data === 'object' ? data : {};
+    const wantsDrafts = urlObj.searchParams.get('includeDrafts') === '1';
+    let content = sanitizePublicContentResponse(rawContent);
+    if (wantsDrafts) {
+      const provided = String(req.headers['x-admin-password'] || '');
+      const expected = process.env.ADMIN_PASSWORD || '';
+      if (expected && safeCompare(provided, expected)) {
+        content = rawContent;
+      }
+    }
     return sendJson(res, 200, { ok: true, runtime: 'vps', configured: true, content });
   }
 
@@ -484,10 +511,24 @@ async function handleContentApi(req, res, urlObj) {
     const { data } = await readJsonFile(CONTENT_FILE, {});
     const next = data && typeof data === 'object' ? { ...data } : {};
 
-    if (body.section && ALLOWED_SECTIONS.has(body.section)) {
+    if (body.section === 'contentStudio') {
+      const result = applyContentStudioMutation(next.contentStudio, body.data);
+      if (!result.ok) {
+        return sendJson(res, result.status || 400, {
+          ok: false,
+          error: result.error,
+          errors: result.errors || undefined,
+          conflict: result.conflict || undefined,
+          currentRevision: result.currentRevision,
+          content: result.conflict ? next : undefined,
+        });
+      }
+      next.contentStudio = result.studio;
+    } else if (body.section && ALLOWED_SECTIONS.has(body.section)) {
       next[body.section] = body.section === 'theme' ? sanitizeThemeConfig(body.data) : body.data;
     } else if (body.content && typeof body.content === 'object') {
       for (const key of ALLOWED_SECTIONS) {
+        if (key === 'contentStudio') continue;
         if (body.content[key] !== undefined) {
           next[key] = key === 'theme' ? sanitizeThemeConfig(body.content[key]) : body.content[key];
         }
@@ -498,7 +539,11 @@ async function handleContentApi(req, res, urlObj) {
 
     next.updatedAt = new Date().toISOString();
     await writeJsonFile(CONTENT_FILE, next);
-    return sendJson(res, 200, { ok: true, content: next });
+    return sendJson(res, 200, {
+      ok: true,
+      content: next,
+      revision: next.contentStudio ? next.contentStudio.revision : 0,
+    });
   }
 
   if (req.method === 'DELETE') {
@@ -519,6 +564,26 @@ async function handleContentApi(req, res, urlObj) {
 }
 
 async function handleInquiriesApi(req, res, urlObj) {
+  if (req.method === 'POST' && urlObj.searchParams.get('action') === 'test-email') {
+    const auth = checkAuth(req);
+    if (!auth.ok) return sendJson(res, auth.status, { ok: false, error: auth.error });
+    const cfg = getMailerConfig();
+    if (!cfg.configured) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Chưa cấu hình SMTP_USER và SMTP_PASS (Gmail App Password) trong file .env trên VPS.',
+      });
+    }
+    const contentRes = await readJsonFile(CONTENT_FILE, {});
+    const siteContent = contentRes && contentRes.data && typeof contentRes.data === 'object' ? contentRes.data : {};
+    const result = await sendTestEmailNotification(siteContent);
+    return sendJson(res, 200, {
+      ok: true,
+      sent: Boolean(result && result.sent),
+      to: result && result.to ? result.to : resolveNotificationRecipient(siteContent),
+    });
+  }
+
   if (req.method === 'POST') {
     const ip = getClientIp(req);
     const now = Date.now();
@@ -546,7 +611,7 @@ async function handleInquiriesApi(req, res, urlObj) {
     const finish = String(body.finish || '').trim().slice(0, 40);
     const plaqueName = String(body.plaqueName || '').trim().slice(0, 60);
 
-    if (!name || !email || !email.includes('@') || !message) {
+    if (!name || !isValidEmail(email) || !message) {
       return sendJson(res, 400, { ok: false, error: 'Name, valid email, and message are required.' });
     }
 
@@ -568,16 +633,45 @@ async function handleInquiriesApi(req, res, urlObj) {
 
     const next = [entry, ...inquiries].slice(0, 300);
     await writeJsonFile(INQUIRIES_FILE, next);
-    return sendJson(res, 201, { ok: true, stored: true, inquiry: entry });
+
+    let emailed = false;
+    try {
+      const contentRes = await readJsonFile(CONTENT_FILE, {});
+      const siteContent = contentRes && contentRes.data && typeof contentRes.data === 'object' ? contentRes.data : {};
+      const mailRes = await sendInquiryEmailNotification(entry, siteContent);
+      emailed = Boolean(mailRes && mailRes.sent);
+      if (emailed) {
+        entry.notifiedAt = new Date().toISOString();
+        await writeJsonFile(INQUIRIES_FILE, next);
+      }
+    } catch (mailErr) {
+      console.error('[inquiries:mail]', mailErr && mailErr.message ? mailErr.message : mailErr);
+    }
+
+    return sendJson(res, 201, { ok: true, stored: true, emailed, inquiry: entry });
   }
 
   const auth = checkAuth(req);
   if (!auth.ok) return sendJson(res, auth.status, { ok: false, error: auth.error });
 
   if (req.method === 'GET') {
-    const { data } = await readJsonFile(INQUIRIES_FILE, []);
+    const [{ data }, contentRes] = await Promise.all([
+      readJsonFile(INQUIRIES_FILE, []),
+      readJsonFile(CONTENT_FILE, {}),
+    ]);
     const inquiries = Array.isArray(data) ? data : [];
-    return sendJson(res, 200, { ok: true, configured: true, inquiries });
+    const siteContent = contentRes && contentRes.data && typeof contentRes.data === 'object' ? contentRes.data : {};
+    const cfg = getMailerConfig();
+    return sendJson(res, 200, {
+      ok: true,
+      configured: true,
+      inquiries,
+      emailStatus: {
+        configured: cfg.configured,
+        smtpUserMasked: cfg.user ? maskEmail(cfg.user) : '',
+        recipient: resolveNotificationRecipient(siteContent),
+      },
+    });
   }
 
   if (req.method === 'PUT' || req.method === 'PATCH') {
@@ -805,8 +899,10 @@ async function serveStatic(req, res, pathname) {
    Seasonal Theme Preview Tokens & Zero-Flash Index SSR Injection
    ========================================================================== */
 const SEASON_SSR_ASSETS = {
-  christmas: { cssId: 'peachy-christmas-css', css: './christmas.css?v=9', jsId: 'peachy-christmas-js', js: './christmas.js?v=9' },
-  tet: { cssId: 'peachy-tet-css', css: './tet.css?v=2', jsId: 'peachy-tet-js', js: './tet.js?v=2' },
+  christmas: { cssId: 'peachy-christmas-css', css: './christmas.css?v=10', jsId: 'peachy-christmas-js', js: './christmas.js?v=10' },
+  tet: { cssId: 'peachy-tet-css', css: './tet.css?v=3', jsId: 'peachy-tet-js', js: './tet.js?v=3' },
+  summer: { cssId: 'peachy-summer-css', css: './summer.css?v=2', jsId: 'peachy-summer-js', js: './summer.js?v=2' },
+  autumn: { cssId: 'peachy-autumn-css', css: './autumn.css?v=1', jsId: 'peachy-autumn-js', js: './autumn.js?v=1' },
 };
 
 function signPreviewToken(config) {
@@ -877,14 +973,19 @@ async function serveIndexHtml(req, res, urlObj) {
 
   const previewToken = String(urlObj.searchParams.get('season_preview') || '').trim();
   const previewConfig = previewToken ? verifyPreviewToken(previewToken) : null;
-  const isPreview = Boolean(previewConfig);
+  const isContentPreview = urlObj.searchParams.get('content_preview') === '1';
+  const isPreview = Boolean(previewConfig) || isContentPreview;
   const effective = previewConfig || storedTheme;
   const seasonAsset = SEASON_SSR_ASSETS[effective.activeTheme] || null;
+  const publicContent = sanitizePublicContentResponse(data);
+  const publicStudioPayload = publicContent.contentStudio
+    ? JSON.stringify(publicContent.contentStudio).replace(/</g, '\\u003c')
+    : 'null';
 
-  // SSR inject data-season so initial paint has zero flash of incorrect theme
+  // SSR inject data-season & published Content Studio so initial paint has zero flash
   const seasonPayload = JSON.stringify({
     ...effective,
-    isPreview,
+    isPreview: Boolean(previewConfig),
   }).replace(/</g, '\\u003c');
 
   html = html.replace(
@@ -893,7 +994,7 @@ async function serveIndexHtml(req, res, urlObj) {
   );
 
   const headInject = [
-    `<script>window.__PEACHY_SEASON__=${seasonPayload};</script>`,
+    `<script>window.__PEACHY_SEASON__=${seasonPayload};window.__PEACHY_CONTENT_STUDIO__=${publicStudioPayload};</script>`,
     seasonAsset
       ? `<link rel="stylesheet" href="${seasonAsset.css}" id="${seasonAsset.cssId}" />`
       : '',

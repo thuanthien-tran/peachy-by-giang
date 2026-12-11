@@ -1,9 +1,13 @@
 import crypto from 'node:crypto';
 import { list, put } from '@vercel/blob';
+import {
+  applyContentStudioMutation,
+  sanitizePublicContentResponse,
+} from './_content-studio-validator.js';
 
 const CONTENT_PATH = 'cms/site-content.json';
-const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme']);
-const VALID_SEASONS = new Set(['default', 'christmas', 'tet']);
+const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme', 'contentStudio']);
+const VALID_SEASONS = new Set(['default', 'christmas', 'tet', 'summer', 'autumn']);
 
 function sanitizeThemeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
@@ -70,7 +74,16 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const { configured, content } = await readContentFromBlob();
+      const { configured, content: rawContent } = await readContentFromBlob();
+      const wantsDrafts = String((req.query && req.query.includeDrafts) || '') === '1';
+      let content = sanitizePublicContentResponse(rawContent);
+      if (wantsDrafts) {
+        const expected = process.env.ADMIN_PASSWORD || '';
+        const provided = String(req.headers['x-admin-password'] || '');
+        if (expected && safeCompare(provided, expected)) {
+          content = rawContent;
+        }
+      }
       return res.status(200).json({ ok: true, configured, content });
     }
 
@@ -92,10 +105,24 @@ export default async function handler(req, res) {
       const { content } = await readContentFromBlob();
       const next = { ...content };
 
-      if (body.section && ALLOWED_SECTIONS.has(body.section)) {
+      if (body.section === 'contentStudio') {
+        const result = applyContentStudioMutation(next.contentStudio, body.data);
+        if (!result.ok) {
+          return res.status(result.status || 400).json({
+            ok: false,
+            error: result.error,
+            errors: result.errors || undefined,
+            conflict: result.conflict || undefined,
+            currentRevision: result.currentRevision,
+            content: result.conflict ? next : undefined,
+          });
+        }
+        next.contentStudio = result.studio;
+      } else if (body.section && ALLOWED_SECTIONS.has(body.section)) {
         next[body.section] = body.section === 'theme' ? sanitizeThemeConfig(body.data) : body.data;
       } else if (body.content && typeof body.content === 'object') {
         for (const key of ALLOWED_SECTIONS) {
+          if (key === 'contentStudio') continue;
           if (body.content[key] !== undefined) {
             next[key] = key === 'theme' ? sanitizeThemeConfig(body.content[key]) : body.content[key];
           }
@@ -106,7 +133,11 @@ export default async function handler(req, res) {
 
       next.updatedAt = new Date().toISOString();
       await saveContentToBlob(next);
-      return res.status(200).json({ ok: true, content: next });
+      return res.status(200).json({
+        ok: true,
+        content: next,
+        revision: next.contentStudio ? next.contentStudio.revision : 0,
+      });
     }
 
     if (req.method === 'DELETE') {

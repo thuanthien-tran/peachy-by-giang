@@ -95,10 +95,19 @@
         : (isNight ? '<span>Switch to Daylight</span>' : '<span>Switch to Night Glow</span>');
     }
     if (window.PeachyChristmas && window.PeachyChristmas.mounted) {
-      window.PeachyChristmas.applyChristmasCopy();
+      window.PeachyChristmas.applyChristmasCopy({ lightingOnly: true });
     }
     if (window.PeachyTet && window.PeachyTet.mounted) {
-      window.PeachyTet.applyTetCopy();
+      window.PeachyTet.applyTetCopy({ lightingOnly: true });
+    }
+    if (window.PeachySummer && window.PeachySummer.mounted) {
+      window.PeachySummer.applySummerCopy({ lightingOnly: true });
+    }
+    if (window.PeachyAutumn && window.PeachyAutumn.mounted) {
+      window.PeachyAutumn.applyAutumnCopy({ lightingOnly: true });
+    }
+    if (window.PeachyContentStudio && typeof window.PeachyContentStudio.applyHeroLightingOnly === 'function') {
+      window.PeachyContentStudio.applyHeroLightingOnly();
     }
   }
 
@@ -1834,7 +1843,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(record),
       });
-      if (res.ok) return true;
+      const json = await res.json().catch(() => null);
+      if (res.ok) return { ok: true, emailed: Boolean(json && json.emailed) };
+      if (res.status >= 400 && res.status < 500) {
+        return { ok: false, error: (json && json.error) || 'Vui lòng kiểm tra lại thông tin.' };
+      }
     } catch (_) {}
 
     // Local preview fallback (when /api/inquiries is not running on static localhost)
@@ -1845,7 +1858,105 @@
       next.unshift(record);
       localStorage.setItem('peachy-local-inquiries', JSON.stringify(next.slice(0, 200)));
     } catch (_) {}
-    return true;
+    return { ok: true, localFallback: true };
+  }
+
+  const inquirySuccessModal = document.getElementById('inquiry-success-modal');
+  const closeInquiryModalBtn = document.getElementById('close-inquiry-modal');
+  const inquirySuccessOkBtn = document.getElementById('inquiry-success-ok');
+  const inquirySuccessKicker = document.getElementById('inquiry-success-kicker');
+  const inquirySuccessTitle = document.getElementById('inquiry-success-title');
+  const inquirySuccessBody = document.getElementById('inquiry-success-body');
+  const inquiryReceiptEmailLabel = document.getElementById('inquiry-receipt-email-label');
+  const inquiryReceiptEmail = document.getElementById('inquiry-receipt-email');
+  const inquiryReceiptSummaryRow = document.getElementById('inquiry-receipt-summary-row');
+  const inquiryReceiptSummaryLabel = document.getElementById('inquiry-receipt-summary-label');
+  const inquiryReceiptSummary = document.getElementById('inquiry-receipt-summary');
+  const inquiryReceiptEtaLabel = document.getElementById('inquiry-receipt-eta-label');
+  const inquiryReceiptEta = document.getElementById('inquiry-receipt-eta');
+  const inquirySuccessOkLabel = document.getElementById('inquiry-success-ok-label');
+  let inquiryLastFocusEl = null;
+
+  function openInquirySuccessModal({ source, name, email, summary }) {
+    if (!inquirySuccessModal) return;
+    const d = getDict();
+    const sm = d && d.contact && d.contact.successModal;
+    const isCustom = source === 'custom';
+    const cleanName = (name || '').trim();
+    const cleanEmail = (email || '').trim();
+    const cleanSummary = (summary || '').trim();
+
+    if (inquirySuccessKicker) {
+      inquirySuccessKicker.textContent = sm
+        ? (isCustom ? sm.kickerCustom : sm.kickerContact)
+        : (isCustom ? 'COMMISSION RECEIVED · PEACHY STUDIO' : 'MESSAGE DELIVERED · PEACHY STUDIO');
+    }
+    if (inquirySuccessTitle) {
+      inquirySuccessTitle.textContent = sm && typeof sm.title === 'function'
+        ? sm.title(cleanName)
+        : (cleanName ? `Thank you, ${cleanName}!` : 'Thank you!');
+    }
+    if (inquirySuccessBody) {
+      inquirySuccessBody.textContent = sm
+        ? (isCustom ? sm.bodyCustom : sm.bodyContact)
+        : 'Your message has been safely delivered to Giang’s studio inbox. Every note is read personally.';
+    }
+    if (inquiryReceiptEmailLabel) {
+      inquiryReceiptEmailLabel.textContent = sm ? sm.labelEmail : 'REPLY TO';
+    }
+    if (inquiryReceiptEmail) {
+      inquiryReceiptEmail.textContent = cleanEmail || '—';
+    }
+    if (inquiryReceiptSummaryLabel) {
+      inquiryReceiptSummaryLabel.textContent = sm ? sm.labelSummary : 'DETAILS';
+    }
+    if (inquiryReceiptSummary && inquiryReceiptSummaryRow) {
+      inquiryReceiptSummary.textContent = cleanSummary;
+      inquiryReceiptSummaryRow.classList.toggle('is-hidden', !cleanSummary);
+    }
+    if (inquiryReceiptEtaLabel) {
+      inquiryReceiptEtaLabel.textContent = sm ? sm.labelEta : 'EXPECTED REPLY';
+    }
+    if (inquiryReceiptEta) {
+      inquiryReceiptEta.textContent = sm
+        ? (isCustom ? sm.etaCustom : sm.etaContact)
+        : (isCustom ? 'Within 24–48 hours' : 'Within 24 hours');
+    }
+    if (inquirySuccessOkLabel) {
+      inquirySuccessOkLabel.textContent = sm ? sm.okBtn : 'Got it, Back to Studio';
+    }
+
+    inquiryLastFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    inquirySuccessModal.classList.add('is-open');
+    inquirySuccessModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    if (inquirySuccessOkBtn) {
+      setTimeout(() => inquirySuccessOkBtn.focus(), 60);
+    }
+  }
+
+  function closeInquirySuccessModal() {
+    if (!inquirySuccessModal || !inquirySuccessModal.classList.contains('is-open')) return;
+    inquirySuccessModal.classList.remove('is-open');
+    inquirySuccessModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (inquiryLastFocusEl && typeof inquiryLastFocusEl.focus === 'function') {
+      inquiryLastFocusEl.focus();
+    }
+    inquiryLastFocusEl = null;
+  }
+
+  if (closeInquiryModalBtn) closeInquiryModalBtn.addEventListener('click', closeInquirySuccessModal);
+  if (inquirySuccessOkBtn) inquirySuccessOkBtn.addEventListener('click', closeInquirySuccessModal);
+  if (inquirySuccessModal) {
+    inquirySuccessModal.addEventListener('click', (e) => {
+      if (e.target === inquirySuccessModal) closeInquirySuccessModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && inquirySuccessModal.classList.contains('is-open')) {
+        closeInquirySuccessModal();
+      }
+    });
   }
 
   const customInquiryForm = document.getElementById('custom-inquiry-form');
@@ -1859,26 +1970,72 @@
       const inqNameEl = document.getElementById('inq-name');
       const inqEmailEl = document.getElementById('inq-email');
       const inqIdeaEl = document.getElementById('inq-idea');
-      const submitBtn = customInquiryForm.querySelector('button[type="submit"]');
-      if (submitBtn) submitBtn.disabled = true;
+      const submitBtn = document.getElementById('custom-submit-btn') || customInquiryForm.querySelector('button[type="submit"]');
+      const submitLabel = document.getElementById('custom-submit-label');
+      const senderName = (inqNameEl && inqNameEl.value.trim()) || '';
+      const senderEmail = (inqEmailEl && inqEmailEl.value.trim()) || '';
+      const plaqueVal = (inqPlaque && inqPlaque.value.trim()) || '';
+      const defaultSubmitText = (d && d.custom && d.custom.submitBtn) || 'Send Inquiry to Studio ✦';
 
-      await submitStudioInquiry({
-        source: 'custom',
-        name: inqNameEl ? inqNameEl.value : '',
-        email: inqEmailEl ? inqEmailEl.value : '',
-        piece: activeCustomPiece,
-        finish: finishKey,
-        plaqueName: inqPlaque ? inqPlaque.value : '',
-        message: inqIdeaEl ? inqIdeaEl.value : '',
-      });
-
-      if (submitBtn) submitBtn.disabled = false;
-      customFeedback.textContent = d ? d.custom.feedbackSuccess : 'Thank you! Your custom request has been noted. Giang will reply within 24–48 hours.';
-      customInquiryForm.reset();
-      setTimeout(() => {
-        if (customModal.open) customModal.close();
+      if (customFeedback) {
         customFeedback.textContent = '';
-      }, 2400);
+        customFeedback.classList.remove('is-error');
+      }
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('is-sending');
+        submitBtn.setAttribute('aria-busy', 'true');
+      }
+      if (submitLabel && d && d.custom && d.custom.sendingBtn) {
+        submitLabel.textContent = d.custom.sendingBtn;
+      }
+      customInquiryForm.classList.add('is-submitting');
+
+      let submitRes = null;
+      try {
+        submitRes = await submitStudioInquiry({
+          source: 'custom',
+          name: senderName,
+          email: senderEmail,
+          piece: activeCustomPiece,
+          finish: finishKey,
+          plaqueName: plaqueVal,
+          message: inqIdeaEl ? inqIdeaEl.value : '',
+        });
+      } finally {
+        customInquiryForm.classList.remove('is-submitting');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('is-sending');
+          submitBtn.removeAttribute('aria-busy');
+        }
+        if (submitLabel) {
+          submitLabel.textContent = defaultSubmitText;
+        }
+      }
+
+      if (!submitRes || !submitRes.ok) {
+        if (customFeedback) {
+          customFeedback.classList.add('is-error');
+          customFeedback.textContent = (submitRes && submitRes.error) || 'Could not send request. Please check your email and try again.';
+        }
+        return;
+      }
+
+      const pieceObj = d && d.custom && d.custom.pieces && d.custom.pieces[activeCustomPiece];
+      const pieceLabel = (pieceObj && (pieceObj.name || pieceObj.short)) || activeCustomPiece || '';
+      const summaryParts = [];
+      if (pieceLabel) summaryParts.push(pieceLabel);
+      if (plaqueVal) summaryParts.push(`“${plaqueVal}”`);
+
+      customInquiryForm.reset();
+      if (customModal && customModal.open) customModal.close();
+      openInquirySuccessModal({
+        source: 'custom',
+        name: senderName,
+        email: senderEmail,
+        summary: summaryParts.join(' · '),
+      });
     });
   }
 
@@ -2009,24 +2166,68 @@
   if (contactForm) {
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const sender = (contactName && contactName.value.trim()) || 'friend';
-      const submitBtn = contactForm.querySelector('button[type="submit"]');
-      if (submitBtn) submitBtn.disabled = true;
+      const d = getDict();
+      const sender = (contactName && contactName.value.trim()) || '';
+      const senderEmail = (contactEmail && contactEmail.value.trim()) || '';
+      const topicVal = contactTopic ? contactTopic.value : '';
+      const topicOption = contactTopic && contactTopic.options && contactTopic.selectedIndex >= 0
+        ? contactTopic.options[contactTopic.selectedIndex]
+        : null;
+      const topicText = (topicOption && topicOption.textContent && topicOption.textContent.trim()) || topicVal;
+      const submitBtn = document.getElementById('contact-submit-btn') || contactForm.querySelector('button[type="submit"]');
+      const submitLabel = document.getElementById('contact-submit-label');
+      const defaultSubmitText = (d && d.contact && d.contact.submitBtn) || 'Send Message';
 
-      await submitStudioInquiry({
+      if (contactFeedback) {
+        contactFeedback.textContent = '';
+        contactFeedback.classList.remove('is-error');
+      }
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('is-sending');
+        submitBtn.setAttribute('aria-busy', 'true');
+      }
+      if (submitLabel && d && d.contact && d.contact.sendingBtn) {
+        submitLabel.textContent = d.contact.sendingBtn;
+      }
+      contactForm.classList.add('is-submitting');
+
+      let submitRes = null;
+      try {
+        submitRes = await submitStudioInquiry({
+          source: 'contact',
+          name: sender || 'friend',
+          email: senderEmail,
+          topic: topicVal,
+          message: contactMessage ? contactMessage.value : '',
+        });
+      } finally {
+        contactForm.classList.remove('is-submitting');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('is-sending');
+          submitBtn.removeAttribute('aria-busy');
+        }
+        if (submitLabel) {
+          submitLabel.textContent = defaultSubmitText;
+        }
+      }
+
+      if (!submitRes || !submitRes.ok) {
+        if (contactFeedback) {
+          contactFeedback.classList.add('is-error');
+          contactFeedback.textContent = (submitRes && submitRes.error) || 'Could not send message. Please check your email and try again.';
+        }
+        return;
+      }
+
+      contactForm.reset();
+      openInquirySuccessModal({
         source: 'contact',
         name: sender,
-        email: contactEmail ? contactEmail.value : '',
-        topic: contactTopic ? contactTopic.value : '',
-        message: contactMessage ? contactMessage.value : '',
+        email: senderEmail,
+        summary: topicText,
       });
-
-      if (submitBtn) submitBtn.disabled = false;
-      const d = getDict();
-      contactFeedback.textContent = d && d.contact
-        ? d.contact.feedbackSuccess(sender)
-        : `Thank you, ${sender}! Your message has been received. Giang will reply within 24 hours.`;
-      contactForm.reset();
     });
   }
 
@@ -2116,40 +2317,53 @@
      ------------------------------------------------------------------------ */
   let manifestoTrigger = null;
 
-  function setupManifestoReveal() {
-    const manifestoEl = document.getElementById('manifesto-text');
-    if (!manifestoEl) return;
-    const raw = manifestoEl.textContent.trim();
-    const words = raw.split(/\s+/);
-    manifestoEl.innerHTML = words
-      .map((w) => `<span class="manifesto-word">${w}</span>`)
-      .join(' ');
-
+  function refreshManifestoScrollReveal() {
     if (manifestoTrigger) {
       manifestoTrigger.kill();
       manifestoTrigger = null;
     }
-
-    if (prefersReducedMotion || typeof window.gsap === 'undefined') {
-      document.querySelectorAll('.manifesto-word').forEach((el) => (el.style.opacity = '1'));
+    const manifestoWords = document.querySelectorAll('#manifesto-text .manifesto-word');
+    const previewReduced = root.getAttribute('data-preview-reduced-motion') === '1';
+    if (prefersReducedMotion || previewReduced || typeof window.gsap === 'undefined') {
+      manifestoWords.forEach((el) => { el.style.opacity = '1'; });
       return;
     }
-
-    const manifestoWords = document.querySelectorAll('.manifesto-word');
     if (manifestoWords.length) {
       const tween = gsap.to(manifestoWords, {
         opacity: 1,
-        stagger: 0.08,
+        stagger: Math.min(0.08, 2.2 / Math.max(1, manifestoWords.length)),
         ease: 'none',
         scrollTrigger: {
           trigger: '.manifesto-section',
-          start: 'top 78%',
-          end: 'center 35%',
+          start: 'top 80%',
+          end: 'center 36%',
           scrub: 0.6,
         },
       });
       manifestoTrigger = tween.scrollTrigger;
     }
+  }
+
+  window.__refreshManifestoScrollReveal = refreshManifestoScrollReveal;
+
+  function setupManifestoReveal() {
+    const manifestoEl = document.getElementById('manifesto-text');
+    if (!manifestoEl) return;
+    if (!manifestoEl.querySelector('.manifesto-word')) {
+      const raw = manifestoEl.textContent.trim();
+      const words = raw.split(/\s+/).filter(Boolean);
+      manifestoEl.textContent = '';
+      const frag = document.createDocumentFragment();
+      words.forEach((w, idx) => {
+        if (idx > 0) frag.appendChild(document.createTextNode(' '));
+        const sp = document.createElement('span');
+        sp.className = 'manifesto-word';
+        sp.textContent = w;
+        frag.appendChild(sp);
+      });
+      manifestoEl.appendChild(frag);
+    }
+    refreshManifestoScrollReveal();
   }
 
   function setText(sel, text) {
@@ -2162,16 +2376,18 @@
     if (el && typeof html === 'string') el.innerHTML = html;
   }
 
-  function applyLanguage(lang) {
+  function applyLanguage(lang, persist = true) {
     currentLang = lang === 'vi' ? 'vi' : 'en';
     const d = getDict();
     if (!d) return;
 
     root.setAttribute('lang', currentLang);
     document.title = d.pageTitle;
-    try {
-      localStorage.setItem('peachy-lang', currentLang);
-    } catch (_) {}
+    if (persist) {
+      try {
+        localStorage.setItem('peachy-lang', currentLang);
+      } catch (_) {}
+    }
 
     // Language toggle buttons state
     document.querySelectorAll('[data-lang-opt]').forEach((el) => {
@@ -2198,25 +2414,27 @@
     });
 
     // Sync theme labels to new language
-    applyTheme(root.getAttribute('data-theme') || 'day');
+    applyTheme(root.getAttribute('data-theme') || 'day', persist);
 
-    // Hero
-    const heroEyebrowText = document.querySelector('.hero-eyebrow span:last-child');
-    if (heroEyebrowText) heroEyebrowText.textContent = d.hero.eyebrow;
-    setHtml('.hero-title', d.hero.titleHtml);
-    setText('.hero-subtitle', d.hero.subtitle);
-    const heroExploreSpan = document.querySelector('.hero-cta-row a span:first-child');
-    if (heroExploreSpan) heroExploreSpan.textContent = d.hero.ctaExplore;
+    // Hero, Manifesto + Marquee (managed by PeachyContentStudio when loaded so custom overrides are never clobbered)
     const scrollCueSpan = document.querySelector('.scroll-cue span:first-child');
     if (scrollCueSpan) scrollCueSpan.textContent = d.hero.scrollCue;
 
-    // Manifesto + Marquee
-    setText('#manifesto .section-kicker', d.manifesto.kicker);
-    setText('#manifesto-text', d.manifesto.text);
-    setupManifestoReveal();
-    document.querySelectorAll('.marquee-group').forEach((group) => {
-      group.innerHTML = d.manifesto.marquee.map((item) => `<span>${item}</span>`).join('');
-    });
+    if (!window.PeachyContentStudio) {
+      const heroEyebrowText = document.querySelector('.hero-eyebrow span:last-child');
+      if (heroEyebrowText) heroEyebrowText.textContent = d.hero.eyebrow;
+      setHtml('.hero-title', d.hero.titleHtml);
+      setText('.hero-subtitle', d.hero.subtitle);
+      const heroExploreSpan = document.querySelector('.hero-cta-row a span:first-child');
+      if (heroExploreSpan) heroExploreSpan.textContent = d.hero.ctaExplore;
+
+      setText('#manifesto .section-kicker', d.manifesto.kicker);
+      setText('#manifesto-text', d.manifesto.text);
+      setupManifestoReveal();
+      document.querySelectorAll('.marquee-group').forEach((group) => {
+        group.innerHTML = d.manifesto.marquee.map((item) => `<span>${item}</span>`).join('');
+      });
+    }
 
     // Creations
     setText('#creations .section-kicker', d.creations.kicker);
@@ -2304,7 +2522,7 @@
     setText('label[for="inq-idea"]', d.custom.labelIdea);
     const inqIdea = document.getElementById('inq-idea');
     if (inqIdea) inqIdea.placeholder = d.custom.placeholderIdea;
-    setText('#custom-inquiry-form button[type="submit"]', d.custom.submitBtn);
+    setText('#custom-submit-label', d.custom.submitBtn);
 
     // Meet Giang
     setText('#story .section-kicker', d.maker.kicker);
@@ -2313,14 +2531,16 @@
     setText('.maker-quote', d.maker.quote);
     setText('.maker-sign', d.maker.sign);
 
-    // Tiny Studio Corner
-    setText('#studio .section-kicker', d.studio.kicker);
-    setHtml('#studio .section-title', d.studio.titleHtml);
-    setText('.studio-tagline', d.studio.tagline);
-    setText('.studio-origin', d.studio.origin);
-    const storyCopy = document.querySelector('.studio-story-copy');
-    if (storyCopy) {
-      storyCopy.innerHTML = d.studio.paragraphs.map((p) => `<p>${p}</p>`).join('');
+    // Tiny Studio Corner (text managed by PeachyContentStudio when loaded; photos always synced here)
+    if (!window.PeachyContentStudio) {
+      setText('#studio .section-kicker', d.studio.kicker);
+      setHtml('#studio .section-title', d.studio.titleHtml);
+      setText('.studio-tagline', d.studio.tagline);
+      setText('.studio-origin', d.studio.origin);
+      const storyCopy = document.querySelector('.studio-story-copy');
+      if (storyCopy) {
+        storyCopy.innerHTML = d.studio.paragraphs.map((p) => `<p>${p}</p>`).join('');
+      }
     }
     studioThumbs.forEach((btn, i) => {
       const span = btn.querySelector('span');
@@ -2408,16 +2628,27 @@
     }
 
     if (window.PeachyChristmas && window.PeachyChristmas.mounted) {
-      window.PeachyChristmas.applyChristmasCopy();
+      window.PeachyChristmas.applyChristmasCopy({ lightingOnly: true });
     }
     if (window.PeachyTet && window.PeachyTet.mounted) {
-      window.PeachyTet.applyTetCopy();
+      window.PeachyTet.applyTetCopy({ lightingOnly: true });
+    }
+    if (window.PeachySummer && window.PeachySummer.mounted) {
+      window.PeachySummer.applySummerCopy({ lightingOnly: true });
+    }
+    if (window.PeachyAutumn && window.PeachyAutumn.mounted) {
+      window.PeachyAutumn.applyAutumnCopy({ lightingOnly: true });
+    }
+    if (window.PeachyContentStudio && typeof window.PeachyContentStudio.applyToDocument === 'function') {
+      window.PeachyContentStudio.applyToDocument();
     }
 
     if (typeof window.ScrollTrigger !== 'undefined') {
       ScrollTrigger.refresh();
     }
   }
+
+  window.__setPeachyLang = (lang, persist = false) => applyLanguage(lang, persist);
 
   function toggleLanguage() {
     applyLanguage(currentLang === 'en' ? 'vi' : 'en');
@@ -2747,10 +2978,11 @@
     const pctEl = document.getElementById('intro-pct');
     const fillEl = document.getElementById('intro-progress-fill');
 
-    if (!preloader || prefersReducedMotion) {
+    const isContentPreview = Boolean(window.PeachyContentStudio && window.PeachyContentStudio.isPreviewMode());
+    if (!preloader || prefersReducedMotion || isContentPreview) {
       document.body.classList.remove('is-intro-active');
       if (preloader) preloader.classList.add('is-done');
-      playHeroEntrance();
+      if (!isContentPreview) playHeroEntrance();
       return;
     }
 
@@ -3318,6 +3550,13 @@
       // 6. Ambient Background Music Library
       if (typeof window.__applyMusicConfig === 'function') {
         window.__applyMusicConfig(cmsData.music || null);
+      }
+
+      // 6B. Peachy Content Studio (Global + Seasonal Overrides + VI/EN)
+      if (window.PeachyContentStudio && typeof window.PeachyContentStudio.setData === 'function') {
+        if (!window.PeachyContentStudio.isPreviewMode()) {
+          window.PeachyContentStudio.setData(cmsData.contentStudio || null);
+        }
       }
 
       // 7. Seasonal Theme Synchronization (only on CMS hydration/storage sync, never on language toggle)
@@ -4097,23 +4336,39 @@
         id: 'christmas',
         available: true,
         cssId: 'peachy-christmas-css',
-        cssHref: './christmas.css?v=9',
+        cssHref: './christmas.css?v=10',
         jsId: 'peachy-christmas-js',
-        jsHref: './christmas.js?v=9',
+        jsHref: './christmas.js?v=10',
         globalKey: 'PeachyChristmas',
       },
       tet: {
         id: 'tet',
         available: true,
         cssId: 'peachy-tet-css',
-        cssHref: './tet.css?v=2',
+        cssHref: './tet.css?v=3',
         jsId: 'peachy-tet-js',
-        jsHref: './tet.js?v=2',
+        jsHref: './tet.js?v=3',
         globalKey: 'PeachyTet',
       },
       spring: { id: 'spring', available: false },
-      summer: { id: 'summer', available: false },
-      autumn: { id: 'autumn', available: false },
+      summer: {
+        id: 'summer',
+        available: true,
+        cssId: 'peachy-summer-css',
+        cssHref: './summer.css?v=2',
+        jsId: 'peachy-summer-js',
+        jsHref: './summer.js?v=2',
+        globalKey: 'PeachySummer',
+      },
+      autumn: {
+        id: 'autumn',
+        available: true,
+        cssId: 'peachy-autumn-css',
+        cssHref: './autumn.css?v=1',
+        jsId: 'peachy-autumn-js',
+        jsHref: './autumn.js?v=1',
+        globalKey: 'PeachyAutumn',
+      },
     };
 
     window.__PEACHY_SEASON_REGISTRY__ = SEASON_REGISTRY;
@@ -4203,6 +4458,9 @@
             const engine = window[meta.globalKey];
             if (engine && window.__PEACHY_SEASON__ && window.__PEACHY_SEASON__.activeTheme === cfg.activeTheme) {
               engine.mount(window.__PEACHY_SEASON__);
+              if (window.PeachyContentStudio && typeof window.PeachyContentStudio.applyToDocument === 'function') {
+                window.PeachyContentStudio.applyToDocument();
+              }
             }
           });
         } else {
@@ -4210,8 +4468,10 @@
           root.setAttribute('data-season', 'default');
           window.__PEACHY_SEASON__ = { activeTheme: 'default', isPreview: false };
           if (wasSeasonal) {
-            applyLanguage(currentLang);
+            applyLanguage(currentLang, false);
             applyTheme(root.getAttribute('data-theme') || 'night', false);
+          } else if (window.PeachyContentStudio && typeof window.PeachyContentStudio.applyToDocument === 'function') {
+            window.PeachyContentStudio.applyToDocument();
           }
         }
       } finally {
@@ -4222,6 +4482,19 @@
     window.__syncSeasonalTheme = function syncSeasonalTheme(rawCfg) {
       if (isLockedPreview) return;
       applySeason(rawCfg);
+    };
+
+    window.__applyPreviewSeason = function applyPreviewSeason(seasonId) {
+      if (!window.PeachyContentStudio || !window.PeachyContentStudio.isPreviewMode()) return;
+      isLockedPreview = true;
+      applySeason({
+        activeTheme: seasonId,
+        effectsEnabled: true,
+        snowfallEnabled: true,
+        introEnabled: false,
+        announcementEnabled: true,
+        isPreview: true,
+      });
     };
 
     // 1. Honor SSR-injected config from VPS server.js first

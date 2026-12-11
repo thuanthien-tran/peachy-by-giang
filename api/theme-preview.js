@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 
-const VALID_SEASONS = new Set(['default', 'christmas', 'tet']);
+const VALID_SEASONS = new Set(['default', 'christmas', 'tet', 'summer', 'autumn']);
 
 function safeCompare(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !b.length) return false;

@@ -1,0 +1,962 @@
+/* ==========================================================================
+   PEACHY BY GIANG — SEASONAL UNIVERSE V3.3
+   AUTUMN WHISPER: "THE GOLDEN WOODLAND — A LITTLE WORLD WRAPPED IN AUTUMN"
+   - Enchanted Maple & Ginkgo Woodland × Autumn Reflection Lake × Cozy Clay Luxury
+   - 6 Art-Directed Section Backgrounds (Golden Forest, Lake, Village, Parchment, Sunset, Moonlit)
+   - Dedicated #custom Woodland Lake & Cottage Sanctuary Environment
+   - 100% scoped to [data-season="autumn"] (zero leak into Default / Christmas / Tết / Summer)
+   - Zero filter: drop-shadow() or heavy SVG filters · Compositor-only transform/opacity
+   - Adaptive Quality (high | balanced | low | static) + Offscreen Visibility Pause
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Autumn Whisper Design Tokens (Daylight: Golden Valley · Night: Lantern Woodland)
+   -------------------------------------------------------------------------- */
+[data-season="autumn"] {
+  --aut-amber: #C78842;
+  --aut-burnt: #B85D36;
+  --aut-maple: #963B35;
+  --aut-harvest: #E2B65F;
+  --aut-olive: #798052;
+  --aut-chestnut: #8C6547;
+  --aut-ivory: #FAF0DF;
+  --aut-peach: #D9B49B;
+
+  --aut-plum: #211C24;
+  --aut-dark-chestnut: #382722;
+  --aut-burgundy: #532C2F;
+  --aut-night-wood: #28372F;
+  --aut-lantern: #E6AD62;
+  --aut-candle: #F5D596;
+  --aut-mist: #C6BCC6;
+  --aut-parchment: #F4E5CD;
+}
+
+/* AUTUMN DAYLIGHT — The Golden Valley (Chiều Thu Vàng, Rừng Phong & Giấy Dó Ấm) */
+[data-season="autumn"][data-theme="day"] {
+  --bg: #FAF0DF;
+  --bg-elevated: #F1E1C6;
+  --surface: rgba(255, 250, 241, 0.92);
+  --surface-solid: #FFFBF2;
+  --ink: #2A1B16;
+  --ink-muted: #6A4D3E;
+  --accent: #963B35;
+  --accent-strong: #732823;
+  --accent-secondary: #798052;
+  --gold: #C78842;
+  --border: rgba(140, 101, 71, 0.22);
+  --glass-bg: rgba(255, 249, 238, 0.88);
+  --glass-border-top: rgba(255, 255, 255, 0.94);
+  --glass-border-bottom: rgba(199, 136, 66, 0.22);
+  --shadow-soft: 0 20px 44px -20px rgba(56, 39, 34, 0.22);
+  --glow-shadow: 0 0 24px rgba(226, 182, 95, 0.28);
+}
+
+/* AUTUMN NIGHT GLOW — The Lantern Woodland (Rừng Đêm Đèn Lồng, Mận Đêm & Nến Ấm) */
+[data-season="autumn"][data-theme="night"] {
+  --bg: #211C24;
+  --bg-elevated: #2D2225;
+  --surface: rgba(45, 34, 37, 0.88);
+  --surface-solid: #2B2023;
+  --ink: #F4E5CD;
+  --ink-muted: #C6BCC6;
+  --accent: #E6AD62;
+  --accent-strong: #F5D596;
+  --accent-secondary: #963B35;
+  --gold: #E2B65F;
+  --border: rgba(230, 173, 98, 0.26);
+  --glass-bg: rgba(33, 28, 36, 0.84);
+  --glass-border-top: rgba(245, 213, 150, 0.34);
+  --glass-border-bottom: rgba(255, 255, 255, 0.06);
+  --shadow-soft: 0 24px 52px -20px rgba(8, 5, 10, 0.74);
+  --glow-shadow: 0 0 32px rgba(230, 173, 98, 0.32);
+}
+
+/* --------------------------------------------------------------------------
+   2. 6 Art-Directed Autumn Section Backgrounds (Daylight & Night Glow)
+   -------------------------------------------------------------------------- */
+[data-season="autumn"][data-theme="day"] body {
+  background-color: #FAF0DF;
+  background-image: linear-gradient(180deg, #FBF2E3 0%, #F7E8D0 28%, #FBF3E5 58%, #F4E3C9 84%, #FAF0DF 100%);
+}
+
+[data-season="autumn"][data-theme="night"] body {
+  background-color: #211C24;
+  background-image: linear-gradient(180deg, #1C1720 0%, #261D24 28%, #2E2125 56%, #241C23 82%, #1A151D 100%);
+}
+
+/* Background D: Autumn Botanical Parchment (#manifesto) */
+[data-season="autumn"][data-theme="day"] #manifesto {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 66% 52% at 10% 18%, rgba(226, 182, 95, 0.24) 0%, transparent 72%),
+    radial-gradient(ellipse 58% 48% at 90% 82%, rgba(217, 180, 155, 0.32) 0%, transparent 72%),
+    linear-gradient(180deg, #FCF4E6 0%, #F4E6CF 100%);
+}
+
+[data-season="autumn"][data-theme="night"] #manifesto {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 62% 52% at 12% 20%, rgba(83, 44, 47, 0.48) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 48% at 88% 82%, rgba(230, 173, 98, 0.12) 0%, transparent 72%),
+    linear-gradient(180deg, #211C24 0%, #2A2024 100%);
+}
+
+/* Background A: The Golden Woodland Gallery (#creations) */
+[data-season="autumn"][data-theme="day"] #creations {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 72% 40% at 50% 0%, rgba(226, 182, 95, 0.26) 0%, transparent 72%),
+    radial-gradient(ellipse 54% 42% at 92% 90%, rgba(121, 128, 82, 0.16) 0%, transparent 70%),
+    linear-gradient(180deg, #F8ECD8 0%, #FCF5E9 48%, #F6E9D3 100%);
+}
+
+[data-season="autumn"][data-theme="night"] #creations {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 0%, rgba(230, 173, 98, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 52% 42% at 8% 88%, rgba(40, 55, 47, 0.56) 0%, transparent 72%),
+    linear-gradient(180deg, #231C24 0%, #2B2125 52%, #231B22 100%);
+}
+
+/* Background D/C: The Cozy Autumn Atelier (#craft) */
+[data-season="autumn"][data-theme="day"] #craft {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 60% 46% at 88% 12%, rgba(184, 93, 54, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 56% 44% at 10% 88%, rgba(226, 182, 95, 0.24) 0%, transparent 72%),
+    linear-gradient(180deg, #F6E8D1 0%, #EFE0C5 100%);
+}
+
+[data-season="autumn"][data-theme="night"] #craft {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 58% 46% at 88% 14%, rgba(230, 173, 98, 0.12) 0%, transparent 70%),
+    linear-gradient(180deg, #271E22 0%, #302223 100%);
+}
+
+/* Background B/C: PRIORITY Autumn Reflection Lake & Woodland Village (#custom) */
+[data-season="autumn"] #custom {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+
+[data-season="autumn"][data-theme="day"] #custom {
+  background:
+    linear-gradient(
+      180deg,
+      #F7DFBE 0%,
+      #F1CBA0 24%,
+      #E4B47B 48%,
+      #D9C5A8 68%,
+      #EFE1C7 86%,
+      #F6E8D0 100%
+    );
+}
+
+[data-season="autumn"][data-theme="night"] #custom {
+  background:
+    linear-gradient(
+      180deg,
+      #1B1620 0%,
+      #2A1E26 28%,
+      #3D252A 54%,
+      #2A232B 76%,
+      #211B23 100%
+    );
+}
+
+[data-season="autumn"] #custom .container {
+  position: relative;
+  z-index: 4;
+}
+
+[data-season="autumn"][data-theme="day"] #custom .custom-grid {
+  background: rgba(255, 250, 241, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.25rem, 2.8vw, 2.25rem);
+  box-shadow: 0 24px 56px -22px rgba(56, 39, 34, 0.24), 0 0 0 1px rgba(199, 136, 66, 0.22) inset;
+}
+
+[data-season="autumn"][data-theme="night"] #custom .custom-grid {
+  background: rgba(37, 28, 33, 0.88);
+  border: 1px solid rgba(230, 173, 98, 0.3);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.25rem, 2.8vw, 2.25rem);
+  box-shadow: 0 28px 64px -22px rgba(8, 5, 10, 0.72), 0 0 0 1px rgba(245, 213, 150, 0.14) inset;
+}
+
+/* Background E: Amber Sunset Valley (#story & #studio) */
+[data-season="autumn"][data-theme="day"] #story,
+[data-season="autumn"][data-theme="day"] #studio {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 66% 48% at 90% 16%, rgba(199, 136, 66, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 62% 46% at 10% 84%, rgba(150, 59, 53, 0.12) 0%, transparent 70%),
+    linear-gradient(180deg, #FBF1E1 0%, #F4E2CA 100%);
+}
+
+[data-season="autumn"][data-theme="night"] #story,
+[data-season="autumn"][data-theme="night"] #studio {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 62% 48% at 88% 18%, rgba(150, 59, 53, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 58% 48% at 12% 84%, rgba(40, 55, 47, 0.52) 0%, transparent 72%),
+    linear-gradient(180deg, #221B24 0%, #2C2126 100%);
+}
+
+/* Background D: Autumn Letters & Parchment Stationery (#journal, #faq, #contact) */
+[data-season="autumn"][data-theme="day"] #journal,
+[data-season="autumn"][data-theme="day"] #faq,
+[data-season="autumn"][data-theme="day"] #contact {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 68% 42% at 14% 12%, rgba(226, 182, 95, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 42% at 88% 88%, rgba(217, 180, 155, 0.3) 0%, transparent 72%),
+    linear-gradient(180deg, #FAF0DF 0%, #F5E6CE 100%);
+}
+
+[data-season="autumn"][data-theme="night"] #journal,
+[data-season="autumn"][data-theme="night"] #faq,
+[data-season="autumn"][data-theme="night"] #contact {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 62% 44% at 14% 14%, rgba(83, 44, 47, 0.36) 0%, transparent 70%),
+    linear-gradient(180deg, #241D25 0%, #1D1720 100%);
+}
+
+/* Visibility-Gated Offscreen Animation Pause */
+[data-season="autumn"] [data-aut-anim].is-offscreen,
+[data-season="autumn"] [data-aut-anim].is-offscreen * {
+  animation-play-state: paused !important;
+}
+
+/* Scroll & Fixed-Overlay Compositing Optimization */
+[data-season="autumn"] .scroll-pct {
+  display: inline-block;
+  contain: layout style;
+}
+
+[data-season="autumn"] .reading-progress-bar {
+  will-change: transform;
+  box-shadow: none;
+  background: linear-gradient(90deg, #963B35 0%, #B85D36 34%, #E2B65F 68%, #798052 100%);
+}
+
+[data-season="autumn"] .fab-ring-fill {
+  transition: none;
+}
+
+[data-season="autumn"] .glass {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+[data-season="autumn"][data-aut-quality="balanced"] .glass,
+[data-season="autumn"][data-aut-quality="low"] .glass,
+[data-season="autumn"][data-aut-quality="static"] .glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-season="autumn"][data-theme="night"][data-aut-quality="balanced"],
+[data-season="autumn"][data-theme="night"][data-aut-quality="low"],
+[data-season="autumn"][data-theme="night"][data-aut-quality="static"] {
+  --glass-bg: rgba(33, 28, 36, 0.94);
+}
+
+[data-season="autumn"][data-theme="day"][data-aut-quality="balanced"],
+[data-season="autumn"][data-theme="day"][data-aut-quality="low"],
+[data-season="autumn"][data-theme="day"][data-aut-quality="static"] {
+  --glass-bg: rgba(255, 249, 238, 0.95);
+}
+
+/* --------------------------------------------------------------------------
+   3. Compositor-Only Autumn Motion Keyframes (Transform & Opacity Only)
+   -------------------------------------------------------------------------- */
+@keyframes autCanopySway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.7deg); }
+}
+
+@keyframes autLanternSwing {
+  0%, 100% { transform: rotate(-2.4deg); }
+  50% { transform: rotate(2.4deg); }
+}
+
+@keyframes autCandleBreathe {
+  0%, 100% { opacity: 0.56; }
+  50% { opacity: 0.96; }
+}
+
+@keyframes autMistDrift {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.36; }
+  50% { transform: translate3d(2.4%, -2px, 0); opacity: 0.62; }
+}
+
+@keyframes autLakeShimmer {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.45; }
+  50% { transform: translate3d(-1.8%, 0, 0); opacity: 0.82; }
+}
+
+@keyframes autSmokeRise {
+  0% { transform: translate3d(0, 4px, 0) scale(0.85); opacity: 0; }
+  45% { opacity: 0.45; }
+  100% { transform: translate3d(6px, -16px, 0) scale(1.25); opacity: 0; }
+}
+
+@keyframes autSunShaft {
+  0%, 100% { opacity: 0.24; }
+  50% { opacity: 0.44; }
+}
+
+@keyframes autPhase0 {
+  0%, 100% { opacity: 0.52; }
+  50% { opacity: 0.96; }
+}
+
+@keyframes autPhase1 {
+  0%, 100% { opacity: 0.88; }
+  50% { opacity: 0.44; }
+}
+
+/* --------------------------------------------------------------------------
+   4. Shared Ambient Canvas (Autumn Leaf Ballet: Maple + Ginkgo + Golden Dust)
+   -------------------------------------------------------------------------- */
+#autumn-ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 38;
+  opacity: 0;
+  transition: opacity 0.85s ease;
+}
+
+#autumn-ambient-canvas.is-ready {
+  opacity: 1;
+}
+
+[data-season="autumn"] #fireflies-canvas {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Header & Navigation — Maple & Ginkgo Branch + Warm Amber Garland
+   -------------------------------------------------------------------------- */
+[data-season="autumn"] .brand-mark {
+  position: relative;
+}
+
+.aut-brand-sprig {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 40px;
+  height: 32px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-season="autumn"] .pill-nav {
+  position: relative;
+}
+
+.aut-nav-garland {
+  position: absolute;
+  top: -6px;
+  left: 8%;
+  width: 84%;
+  height: 18px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.aut-lphase-0 { animation: autPhase0 3.8s ease-in-out infinite; }
+.aut-lphase-1 { animation: autPhase1 4.4s ease-in-out infinite; }
+
+/* --------------------------------------------------------------------------
+   6. Hero — "A Little World Wrapped in Autumn"
+   -------------------------------------------------------------------------- */
+[data-season="autumn"] .hero-stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.aut-hero-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.aut-hero-sunlight {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 62% 38% at 18% 12%, rgba(226, 182, 95, 0.28) 0%, transparent 72%),
+    radial-gradient(ellipse 60% 34% at 84% 78%, rgba(184, 93, 54, 0.22) 0%, transparent 72%);
+  animation: autSunShaft 8.5s ease-in-out infinite;
+}
+
+[data-season="autumn"][data-theme="night"] .aut-hero-sunlight {
+  background:
+    radial-gradient(ellipse 52% 34% at 80% 18%, rgba(198, 188, 198, 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 64% 32% at 50% 90%, rgba(230, 173, 98, 0.2) 0%, transparent 74%);
+}
+
+/* Autumn Reflection Lake & Misty Valley Horizon at Base of Hero */
+.aut-hero-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(102px, 15vh, 162px);
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.aut-hero-horizon svg {
+  display: block;
+  width: 106%;
+  height: 100%;
+  margin-left: -3%;
+}
+
+.aut-mist-band {
+  animation: autMistDrift 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.aut-lake-shimmer {
+  animation: autLakeShimmer 7.5s ease-in-out infinite;
+}
+
+.aut-canopy-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 72%;
+  animation: autCanopySway 7.2s ease-in-out infinite;
+}
+
+.aut-canopy-sway--alt {
+  animation-delay: -2.8s;
+  animation-duration: 7.8s;
+}
+
+.aut-lantern-swing {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: autLanternSwing 5.6s ease-in-out infinite;
+}
+
+.aut-candle-glow {
+  animation: autCandleBreathe 3.6s ease-in-out infinite;
+}
+
+.aut-chimney-smoke {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: autSmokeRise 5.2s ease-out infinite;
+}
+
+.aut-night-only { display: none; }
+.aut-day-only { display: inline; }
+[data-season="autumn"][data-theme="night"] .aut-night-only { display: inline; }
+[data-season="autumn"][data-theme="night"] .aut-day-only { display: none; }
+
+/* Tall Red Maple & Golden Ginkgo Trees Framing Hero Left & Right */
+.aut-hero-tree {
+  position: absolute;
+  bottom: -6px;
+  pointer-events: none;
+  z-index: 3;
+  height: clamp(240px, 42vh, 420px);
+  width: auto;
+}
+
+.aut-hero-tree--left { left: -16px; }
+.aut-hero-tree--right { right: -16px; }
+
+/* Lush Fallen Leaf, Mushroom, Pumpkin & Dried Floral Foreground Clusters */
+.aut-hero-floor {
+  position: absolute;
+  bottom: -4px;
+  pointer-events: none;
+  z-index: 3;
+  width: clamp(160px, 19vw, 270px);
+  height: auto;
+}
+
+.aut-hero-floor--left { left: -6px; }
+.aut-hero-floor--right { right: -6px; }
+
+.aut-hero-ribbon {
+  display: block;
+  font-family: 'Great Vibes', var(--font-serif);
+  font-size: clamp(1.42rem, 2.4vw, 2.05rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  color: #F5D596;
+  text-shadow: 0 2px 14px rgba(33, 28, 36, 0.62);
+  margin-bottom: 0.35rem;
+}
+
+[data-season="autumn"][data-theme="day"] .aut-hero-ribbon {
+  color: #FFF4D6;
+  text-shadow: 0 2px 14px rgba(56, 39, 34, 0.58);
+}
+
+.aut-breeze-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.42rem 0.88rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: #FFFBF2;
+  background: rgba(56, 39, 34, 0.68);
+  border: 1px solid rgba(226, 182, 95, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: transform 0.24s var(--ease-smooth), background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.aut-breeze-btn:hover,
+.aut-breeze-btn:focus-visible {
+  transform: translateY(-2px);
+  background: rgba(150, 59, 53, 0.86);
+  border-color: #F5D596;
+  outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Section Environmental Artwork & PRIORITY #custom Woodland Lake Sanctuary
+   -------------------------------------------------------------------------- */
+.aut-env-corner {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  user-select: none;
+}
+
+.aut-env-corner--bl { bottom: -6px; left: -10px; width: clamp(140px, 16vw, 240px); }
+.aut-env-corner--br { bottom: -6px; right: -10px; width: clamp(140px, 16vw, 240px); }
+
+[data-season="autumn"] #manifesto .container,
+[data-season="autumn"] #creations .container,
+[data-season="autumn"] #craft .container,
+[data-season="autumn"] #story .container,
+[data-season="autumn"] #studio .container,
+[data-season="autumn"] #contact .container {
+  position: relative;
+  z-index: 3;
+}
+
+/* PRIORITY #custom — Autumn Reflection Lake, Maple & Ginkgo Trees & Woodland Floor */
+.aut-custom-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.aut-custom-lake-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(180px, 28vw, 285px);
+}
+
+.aut-custom-lake-band svg {
+  display: block;
+  width: 106%;
+  height: 100%;
+  margin-left: -3%;
+}
+
+.aut-custom-tree {
+  position: absolute;
+  bottom: -6px;
+  pointer-events: none;
+  z-index: 2;
+  height: clamp(320px, 46vw, 520px);
+  width: auto;
+  opacity: 0.95;
+}
+
+.aut-custom-tree--left { left: -26px; }
+.aut-custom-tree--right { right: -26px; }
+
+.aut-custom-floor {
+  position: absolute;
+  bottom: -4px;
+  pointer-events: none;
+  z-index: 3;
+  width: clamp(160px, 20vw, 280px);
+  height: auto;
+}
+
+.aut-custom-floor--left { left: -8px; }
+.aut-custom-floor--right { right: -8px; }
+
+/* --------------------------------------------------------------------------
+   8. Marquee — Golden Leaf Ribbon Styling
+   -------------------------------------------------------------------------- */
+[data-season="autumn"] .marquee-wrap {
+  border-top: 1px solid rgba(199, 136, 66, 0.34);
+  border-bottom: 1px solid rgba(199, 136, 66, 0.34);
+}
+
+[data-season="autumn"][data-theme="day"] .marquee-wrap {
+  background: linear-gradient(90deg, rgba(226, 182, 95, 0.28) 0%, rgba(250, 240, 223, 0.88) 50%, rgba(217, 180, 155, 0.36) 100%);
+}
+
+[data-season="autumn"][data-theme="night"] .marquee-wrap {
+  background: linear-gradient(90deg, rgba(83, 44, 47, 0.44) 0%, rgba(33, 28, 36, 0.86) 50%, rgba(56, 39, 34, 0.5) 100%);
+}
+
+/* --------------------------------------------------------------------------
+   9. Luxury Autumn Dividers (5 Artisanal Variants)
+   -------------------------------------------------------------------------- */
+.aut-divider {
+  position: relative;
+  width: min(1160px, 94vw);
+  margin: 0.3rem auto 0.55rem;
+  padding: 0.3rem 0;
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth);
+}
+
+.aut-divider.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.aut-divider svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 92px;
+  overflow: visible;
+}
+
+.aut-divider--diorama svg {
+  max-height: 112px;
+}
+
+/* --------------------------------------------------------------------------
+   10. Keepsake Tags, Contact "Handwritten Autumn Letter" & Plaque Shimmer
+   -------------------------------------------------------------------------- */
+.aut-keepsake-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.78rem;
+  margin-bottom: 0.72rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  background: rgba(199, 136, 66, 0.14);
+  border: 1px solid var(--border);
+}
+
+[data-season="autumn"][data-theme="night"] .aut-keepsake-tag {
+  color: #F5D596;
+  background: rgba(230, 173, 98, 0.12);
+  border-color: rgba(230, 173, 98, 0.34);
+}
+
+[data-season="autumn"] .contact-shell {
+  position: relative;
+}
+
+.aut-contact-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.28rem 0.8rem;
+  margin-bottom: 0.65rem;
+  border-radius: 6px;
+  font-size: 0.64rem;
+  letter-spacing: 0.11em;
+  color: var(--accent);
+  border: 1px dashed var(--accent);
+  background: rgba(150, 59, 53, 0.08);
+}
+
+[data-season="autumn"][data-theme="night"] .aut-contact-stamp {
+  color: #F5D596;
+  border-color: rgba(245, 213, 150, 0.54);
+  background: rgba(230, 173, 98, 0.1);
+}
+
+.aut-contact-seal {
+  position: absolute;
+  top: -18px;
+  right: 22px;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-season="autumn"] #plaque-arch-mock.is-aut-shimmer {
+  box-shadow: 0 0 0 2px rgba(226, 182, 95, 0.56), 0 12px 30px -8px rgba(184, 93, 54, 0.44);
+  transition: box-shadow 0.32s ease;
+}
+
+/* --------------------------------------------------------------------------
+   11. Footer — "The Last Golden Light" (Woodland Village, Lake & Bridge Panorama)
+   -------------------------------------------------------------------------- */
+.aut-footer-horizon {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+[data-season="autumn"][data-theme="day"] .aut-footer-horizon {
+  background: linear-gradient(180deg, #FAF0DF 0%, #F4D8B3 46%, #E5B982 100%);
+}
+
+[data-season="autumn"][data-theme="night"] .aut-footer-horizon {
+  background: linear-gradient(180deg, #1E1822 0%, #2C1E26 52%, #19141C 100%);
+}
+
+.aut-footer-scene {
+  position: relative;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.aut-footer-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 175px;
+  max-height: 270px;
+}
+
+.aut-footer-wish-wrap {
+  text-align: center;
+  padding: 1.05rem 1.25rem 0.55rem;
+  pointer-events: auto;
+}
+
+.aut-footer-script {
+  font-family: 'Great Vibes', var(--font-serif);
+  font-size: clamp(1.62rem, 2.9vw, 2.35rem);
+  font-weight: 400;
+  color: var(--gold);
+  margin: 0 0 0.25rem;
+  line-height: 1.2;
+}
+
+[data-season="autumn"][data-theme="day"] .aut-footer-script {
+  color: #963B35;
+}
+
+.aut-footer-wish {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  max-width: 52ch;
+  margin: 0 auto;
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
+   12. Private Preview Banner (Admin Theme Preview Only)
+   -------------------------------------------------------------------------- */
+.aut-preview-banner {
+  position: fixed;
+  bottom: 0.85rem;
+  left: 0.85rem;
+  z-index: 9990;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.44rem 0.82rem;
+  border-radius: var(--radius-pill);
+  background: rgba(33, 28, 36, 0.94);
+  color: #F4E5CD;
+  border: 1px solid rgba(230, 173, 98, 0.48);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  font-size: 0.74rem;
+  max-width: calc(100vw - 5.5rem);
+}
+
+.aut-preview-tag {
+  padding: 0.16rem 0.52rem;
+  border-radius: var(--radius-pill);
+  background: rgba(150, 59, 53, 0.34);
+  color: #F5D596;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.aut-preview-exit {
+  padding: 0.2rem 0.58rem;
+  border-radius: var(--radius-pill);
+  background: rgba(230, 173, 98, 0.18);
+  color: #F5D596;
+  border: 1px solid rgba(230, 173, 98, 0.42);
+  font-size: 0.66rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   13. Adaptive Quality Tiers & Static Mode
+   -------------------------------------------------------------------------- */
+[data-season="autumn"][data-aut-quality="low"] .aut-hero-sunlight,
+[data-season="autumn"][data-aut-quality="low"] .aut-canopy-sway,
+[data-season="autumn"][data-aut-quality="low"] .aut-mist-band {
+  animation: none !important;
+}
+
+[data-season="autumn"][data-aut-quality="static"] *,
+[data-season="autumn"][data-aut-effects="0"] * {
+  animation: none !important;
+}
+
+[data-season="autumn"][data-aut-effects="0"] .aut-hero-atmosphere,
+[data-season="autumn"][data-aut-effects="0"] .aut-hero-horizon,
+[data-season="autumn"][data-aut-effects="0"] .aut-hero-tree,
+[data-season="autumn"][data-aut-effects="0"] .aut-hero-floor,
+[data-season="autumn"][data-aut-effects="0"] .aut-env-corner,
+[data-season="autumn"][data-aut-effects="0"] .aut-custom-backdrop,
+[data-season="autumn"][data-aut-effects="0"] .aut-custom-tree,
+[data-season="autumn"][data-aut-effects="0"] .aut-custom-floor,
+[data-season="autumn"][data-aut-effects="0"] .aut-divider,
+[data-season="autumn"][data-aut-effects="0"] .aut-footer-horizon,
+[data-season="autumn"][data-aut-effects="0"] .aut-brand-sprig,
+[data-season="autumn"][data-aut-effects="0"] .aut-nav-garland,
+[data-season="autumn"][data-aut-effects="0"] .aut-contact-seal {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   14. Responsive Autumn Composition (Tablet & Mobile)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1120px) {
+  .aut-custom-tree {
+    height: clamp(240px, 34vw, 360px);
+    opacity: 0.72;
+  }
+  .aut-custom-tree--left { left: -46px; }
+  .aut-custom-tree--right { right: -46px; }
+}
+
+@media (max-width: 768px) {
+  .aut-brand-sprig {
+    width: 28px;
+    height: 22px;
+    top: -8px;
+    left: -7px;
+  }
+  .aut-nav-garland { display: none; }
+  .aut-hero-horizon { height: 82px; }
+  .aut-hero-tree {
+    z-index: 2;
+    height: clamp(140px, 24vh, 195px);
+    opacity: 0.62;
+  }
+  [data-season="autumn"] .hero-content {
+    position: relative;
+    z-index: 4;
+  }
+  .aut-hero-tree--left { left: -26px; }
+  .aut-hero-tree--right { right: -26px; }
+  .aut-hero-floor--left,
+  .aut-hero-floor--right {
+    width: 96px;
+    opacity: 0.74;
+  }
+  .aut-hero-ribbon { font-size: clamp(1.2rem, 4.8vw, 1.52rem); }
+  .aut-env-corner {
+    width: 104px;
+    opacity: 0.68;
+  }
+  .aut-custom-tree {
+    height: 210px;
+    opacity: 0.56;
+  }
+  .aut-custom-tree--left { left: -34px; }
+  .aut-custom-tree--right { right: -34px; }
+  .aut-custom-floor {
+    width: 112px;
+    opacity: 0.78;
+  }
+  .aut-divider {
+    width: 95vw;
+    margin: 0.2rem auto 0.4rem;
+  }
+  .aut-divider svg { max-height: 68px; }
+  .aut-divider--diorama svg { max-height: 82px; }
+  .aut-contact-seal {
+    width: 48px;
+    height: 48px;
+    top: -14px;
+    right: 12px;
+  }
+  .aut-footer-scene svg {
+    min-height: 132px;
+    max-height: 178px;
+  }
+  .aut-preview-banner {
+    font-size: 0.68rem;
+    gap: 0.42rem;
+    padding: 0.38rem 0.66rem;
+  }
+  .aut-preview-text { display: none; }
+}
+
+@media (max-width: 430px) {
+  .aut-hero-tree--right { opacity: 0.56; right: -36px; }
+  .aut-hero-tree--left { opacity: 0.64; left: -32px; }
+  .aut-hero-floor--right { display: none; }
+  .aut-custom-tree--right { display: none; }
+  .aut-custom-tree--left { height: 180px; opacity: 0.5; left: -40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-season="autumn"] .aut-divider {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  [data-season="autumn"] #autumn-ambient-canvas {
+    display: none !important;
+  }
+}

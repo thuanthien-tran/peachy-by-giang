@@ -1,0 +1,1010 @@
+/* ==========================================================================
+   PEACHY BY GIANG — SEASONAL UNIVERSE V3.2.1
+   SUMMER DAYDREAM: "TROPICAL COASTAL PARADISE — WHERE THE GARDEN MEETS THE SEA"
+   - Rich Tropical Ocean × Coconut Palms × Botanical Flora × Handcrafted Clay Luxury
+   - 6 Art-Directed Section Backgrounds (Beach, Botanical, Crystal Ocean, Sunset, Midnight, Paper)
+   - Dedicated #custom Tropical Beach & Palm Sanctuary Environment
+   - 100% scoped to [data-season="summer"] (zero leak into Default / Christmas / Tết)
+   - Zero filter: drop-shadow() or heavy SVG filters · Compositor-only transform/opacity
+   - Adaptive Quality (high | balanced | low | static) + Offscreen Visibility Pause
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tropical & Coastal Design Tokens (Daylight: Sunlit Paradise · Night: Moonlit Island)
+   -------------------------------------------------------------------------- */
+[data-season="summer"] {
+  --sum-ocean-deep: #167E98;
+  --sum-turquoise: #40BFC1;
+  --sum-shallow: #99DCD6;
+  --sum-sky: #BCE4EE;
+  --sum-palm: #24543C;
+  --sum-leaf: #62994D;
+  --sum-fresh: #A7C67B;
+  --sum-sand: #EFD8AE;
+  --sum-ivory: #F9F3E6;
+  --sum-sun: #F3C65B;
+  --sum-coral: #EF947D;
+  --sum-bougainvillea: #D9799C;
+  --sum-midnight: #102E45;
+  --sum-night-jungle: #143F39;
+  --sum-bio: #7ADBD0;
+  --sum-warm-light: #F5D991;
+}
+
+/* SUMMER DAYLIGHT — Tropical Sunshine, Turquoise Sea & Lush Palms */
+[data-season="summer"][data-theme="day"] {
+  --bg: #F9F3E6;
+  --bg-elevated: #EFE5D0;
+  --surface: rgba(255, 253, 247, 0.92);
+  --surface-solid: #FFFDF8;
+  --ink: #142C33;
+  --ink-muted: #466369;
+  --accent: #167E98;
+  --accent-strong: #0F5F75;
+  --accent-secondary: #24543C;
+  --gold: #C89232;
+  --border: rgba(22, 126, 152, 0.2);
+  --glass-bg: rgba(255, 253, 247, 0.86);
+  --glass-border-top: rgba(255, 255, 255, 0.96);
+  --glass-border-bottom: rgba(64, 191, 193, 0.22);
+  --shadow-soft: 0 20px 44px -20px rgba(16, 46, 69, 0.22);
+  --glow-shadow: 0 0 26px rgba(64, 191, 193, 0.24);
+}
+
+/* SUMMER NIGHT GLOW — Moonlit Tropical Island, Deep Ocean & Bioluminescent Cove */
+[data-season="summer"][data-theme="night"] {
+  --bg: #0C253A;
+  --bg-elevated: #12344D;
+  --surface: rgba(16, 46, 69, 0.88);
+  --surface-solid: #11314A;
+  --ink: #FAF6EC;
+  --ink-muted: #C0D8E2;
+  --accent: #F5D991;
+  --accent-strong: #FFEBA8;
+  --accent-secondary: #7ADBD0;
+  --gold: #F3C65B;
+  --border: rgba(122, 219, 208, 0.26);
+  --glass-bg: rgba(12, 37, 58, 0.84);
+  --glass-border-top: rgba(122, 219, 208, 0.36);
+  --glass-border-bottom: rgba(255, 255, 255, 0.06);
+  --shadow-soft: 0 24px 52px -20px rgba(3, 12, 24, 0.74);
+  --glow-shadow: 0 0 34px rgba(122, 219, 208, 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   2. 6 Art-Directed Tropical & Ocean Section Backgrounds (Daylight & Night Glow)
+   -------------------------------------------------------------------------- */
+[data-season="summer"][data-theme="day"] body {
+  background-color: #F9F3E6;
+  background-image: linear-gradient(180deg, #E8F6F8 0%, #F9F3E6 18%, #F2F9F7 48%, #FBF3E5 78%, #E7F5F6 100%);
+}
+
+[data-season="summer"][data-theme="night"] body {
+  background-color: #0C253A;
+  background-image: linear-gradient(180deg, #091E30 0%, #0E2B42 26%, #113548 54%, #102D40 80%, #081A2B 100%);
+}
+
+/* Background B: Tropical Botanical & Sunlit Palm Shadows (#manifesto) */
+[data-season="summer"][data-theme="day"] #manifesto {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 68% 54% at 8% 18%, rgba(167, 198, 123, 0.22) 0%, transparent 72%),
+    radial-gradient(ellipse 60% 48% at 92% 84%, rgba(153, 220, 214, 0.28) 0%, transparent 72%),
+    linear-gradient(180deg, #FBF6EA 0%, #F3EFE2 100%);
+}
+
+[data-season="summer"][data-theme="night"] #manifesto {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 64% 52% at 10% 20%, rgba(20, 63, 57, 0.65) 0%, transparent 74%),
+    radial-gradient(ellipse 58% 48% at 90% 80%, rgba(22, 126, 152, 0.24) 0%, transparent 72%),
+    linear-gradient(180deg, #0B2337 0%, #102F42 100%);
+}
+
+/* Background C: Crystal Shallow Ocean Gallery (#creations) */
+[data-season="summer"][data-theme="day"] #creations {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 74% 38% at 50% 0%, rgba(153, 220, 214, 0.42) 0%, transparent 72%),
+    radial-gradient(ellipse 52% 40% at 94% 92%, rgba(239, 216, 174, 0.42) 0%, transparent 70%),
+    linear-gradient(180deg, #E4F5F4 0%, #F2FAF9 46%, #F8F4EA 100%);
+}
+
+[data-season="summer"][data-theme="night"] #creations {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 72% 40% at 50% 0%, rgba(64, 191, 193, 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 54% 42% at 8% 88%, rgba(20, 63, 57, 0.56) 0%, transparent 72%),
+    linear-gradient(180deg, #0D2B42 0%, #11354D 52%, #0E2B40 100%);
+}
+
+/* Background F: Coastal Handmade Paper & Terracotta Atelier (#craft) */
+[data-season="summer"][data-theme="day"] #craft {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 60% 46% at 88% 12%, rgba(243, 198, 91, 0.2) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 44% at 10% 90%, rgba(153, 220, 214, 0.28) 0%, transparent 72%),
+    linear-gradient(180deg, #F9F2E4 0%, #F1E6D2 100%);
+}
+
+[data-season="summer"][data-theme="night"] #craft {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 58% 46% at 88% 14%, rgba(245, 217, 145, 0.1) 0%, transparent 70%),
+    linear-gradient(180deg, #0E2A3F 0%, #133346 100%);
+}
+
+/* Background A: PRIORITY Tropical Beach & Turquoise Lagoon (#custom) */
+[data-season="summer"] #custom {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+
+[data-season="summer"][data-theme="day"] #custom {
+  background:
+    linear-gradient(
+      180deg,
+      #D6EFF4 0%,
+      #BCE4EE 20%,
+      #8DD8D5 46%,
+      #64C5C4 62%,
+      #EFE3C8 82%,
+      #F7EDD9 100%
+    );
+}
+
+[data-season="summer"][data-theme="night"] #custom {
+  background:
+    linear-gradient(
+      180deg,
+      #091D31 0%,
+      #0F314C 28%,
+      #14445E 56%,
+      #123B4B 76%,
+      #0D2A3A 100%
+    );
+}
+
+[data-season="summer"] #custom .container {
+  position: relative;
+  z-index: 4;
+}
+
+/* Give #custom cards clean tropical ivory/glass elevation over the beach panorama */
+[data-season="summer"][data-theme="day"] #custom .custom-grid {
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.25rem, 2.8vw, 2.25rem);
+  box-shadow: 0 24px 56px -22px rgba(16, 46, 69, 0.24), 0 0 0 1px rgba(64, 191, 193, 0.22) inset;
+}
+
+[data-season="summer"][data-theme="night"] #custom .custom-grid {
+  background: rgba(13, 38, 58, 0.86);
+  border: 1px solid rgba(122, 219, 208, 0.3);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.25rem, 2.8vw, 2.25rem);
+  box-shadow: 0 28px 64px -22px rgba(3, 12, 22, 0.72), 0 0 0 1px rgba(245, 217, 145, 0.14) inset;
+}
+
+/* Background D: Golden Sunset Terrace (#story & #studio) */
+[data-season="summer"][data-theme="day"] #story,
+[data-season="summer"][data-theme="day"] #studio {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 66% 48% at 90% 16%, rgba(239, 148, 125, 0.2) 0%, transparent 70%),
+    radial-gradient(ellipse 62% 46% at 10% 84%, rgba(243, 198, 91, 0.18) 0%, transparent 70%),
+    linear-gradient(180deg, #FBF2E6 0%, #F7EBDC 100%);
+}
+
+[data-season="summer"][data-theme="night"] #story,
+[data-season="summer"][data-theme="night"] #studio {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 62% 48% at 88% 18%, rgba(217, 121, 156, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 58% 48% at 12% 84%, rgba(20, 63, 57, 0.56) 0%, transparent 72%),
+    linear-gradient(180deg, #0F2B40 0%, #123346 100%);
+}
+
+/* Background C/F: Summer Coastal Diary & Letters from Paradise (#journal, #faq, #contact) */
+[data-season="summer"][data-theme="day"] #journal,
+[data-season="summer"][data-theme="day"] #faq,
+[data-season="summer"][data-theme="day"] #contact {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 68% 42% at 14% 12%, rgba(153, 220, 214, 0.28) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 42% at 88% 88%, rgba(239, 216, 174, 0.34) 0%, transparent 72%),
+    linear-gradient(180deg, #EEF8F7 0%, #F9F3E6 100%);
+}
+
+[data-season="summer"][data-theme="night"] #journal,
+[data-season="summer"][data-theme="night"] #faq,
+[data-season="summer"][data-theme="night"] #contact {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 62% 44% at 14% 14%, rgba(22, 126, 152, 0.22) 0%, transparent 70%),
+    linear-gradient(180deg, #0D2A40 0%, #0A2033 100%);
+}
+
+/* Visibility-Gated Offscreen Animation Pause */
+[data-season="summer"] [data-sum-anim].is-offscreen,
+[data-season="summer"] [data-sum-anim].is-offscreen * {
+  animation-play-state: paused !important;
+}
+
+/* Scroll & Fixed-Overlay Compositing Optimization */
+[data-season="summer"] .scroll-pct {
+  display: inline-block;
+  contain: layout style;
+}
+
+[data-season="summer"] .reading-progress-bar {
+  will-change: transform;
+  box-shadow: none;
+  background: linear-gradient(90deg, #24543C 0%, #62994D 28%, #F3C65B 55%, #40BFC1 82%, #99DCD6 100%);
+}
+
+[data-season="summer"] .fab-ring-fill {
+  transition: none;
+}
+
+[data-season="summer"] .glass {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+[data-season="summer"][data-sum-quality="balanced"] .glass,
+[data-season="summer"][data-sum-quality="low"] .glass,
+[data-season="summer"][data-sum-quality="static"] .glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-season="summer"][data-theme="night"][data-sum-quality="balanced"],
+[data-season="summer"][data-theme="night"][data-sum-quality="low"],
+[data-season="summer"][data-theme="night"][data-sum-quality="static"] {
+  --glass-bg: rgba(12, 37, 58, 0.94);
+}
+
+[data-season="summer"][data-theme="day"][data-sum-quality="balanced"],
+[data-season="summer"][data-theme="day"][data-sum-quality="low"],
+[data-season="summer"][data-theme="day"][data-sum-quality="static"] {
+  --glass-bg: rgba(255, 253, 247, 0.95);
+}
+
+/* --------------------------------------------------------------------------
+   3. Compositor-Only Tropical Motion Keyframes (Transform & Opacity Only)
+   -------------------------------------------------------------------------- */
+@keyframes sumWaveDriftA {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-2.6%, 2px, 0); }
+}
+
+@keyframes sumWaveDriftB {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(2.4%, -2px, 0); }
+}
+
+@keyframes sumFoamPulse {
+  0%, 100% { opacity: 0.48; transform: translate3d(0, 0, 0); }
+  50% { opacity: 0.88; transform: translate3d(-1.5%, 1.5px, 0); }
+}
+
+@keyframes sumPalmCrownBreeze {
+  0%, 100% { transform: rotate(-2.1deg); }
+  50% { transform: rotate(2.3deg); }
+}
+
+@keyframes sumBoatBob {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1.5deg); }
+  50% { transform: translate3d(4px, -3px, 0) rotate(1.7deg); }
+}
+
+@keyframes sumBreezeSway {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.9deg); }
+}
+
+@keyframes sumCausticShimmer {
+  0%, 100% { opacity: 0.28; transform: translate3d(0, 0, 0); }
+  50% { opacity: 0.54; transform: translate3d(1.6%, -2px, 0); }
+}
+
+@keyframes sumMoonShimmer {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes sumBioPulse {
+  0%, 100% { opacity: 0.36; }
+  50% { opacity: 0.88; }
+}
+
+@keyframes sumBeaconSweep {
+  0%, 100% { transform: rotate(-9deg); opacity: 0.36; }
+  50% { transform: rotate(7deg); opacity: 0.68; }
+}
+
+@keyframes sumPhase0 {
+  0%, 100% { opacity: 0.52; }
+  50% { opacity: 0.96; }
+}
+
+@keyframes sumPhase1 {
+  0%, 100% { opacity: 0.88; }
+  50% { opacity: 0.44; }
+}
+
+/* --------------------------------------------------------------------------
+   4. Shared Ambient Canvas (Butterflies/Pollen Day · Fireflies/Bio Night)
+   -------------------------------------------------------------------------- */
+#summer-ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 38;
+  opacity: 0;
+  transition: opacity 0.85s ease;
+}
+
+#summer-ambient-canvas.is-ready {
+  opacity: 1;
+}
+
+[data-season="summer"] #fireflies-canvas {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Header & Navigation — Palm Sprig, Plumeria & Coastal Wave Garland
+   -------------------------------------------------------------------------- */
+[data-season="summer"] .brand-mark {
+  position: relative;
+}
+
+.sum-brand-sprig {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 40px;
+  height: 32px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-season="summer"] .pill-nav {
+  position: relative;
+}
+
+.sum-nav-garland {
+  position: absolute;
+  top: -6px;
+  left: 8%;
+  width: 84%;
+  height: 18px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sum-lphase-0 { animation: sumPhase0 3.8s ease-in-out infinite; }
+.sum-lphase-1 { animation: sumPhase1 4.4s ease-in-out infinite; }
+
+/* --------------------------------------------------------------------------
+   6. Hero — "Tropical Paradise Entrance" (Tall Palms, Lush Flora & Turquoise Sea)
+   -------------------------------------------------------------------------- */
+[data-season="summer"] .hero-stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.sum-hero-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.sum-hero-caustics {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 62% 38% at 16% 12%, rgba(243, 198, 91, 0.26) 0%, transparent 72%),
+    radial-gradient(ellipse 68% 36% at 84% 78%, rgba(64, 191, 193, 0.26) 0%, transparent 72%);
+  animation: sumCausticShimmer 8.5s ease-in-out infinite;
+}
+
+[data-season="summer"][data-theme="night"] .sum-hero-caustics {
+  background:
+    radial-gradient(ellipse 52% 34% at 80% 18%, rgba(220, 234, 240, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 68% 32% at 50% 90%, rgba(122, 219, 208, 0.2) 0%, transparent 74%);
+}
+
+/* Deeper Layered Tropical Ocean Horizon at Base of Hero */
+.sum-hero-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(104px, 15.5vh, 168px);
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.sum-hero-horizon svg {
+  display: block;
+  width: 108%;
+  height: 100%;
+  margin-left: -4%;
+}
+
+.sum-wave-back {
+  animation: sumWaveDriftA 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.sum-wave-mid {
+  animation: sumWaveDriftB 8.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.sum-wave-foam {
+  animation: sumFoamPulse 6.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.sum-hero-boat {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: sumBoatBob 5.8s ease-in-out infinite;
+}
+
+.sum-palm-crown {
+  transform-box: fill-box;
+  transform-origin: 50% 62%;
+  animation: sumPalmCrownBreeze 6.8s ease-in-out infinite;
+}
+
+.sum-palm-crown--alt {
+  animation-delay: -2.6s;
+  animation-duration: 7.4s;
+}
+
+.sum-night-only { display: none; }
+.sum-day-only { display: inline; }
+[data-season="summer"][data-theme="night"] .sum-night-only { display: inline; }
+[data-season="summer"][data-theme="night"] .sum-day-only { display: none; }
+
+/* Tall Curved Coconut Palms Framing Hero Left & Right (Never Blocking Center Text) */
+.sum-hero-palm {
+  position: absolute;
+  bottom: -4px;
+  pointer-events: none;
+  z-index: 3;
+  height: clamp(240px, 42vh, 420px);
+  width: auto;
+}
+
+.sum-hero-palm--left {
+  left: -14px;
+}
+
+.sum-hero-palm--right {
+  right: -14px;
+}
+
+/* Lush Monstera, Hibiscus & Plumeria Foreground Clusters */
+.sum-hero-botanical {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: bottom center;
+  animation: sumBreezeSway 7.6s ease-in-out infinite;
+}
+
+.sum-hero-botanical--left {
+  left: -6px;
+  bottom: -4px;
+  width: clamp(160px, 19vw, 270px);
+  height: auto;
+  transform-origin: bottom left;
+}
+
+.sum-hero-botanical--right {
+  right: -6px;
+  bottom: -4px;
+  width: clamp(160px, 19vw, 270px);
+  height: auto;
+  transform-origin: bottom right;
+  animation-delay: -2.4s;
+}
+
+.sum-hero-ribbon {
+  display: block;
+  font-family: 'Great Vibes', var(--font-serif);
+  font-size: clamp(1.42rem, 2.4vw, 2.05rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  color: #FFE7A6;
+  text-shadow: 0 2px 14px rgba(11, 35, 56, 0.58);
+  margin-bottom: 0.35rem;
+}
+
+[data-season="summer"][data-theme="day"] .sum-hero-ribbon {
+  color: #FFF5D6;
+  text-shadow: 0 2px 14px rgba(16, 46, 69, 0.56);
+}
+
+.sum-breeze-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.42rem 0.88rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: #FFFDF7;
+  background: rgba(12, 37, 58, 0.66);
+  border: 1px solid rgba(122, 219, 208, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: transform 0.24s var(--ease-smooth), background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.sum-breeze-btn:hover,
+.sum-breeze-btn:focus-visible {
+  transform: translateY(-2px);
+  background: rgba(22, 126, 152, 0.86);
+  border-color: #F5D991;
+  outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Section Environmental Artwork (Palms, Monstera, Ocean & #custom Paradise)
+   -------------------------------------------------------------------------- */
+/* Reusable Corner Tropical Clusters for Philosophy, Creations, Craft, Story, Contact */
+.sum-env-corner {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  user-select: none;
+}
+
+.sum-env-corner--tl { top: -8px; left: -12px; width: clamp(130px, 15vw, 230px); }
+.sum-env-corner--tr { top: -8px; right: -12px; width: clamp(130px, 15vw, 230px); }
+.sum-env-corner--bl { bottom: -6px; left: -10px; width: clamp(140px, 16vw, 240px); }
+.sum-env-corner--br { bottom: -6px; right: -10px; width: clamp(140px, 16vw, 240px); }
+
+/* Keep actual section content safely above environmental layers */
+[data-season="summer"] #manifesto .container,
+[data-season="summer"] #creations .container,
+[data-season="summer"] #craft .container,
+[data-season="summer"] #story .container,
+[data-season="summer"] #studio .container,
+[data-season="summer"] #contact .container {
+  position: relative;
+  z-index: 3;
+}
+
+/* PRIORITY #custom — Tropical Beach & Coconut Palm Sanctuary Environment */
+.sum-custom-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.sum-custom-ocean-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(180px, 28vw, 285px);
+}
+
+.sum-custom-ocean-band svg {
+  display: block;
+  width: 106%;
+  height: 100%;
+  margin-left: -3%;
+}
+
+.sum-custom-palm {
+  position: absolute;
+  bottom: -6px;
+  pointer-events: none;
+  z-index: 2;
+  height: clamp(320px, 46vw, 520px);
+  width: auto;
+  opacity: 0.95;
+}
+
+.sum-custom-palm--left {
+  left: -26px;
+}
+
+.sum-custom-palm--right {
+  right: -26px;
+}
+
+.sum-custom-shore-flora {
+  position: absolute;
+  bottom: -4px;
+  pointer-events: none;
+  z-index: 3;
+  width: clamp(160px, 20vw, 280px);
+  height: auto;
+}
+
+.sum-custom-shore-flora--left { left: -8px; }
+.sum-custom-shore-flora--right { right: -8px; }
+
+/* --------------------------------------------------------------------------
+   8. Marquee — Tropical Ocean Ribbon Styling
+   -------------------------------------------------------------------------- */
+[data-season="summer"] .marquee-wrap {
+  border-top: 1px solid rgba(64, 191, 193, 0.34);
+  border-bottom: 1px solid rgba(64, 191, 193, 0.34);
+}
+
+[data-season="summer"][data-theme="day"] .marquee-wrap {
+  background: linear-gradient(90deg, rgba(153, 220, 214, 0.36) 0%, rgba(249, 243, 230, 0.85) 50%, rgba(239, 216, 174, 0.42) 100%);
+}
+
+[data-season="summer"][data-theme="night"] .marquee-wrap {
+  background: linear-gradient(90deg, rgba(22, 126, 152, 0.32) 0%, rgba(12, 37, 58, 0.84) 50%, rgba(20, 63, 57, 0.42) 100%);
+}
+
+/* --------------------------------------------------------------------------
+   9. Luxury Tropical & Ocean Dividers (5 Rich Artisanal Variants)
+   -------------------------------------------------------------------------- */
+.sum-divider {
+  position: relative;
+  width: min(1160px, 94vw);
+  margin: 0.3rem auto 0.55rem;
+  padding: 0.3rem 0;
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth);
+}
+
+.sum-divider.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sum-divider svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 92px;
+  overflow: visible;
+}
+
+.sum-divider--diorama svg {
+  max-height: 112px;
+}
+
+.sum-div-bio { animation: sumBioPulse 4.6s ease-in-out infinite; }
+.sum-div-moon { animation: sumMoonShimmer 5.2s ease-in-out infinite; }
+.sum-div-wave { animation: sumWaveDriftA 10s ease-in-out infinite; }
+
+/* --------------------------------------------------------------------------
+   10. Keepsake Tags, Contact "Letters from Paradise" & Plaque Shimmer
+   -------------------------------------------------------------------------- */
+.sum-keepsake-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.78rem;
+  margin-bottom: 0.72rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  background: rgba(64, 191, 193, 0.14);
+  border: 1px solid var(--border);
+}
+
+[data-season="summer"][data-theme="night"] .sum-keepsake-tag {
+  color: #F5D991;
+  background: rgba(122, 219, 208, 0.12);
+  border-color: rgba(122, 219, 208, 0.34);
+}
+
+[data-season="summer"] .contact-shell {
+  position: relative;
+}
+
+.sum-contact-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.28rem 0.8rem;
+  margin-bottom: 0.65rem;
+  border-radius: 6px;
+  font-size: 0.64rem;
+  letter-spacing: 0.11em;
+  color: var(--accent);
+  border: 1px dashed var(--accent);
+  background: rgba(64, 191, 193, 0.1);
+}
+
+[data-season="summer"][data-theme="night"] .sum-contact-stamp {
+  color: #F5D991;
+  border-color: rgba(245, 217, 145, 0.56);
+  background: rgba(245, 217, 145, 0.09);
+}
+
+.sum-contact-bottle {
+  position: absolute;
+  top: -18px;
+  right: 22px;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-season="summer"] #plaque-arch-mock.is-sum-shimmer {
+  box-shadow: 0 0 0 2px rgba(64, 191, 193, 0.5), 0 12px 30px -8px rgba(243, 198, 91, 0.48);
+  transition: box-shadow 0.32s ease;
+}
+
+/* --------------------------------------------------------------------------
+   11. Footer — "The Tropical Endless Horizon" (Palms, Cottage, Ocean, Lighthouse)
+   -------------------------------------------------------------------------- */
+.sum-footer-horizon {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+[data-season="summer"][data-theme="day"] .sum-footer-horizon {
+  background: linear-gradient(180deg, #F9F3E6 0%, #D9F0F4 44%, #8AD6D4 100%);
+}
+
+[data-season="summer"][data-theme="night"] .sum-footer-horizon {
+  background: linear-gradient(180deg, #0A2033 0%, #0E2F49 52%, #081A2C 100%);
+}
+
+.sum-footer-scene {
+  position: relative;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.sum-footer-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 175px;
+  max-height: 270px;
+}
+
+.sum-lighthouse-beam {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: sumBeaconSweep 8.8s ease-in-out infinite;
+}
+
+.sum-footer-boat {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: sumBoatBob 6.2s ease-in-out infinite;
+}
+
+.sum-footer-wish-wrap {
+  text-align: center;
+  padding: 1.05rem 1.25rem 0.55rem;
+  pointer-events: auto;
+}
+
+.sum-footer-script {
+  font-family: 'Great Vibes', var(--font-serif);
+  font-size: clamp(1.62rem, 2.9vw, 2.35rem);
+  font-weight: 400;
+  color: var(--gold);
+  margin: 0 0 0.25rem;
+  line-height: 1.2;
+}
+
+[data-season="summer"][data-theme="day"] .sum-footer-script {
+  color: #167E98;
+}
+
+.sum-footer-wish {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  max-width: 52ch;
+  margin: 0 auto;
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
+   12. Private Preview Banner (Admin Theme Preview Only — Tucked Top-Right Below Header)
+   -------------------------------------------------------------------------- */
+.sum-preview-banner {
+  position: fixed;
+  bottom: 0.85rem;
+  left: 0.85rem;
+  z-index: 9990;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.44rem 0.82rem;
+  border-radius: var(--radius-pill);
+  background: rgba(12, 37, 58, 0.92);
+  color: #FAF6EC;
+  border: 1px solid rgba(122, 219, 208, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  font-size: 0.74rem;
+  max-width: calc(100vw - 5.5rem);
+}
+
+.sum-preview-tag {
+  padding: 0.16rem 0.52rem;
+  border-radius: var(--radius-pill);
+  background: rgba(122, 219, 208, 0.2);
+  color: #99DCD6;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.sum-preview-exit {
+  padding: 0.2rem 0.58rem;
+  border-radius: var(--radius-pill);
+  background: rgba(245, 217, 145, 0.18);
+  color: #F5D991;
+  border: 1px solid rgba(245, 217, 145, 0.4);
+  font-size: 0.66rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   13. Adaptive Quality Tiers & Static Mode
+   -------------------------------------------------------------------------- */
+[data-season="summer"][data-sum-quality="low"] .sum-hero-caustics,
+[data-season="summer"][data-sum-quality="low"] .sum-hero-botanical,
+[data-season="summer"][data-sum-quality="low"] .sum-palm-crown {
+  animation: none !important;
+}
+
+[data-season="summer"][data-sum-quality="static"] *,
+[data-season="summer"][data-sum-effects="0"] * {
+  animation: none !important;
+}
+
+[data-season="summer"][data-sum-effects="0"] .sum-hero-atmosphere,
+[data-season="summer"][data-sum-effects="0"] .sum-hero-horizon,
+[data-season="summer"][data-sum-effects="0"] .sum-hero-palm,
+[data-season="summer"][data-sum-effects="0"] .sum-hero-botanical,
+[data-season="summer"][data-sum-effects="0"] .sum-env-corner,
+[data-season="summer"][data-sum-effects="0"] .sum-custom-backdrop,
+[data-season="summer"][data-sum-effects="0"] .sum-custom-palm,
+[data-season="summer"][data-sum-effects="0"] .sum-custom-shore-flora,
+[data-season="summer"][data-sum-effects="0"] .sum-divider,
+[data-season="summer"][data-sum-effects="0"] .sum-footer-horizon,
+[data-season="summer"][data-sum-effects="0"] .sum-brand-sprig,
+[data-season="summer"][data-sum-effects="0"] .sum-nav-garland,
+[data-season="summer"][data-sum-effects="0"] .sum-contact-bottle {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   14. Responsive Tropical Composition (Tablet & Mobile — Clear Palms & Ocean!)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1120px) {
+  .sum-custom-palm {
+    height: clamp(240px, 34vw, 360px);
+    opacity: 0.72;
+  }
+  .sum-custom-palm--left { left: -46px; }
+  .sum-custom-palm--right { right: -46px; }
+}
+
+@media (max-width: 768px) {
+  .sum-brand-sprig {
+    width: 28px;
+    height: 22px;
+    top: -8px;
+    left: -7px;
+  }
+  .sum-nav-garland { display: none; }
+  .sum-hero-horizon { height: 84px; }
+  .sum-hero-palm {
+    height: clamp(165px, 30vh, 235px);
+    opacity: 0.76;
+  }
+  .sum-hero-palm--left { left: -24px; }
+  .sum-hero-palm--right { right: -24px; }
+  .sum-hero-botanical--left,
+  .sum-hero-botanical--right {
+    width: 96px;
+    opacity: 0.72;
+  }
+  .sum-hero-ribbon { font-size: clamp(1.2rem, 4.8vw, 1.52rem); }
+  .sum-env-corner {
+    width: 104px;
+    opacity: 0.68;
+  }
+  .sum-custom-palm {
+    height: 210px;
+    opacity: 0.56;
+  }
+  .sum-custom-palm--left { left: -34px; }
+  .sum-custom-palm--right { right: -34px; }
+  .sum-custom-shore-flora {
+    width: 112px;
+    opacity: 0.76;
+  }
+  .sum-divider {
+    width: 95vw;
+    margin: 0.2rem auto 0.4rem;
+  }
+  .sum-divider svg { max-height: 68px; }
+  .sum-divider--diorama svg { max-height: 82px; }
+  .sum-contact-bottle {
+    width: 48px;
+    height: 48px;
+    top: -14px;
+    right: 12px;
+  }
+  .sum-footer-scene svg {
+    min-height: 132px;
+    max-height: 178px;
+  }
+  .sum-preview-banner {
+    font-size: 0.68rem;
+    gap: 0.42rem;
+    padding: 0.38rem 0.66rem;
+  }
+  .sum-preview-text { display: none; }
+}
+
+@media (max-width: 430px) {
+  .sum-hero-palm--right { opacity: 0.52; right: -36px; }
+  .sum-hero-palm--left { opacity: 0.62; left: -32px; }
+  .sum-hero-botanical--right { display: none; }
+  .sum-custom-palm--right { display: none; }
+  .sum-custom-palm--left { height: 180px; opacity: 0.48; left: -40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-season="summer"] .sum-divider {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  [data-season="summer"] #summer-ambient-canvas {
+    display: none !important;
+  }
+}
