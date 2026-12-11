@@ -1640,6 +1640,8 @@ const DEFAULT_THEME_SETTINGS = {
   effectsEnabled: true,
   snowfallEnabled: true,
   introEnabled: true,
+  introDuration: '1.5',
+  introFrequency: 'session',
   announcementEnabled: true,
 };
 let themeSettings = structuredClone(DEFAULT_THEME_SETTINGS);
@@ -1649,11 +1651,15 @@ function normalizeThemeSettings(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   let active = String(src.activeTheme || '').trim().toLowerCase();
   if (!active && src.christmasEnabled === true) active = 'christmas';
+  const dur = String(src.introDuration ?? '1.5').trim();
+  const freq = String(src.introFrequency || 'session').trim().toLowerCase();
   return {
     activeTheme: Object.prototype.hasOwnProperty.call(SEASON_META, active) ? active : 'default',
     effectsEnabled: src.effectsEnabled !== false,
     snowfallEnabled: src.snowfallEnabled !== false,
     introEnabled: src.introEnabled !== false,
+    introDuration: ['0.8', '1.2', '1.5', '1.8'].includes(dur) ? dur : '1.5',
+    introFrequency: ['session', 'first', 'always'].includes(freq) ? freq : 'session',
     announcementEnabled: src.announcementEnabled !== false,
   };
 }
@@ -1663,6 +1669,8 @@ function collectThemeToggleOptions() {
     effectsEnabled: $('th-effects') ? $('th-effects').checked : true,
     snowfallEnabled: $('th-snow') ? $('th-snow').checked : true,
     introEnabled: $('th-intro') ? $('th-intro').checked : true,
+    introDuration: $('th-intro-duration') ? $('th-intro-duration').value : '1.5',
+    introFrequency: $('th-intro-frequency') ? $('th-intro-frequency').value : 'session',
     announcementEnabled: $('th-announcement') ? $('th-announcement').checked : true,
   };
 }
@@ -1715,6 +1723,8 @@ function renderAppearanceEditor() {
   if ($('th-effects')) $('th-effects').checked = themeSettings.effectsEnabled;
   if ($('th-snow')) $('th-snow').checked = themeSettings.snowfallEnabled;
   if ($('th-intro')) $('th-intro').checked = themeSettings.introEnabled;
+  if ($('th-intro-duration')) $('th-intro-duration').value = themeSettings.introDuration || '1.5';
+  if ($('th-intro-frequency')) $('th-intro-frequency').value = themeSettings.introFrequency || 'session';
   if ($('th-announcement')) $('th-announcement').checked = themeSettings.announcementEnabled;
   renderBrandingEditor();
 }
@@ -1945,6 +1955,11 @@ if ($('th-intro')) {
 
 if ($('th-save-options')) {
   $('th-save-options').addEventListener('click', () => saveThemeToggleOptions());
+}
+if ($('th-replay-intro')) {
+  $('th-replay-intro').addEventListener('click', () => {
+    window.open('./?replay_intro=1', '_blank', 'noopener');
+  });
 }
 
 /* ==========================================================================

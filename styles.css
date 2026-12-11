@@ -132,7 +132,9 @@ body.is-intro-active {
 }
 
 /* ==========================================================================
-   Intro Preloader: Peachy Logo Radial Bloom ("Sáng dần / Loang ra 100%")
+   Cinematic Intro V4.0: "THE LITTLE WORLD AWAKENS"
+   - Zero-Wait, Seasonal-Aware Botanical Gate Parting & Golden Logo Sheen
+   - Pure Compositor (transform & opacity only · 0 blur filters · 0 fake progress bar)
    ========================================================================== */
 .intro-preloader {
   position: fixed;
@@ -141,48 +143,153 @@ body.is-intro-active {
   display: grid;
   place-items: center;
   padding: 1.5rem;
-  background: radial-gradient(circle at 50% 45%, #161E34 0%, #070A13 72%);
+  background: radial-gradient(circle at 50% 44%, #1A233A 0%, #090D18 76%);
   color: #FFFBF6;
   overflow: hidden;
   cursor: pointer;
-  --intro-spread: 0%;
-  transition:
-    transform 0.85s cubic-bezier(0.76, 0, 0.24, 1),
-    opacity 0.65s ease,
-    visibility 0.85s ease;
-  will-change: transform, opacity;
+  --intro-accent: #F4B95A;
+  --intro-accent-soft: rgba(244, 185, 90, 0.24);
+  --intro-ink: #FFFBF6;
+  --intro-muted: rgba(255, 245, 232, 0.78);
+  transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.56s ease;
 }
 
+/* Seasonal & Lighting-Aware Intro Palettes (Zero Flash via SSR data-season) */
 [data-theme="day"] .intro-preloader {
-  background: radial-gradient(circle at 50% 45%, #2B1F1A 0%, #140E0B 72%);
+  background: radial-gradient(circle at 50% 44%, #FFF9F0 0%, #F2E4D1 78%);
+  color: #261B16;
+  --intro-accent: #C7823B;
+  --intro-accent-soft: rgba(228, 135, 110, 0.22);
+  --intro-ink: #261B16;
+  --intro-muted: rgba(74, 52, 42, 0.78);
 }
 
+[data-season="christmas"] .intro-preloader {
+  background: radial-gradient(circle at 50% 44%, #18372C 0%, #0A1914 78%);
+  --intro-accent: #F5C878;
+  --intro-accent-soft: rgba(184, 58, 64, 0.28);
+}
+[data-season="christmas"][data-theme="day"] .intro-preloader {
+  background: radial-gradient(circle at 50% 44%, #FCF7EE 0%, #EAE1D2 78%);
+  --intro-accent: #A62F3C;
+  --intro-accent-soft: rgba(216, 183, 120, 0.3);
+}
+
+[data-season="tet"] .intro-preloader {
+  background: radial-gradient(circle at 50% 44%, #4A1520 0%, #162B23 82%);
+  --intro-accent: #F3C64E;
+  --intro-accent-soft: rgba(243, 198, 78, 0.26);
+}
+[data-season="tet"][data-theme="day"] .intro-preloader {
+  background: radial-gradient(circle at 50% 44%, #FCF5E8 0%, #F1DFC2 78%);
+  --intro-accent: #A62632;
+  --intro-accent-soft: rgba(243, 198, 78, 0.32);
+}
+
+[data-season="summer"] .intro-preloader {
+  background: radial-gradient(circle at 50% 44%, #15445B 0%, #081C2E 80%);
+  --intro-accent: #F5D991;
+  --intro-accent-soft: rgba(122, 219, 208, 0.26);
+}
+[data-season="summer"][data-theme="day"] .intro-preloader {
+  background: radial-gradient(circle at 50% 44%, #FBF6EA 0%, #D9F0F3 80%);
+  --intro-accent: #167E98;
+  --intro-accent-soft: rgba(64, 191, 193, 0.24);
+}
+
+[data-season="autumn"] .intro-preloader {
+  background: radial-gradient(circle at 50% 44%, #3D252A 0%, #1A151D 80%);
+  --intro-accent: #E6AD62;
+  --intro-accent-soft: rgba(184, 93, 54, 0.26);
+}
+[data-season="autumn"][data-theme="day"] .intro-preloader {
+  background: radial-gradient(circle at 50% 44%, #FCF4E6 0%, #EEDAC0 80%);
+  --intro-accent: #963B35;
+  --intro-accent-soft: rgba(226, 182, 95, 0.32);
+}
+
+.intro-preloader.is-done {
+  display: none !important;
+}
+
+.intro-aura {
+  position: absolute;
+  width: min(620px, 98vw);
+  height: min(620px, 98vw);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--intro-accent-soft) 0%, rgba(244, 185, 90, 0.08) 44%, transparent 72%);
+  opacity: 0;
+  transform: scale(0.72);
+  transition: opacity 0.65s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.intro-preloader.is-awake .intro-aura {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+/* Seasonal Botanical / Arch Gates (Part smoothly outward into Hero on exit) */
+.intro-gate {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(140px, 28vw, 390px);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition:
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.52s ease;
+}
+
+.intro-gate--left {
+  left: 0;
+  justify-content: flex-start;
+  transform: translate3d(-16%, 0, 0);
+}
+
+.intro-gate--right {
+  right: 0;
+  justify-content: flex-end;
+  transform: translate3d(16%, 0, 0);
+}
+
+.intro-gate svg {
+  width: 100%;
+  height: auto;
+  max-height: 88vh;
+  display: block;
+}
+
+.intro-preloader.is-awake .intro-gate--left,
+.intro-preloader.is-awake .intro-gate--right {
+  opacity: 0.94;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Phase 5: Seamless Botanical Gate Parting into Hero */
 .intro-preloader.is-leaving {
-  transform: translateY(-100%);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
 
-.intro-preloader.is-done {
-  display: none;
+.intro-preloader.is-leaving .intro-gate--left {
+  transform: translate3d(-34%, 0, 0);
+  opacity: 0;
 }
 
-.intro-aura {
-  position: absolute;
-  width: min(600px, 98vw);
-  height: min(600px, 98vw);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(228, 135, 110, 0.26) 0%, rgba(244, 185, 90, 0.14) 40%, transparent 72%);
-  opacity: 0.14;
-  transform: scale(0.68);
-  transition: opacity 0.9s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
+.intro-preloader.is-leaving .intro-gate--right {
+  transform: translate3d(34%, 0, 0);
+  opacity: 0;
 }
 
-.intro-preloader.is-lit .intro-aura {
-  opacity: 1;
-  transform: scale(1.15);
+.intro-preloader.is-leaving .intro-center {
+  transform: scale(1.055) translate3d(0, -8px, 0);
+  opacity: 0;
 }
 
 .intro-center {
@@ -192,20 +299,37 @@ body.is-intro-active {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  max-width: 400px;
+  max-width: 440px;
   width: 100%;
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.intro-season-whisper {
+  font-family: 'Great Vibes', var(--font-serif);
+  font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+  font-weight: 400;
+  color: var(--intro-accent);
+  margin: 0 0 0.45rem;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 0.5s ease 0.14s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+}
+
+.intro-preloader.is-awake .intro-season-whisper {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 .intro-logo-block {
   display: inline-flex;
   flex-direction: column;
   align-items: stretch;
-  margin-bottom: 1.55rem;
+  margin-bottom: 1.05rem;
 }
 
 .intro-logo-stage {
   position: relative;
-  width: min(310px, 74vw);
+  width: min(300px, 70vw);
   aspect-ratio: 850 / 561;
   display: grid;
   place-items: center;
@@ -213,30 +337,23 @@ body.is-intro-active {
 
 .intro-logo-bloom {
   position: absolute;
-  top: 40%;
+  top: 42%;
   left: 50%;
-  width: 68%;
-  height: 76%;
+  width: 96%;
+  height: 108%;
   border-radius: 50%;
-  transform: translate(-50%, -50%) scale(0.45);
-  background: radial-gradient(
-    circle,
-    rgba(255, 228, 196, 0.34) 0%,
-    rgba(228, 135, 110, 0.24) 44%,
-    transparent 74%
-  );
+  transform: translate(-50%, -50%) scale(0.55);
+  background: radial-gradient(circle, var(--intro-accent-soft) 0%, transparent 72%);
   opacity: 0;
-  filter: blur(18px);
-  transition: opacity 0.85s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.6s ease 0.18s, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
   pointer-events: none;
 }
 
 .intro-preloader.is-lit .intro-logo-bloom {
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1.22);
+  transform: translate(-50%, -50%) scale(1.24);
 }
 
-.intro-logo-ghost,
 .intro-logo-fill {
   position: relative;
   z-index: 2;
@@ -247,102 +364,164 @@ body.is-intro-active {
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
-}
-
-.intro-logo-ghost {
-  opacity: 0.14;
-  filter: grayscale(0.85) brightness(0.75);
-}
-
-.intro-logo-fill {
-  position: absolute;
-  inset: 0;
-  opacity: 1;
-  -webkit-mask-image: radial-gradient(
-    circle at 50% 42%,
-    #000 calc(var(--intro-spread, 0%) - 26%),
-    rgba(0, 0, 0, 0.55) calc(var(--intro-spread, 0%) - 10%),
-    transparent var(--intro-spread, 0%)
-  );
-  mask-image: radial-gradient(
-    circle at 50% 42%,
-    #000 calc(var(--intro-spread, 0%) - 26%),
-    rgba(0, 0, 0, 0.55) calc(var(--intro-spread, 0%) - 10%),
-    transparent var(--intro-spread, 0%)
-  );
-  filter: brightness(0.98);
-  transition: filter 0.8s ease;
+  opacity: 0;
+  transform: scale(0.92) translate3d(0, 8px, 0);
+  transition: opacity 0.56s ease 0.16s, transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
 }
 
 .intro-preloader.is-lit .intro-logo-fill {
-  filter: brightness(1.08) saturate(1.08);
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+/* Soft Circular Golden Radiance Halo (Zero Rectangular Clip Edge) */
+.intro-logo-sheen {
+  display: none;
+}
+
+/* Keep legacy Christmas/Tết intro script elements neatly hidden so V4.0 whisper + tagline shine cleanly */
+.intro-preloader #xmas-intro-script,
+.intro-preloader #tet-intro-script {
+  display: none !important;
 }
 
 .intro-byline {
   align-self: flex-end;
   text-align: right;
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
   padding-right: 0.35rem;
   font-family: var(--font-sans);
   font-size: clamp(0.88rem, 2.2vw, 1.05rem);
   letter-spacing: 0.06em;
-  color: rgba(255, 243, 232, 0.36);
-  transform: translateY(4px);
-  transition: color 0.7s ease, text-shadow 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--intro-muted);
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity 0.48s ease 0.32s, transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.32s;
 }
 
 .intro-byline .serif-it {
   font-size: 1.28em;
-  color: rgba(244, 185, 90, 0.52);
-  transition: color 0.7s ease;
+  color: var(--intro-accent);
 }
 
 .intro-preloader.is-lit .intro-byline {
-  color: rgba(255, 248, 240, 0.92);
-  text-shadow: 0 0 22px rgba(228, 135, 110, 0.35);
-  transform: translateY(0);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
-.intro-preloader.is-lit .intro-byline .serif-it {
-  color: #F4B95A;
-}
-
-.intro-progress-wrap {
+/* Fine Expanding Antique Gold Hairline + Tagline */
+.intro-hairline {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  width: min(260px, 76vw);
+  justify-content: center;
+  gap: 0.55rem;
+  width: min(240px, 68vw);
+  margin-bottom: 0.65rem;
+  opacity: 0;
+  transition: opacity 0.42s ease 0.4s;
 }
 
-.intro-progress-track {
+.intro-hairline span {
   flex: 1;
-  height: 2px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--intro-accent), transparent);
+  transform: scaleX(0);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.42s;
 }
 
-.intro-progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #E4876E 0%, #F4B95A 65%, #FFF2C2 100%);
-  box-shadow: 0 0 10px rgba(228, 135, 110, 0.65);
-  transition: width 0.08s linear;
+.intro-hairline-star {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--intro-accent);
 }
 
-.intro-pct {
-  color: #F4B95A;
-  font-size: 0.7rem;
-  min-width: 2.6rem;
-  text-align: right;
+.intro-preloader.is-signed .intro-hairline {
+  opacity: 1;
 }
 
-@media (max-width: 640px) {
+.intro-preloader.is-signed .intro-hairline span {
+  transform: scaleX(1);
+}
+
+.intro-tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.98rem, 2.1vw, 1.18rem);
+  letter-spacing: 0.03em;
+  color: var(--intro-muted);
+  margin: 0;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 0.48s ease 0.46s, transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.46s;
+}
+
+.intro-preloader.is-signed .intro-tagline {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Explicit Accessible Skip Control */
+.intro-skip-btn {
+  position: absolute;
+  bottom: 1.35rem;
+  right: 1.4rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.38rem 0.82rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--intro-ink);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  opacity: 0.78;
+  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme="day"] .intro-skip-btn {
+  background: rgba(38, 27, 22, 0.06);
+  border-color: rgba(38, 27, 22, 0.22);
+}
+
+.intro-skip-btn:hover,
+.intro-skip-btn:focus-visible {
+  opacity: 1;
+  border-color: var(--intro-accent);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+@media (max-width: 768px) {
+  .intro-gate {
+    width: clamp(92px, 26vw, 148px);
+    opacity: 0.72;
+  }
   .intro-logo-stage {
-    width: min(250px, 72vw);
+    width: min(230px, 66vw);
   }
   .intro-byline {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
+  }
+  .intro-season-whisper {
+    font-size: clamp(1.15rem, 5vw, 1.45rem);
+  }
+  .intro-skip-btn {
+    bottom: 1rem;
+    right: 1rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .intro-gate {
+    width: 82px;
+  }
+  .intro-preloader.is-awake .intro-gate--left,
+  .intro-preloader.is-awake .intro-gate--right {
+    opacity: 0.56;
   }
 }
 

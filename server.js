@@ -65,15 +65,22 @@ const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
 const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme', 'contentStudio', 'branding']);
 const VALID_SEASONS = new Set(['default', 'christmas', 'tet', 'summer', 'autumn']);
 
+const VALID_INTRO_DURATIONS = new Set(['0.8', '1.2', '1.5', '1.8']);
+const VALID_INTRO_FREQS = new Set(['session', 'first', 'always']);
+
 function sanitizeThemeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   let active = String(src.activeTheme || '').trim().toLowerCase();
   if (!active && src.christmasEnabled === true) active = 'christmas';
+  const rawDur = String(src.introDuration ?? '1.5').trim();
+  const rawFreq = String(src.introFrequency || 'session').trim().toLowerCase();
   return {
     activeTheme: VALID_SEASONS.has(active) ? active : 'default',
     effectsEnabled: src.effectsEnabled !== false,
     snowfallEnabled: src.snowfallEnabled !== false,
     introEnabled: src.introEnabled !== false,
+    introDuration: VALID_INTRO_DURATIONS.has(rawDur) ? rawDur : '1.5',
+    introFrequency: VALID_INTRO_FREQS.has(rawFreq) ? rawFreq : 'session',
     announcementEnabled: src.announcementEnabled !== false,
   };
 }
@@ -1023,7 +1030,8 @@ async function serveIndexHtml(req, res, urlObj) {
     (match, attrs) => `<html${attrs} data-season="${effective.activeTheme}">`
   );
 
-  if (effective.introEnabled === false) {
+  const forceReplayIntro = urlObj.searchParams.get('replay_intro') === '1';
+  if (effective.introEnabled === false && !forceReplayIntro) {
     html = html.replace(/<body\s+class="is-intro-active">/i, '<body>');
     html = html.replace(
       /<div\s+class="intro-preloader"\s+id="intro-preloader"/i,

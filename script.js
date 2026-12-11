@@ -2973,27 +2973,232 @@
     });
   }
 
+  function buildSeasonalIntroGateSvg(season, side) {
+    const flip = side === 'right' ? 'transform="translate(260,0) scale(-1,1)"' : '';
+    if (season === 'christmas') {
+      return `
+        <svg viewBox="0 0 260 520" aria-hidden="true">
+          <g ${flip}>
+            <path d="M0,40 C78,86 132,162 152,258 C130,356 76,432 0,480" fill="none" stroke="#D8B778" stroke-width="1.6" opacity="0.62" />
+            <path d="M0,84 C58,108 106,154 134,210 C82,190 42,168 0,152 Z" fill="#234638" />
+            <path d="M0,174 C66,192 114,228 144,274 C88,266 44,248 0,236 Z" fill="#345B46" />
+            <path d="M0,296 C62,316 106,356 132,404 C82,390 42,370 0,356 Z" fill="#234638" />
+            <path d="M0,248 C56,232 98,242 128,268" fill="none" stroke="#B83A40" stroke-width="10" stroke-linecap="round" opacity="0.9" />
+            <circle cx="92" cy="186" r="11" fill="#A62F3C" stroke="#D8B778" stroke-width="1.4" />
+            <circle cx="118" cy="286" r="13" fill="#D8B778" stroke="#FFF2C7" stroke-width="1.2" />
+            <circle cx="84" cy="366" r="9.5" fill="#B83A40" stroke="#D8B778" stroke-width="1.2" />
+            <circle cx="62" cy="128" r="4" fill="#F5C878" /><circle cx="136" cy="242" r="4.2" fill="#FFF2C7" />
+            <circle cx="102" cy="332" r="3.8" fill="#F5C878" />
+          </g>
+        </svg>
+      `;
+    }
+    if (season === 'tet') {
+      return `
+        <svg viewBox="0 0 260 520" aria-hidden="true">
+          <g ${flip}>
+            <path d="M0,30 L132,30 C132,120 148,180 148,260 C148,340 132,400 132,490 L0,490" fill="none" stroke="#D7B36A" stroke-width="1.5" opacity="0.56" />
+            <path d="M0,118 C62,132 112,172 146,232" fill="none" stroke="#6B4229" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M0,382 C58,360 104,322 136,272" fill="none" stroke="#6B4229" stroke-width="3.8" stroke-linecap="round" />
+            <!-- Golden Hoa Mai & Pink Hoa Đào Blossoms -->
+            <g transform="translate(88,162)">
+              <circle cx="0" cy="-9" r="6.5" fill="#F3C64E" /><circle cx="8.6" cy="-2.8" r="6.5" fill="#F3C64E" />
+              <circle cx="5.4" cy="7.4" r="6.5" fill="#F3C64E" /><circle cx="-5.4" cy="7.4" r="6.5" fill="#F3C64E" />
+              <circle cx="-8.6" cy="-2.8" r="6.5" fill="#F3C64E" /><circle cx="0" cy="0" r="3.6" fill="#C44D18" />
+            </g>
+            <g transform="translate(128,224) scale(0.84)">
+              <circle cx="0" cy="-9" r="6.5" fill="#F3C64E" /><circle cx="8.6" cy="-2.8" r="6.5" fill="#F3C64E" />
+              <circle cx="5.4" cy="7.4" r="6.5" fill="#F3C64E" /><circle cx="-5.4" cy="7.4" r="6.5" fill="#F3C64E" />
+              <circle cx="-8.6" cy="-2.8" r="6.5" fill="#F3C64E" /><circle cx="0" cy="0" r="3.6" fill="#C44D18" />
+            </g>
+            <g transform="translate(86,336) scale(0.86)">
+              <circle cx="0" cy="-8" r="6" fill="#E8A4AF" /><circle cx="7.6" cy="-2.4" r="6" fill="#E8A4AF" />
+              <circle cx="4.8" cy="6.6" r="6" fill="#E8A4AF" /><circle cx="-4.8" cy="6.6" r="6" fill="#E8A4AF" />
+              <circle cx="-7.6" cy="-2.4" r="6" fill="#E8A4AF" /><circle cx="0" cy="0" r="3.2" fill="#A62632" />
+            </g>
+            <!-- Hanging Hội An Crimson Silk Lantern -->
+            <g transform="translate(62, 232)">
+              <line x1="0" y1="-26" x2="0" y2="0" stroke="#D7B36A" stroke-width="1.4" />
+              <ellipse cx="0" cy="22" rx="18" ry="22" fill="#B82936" stroke="#F3C64E" stroke-width="1.4" />
+              <rect x="-8" y="-2" width="16" height="5" rx="1.5" fill="#D7B36A" />
+              <rect x="-8" y="42" width="16" height="5" rx="1.5" fill="#D7B36A" />
+              <line x1="0" y1="47" x2="0" y2="68" stroke="#F3C64E" stroke-width="1.8" />
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+    if (season === 'summer') {
+      return `
+        <svg viewBox="0 0 260 520" aria-hidden="true">
+          <g ${flip}>
+            <!-- Sweeping Coconut Palm Fronds & Tropical Flora -->
+            <path d="M0,104 C68,78 134,94 176,144 C124,126 70,124 0,148 Z" fill="#24543C" />
+            <path d="M0,168 C78,150 144,174 188,228 C132,206 72,202 0,218 Z" fill="#62994D" />
+            <path d="M0,320 C68,298 128,318 164,368 C114,348 64,344 0,362 Z" fill="#24543C" />
+            <path d="M0,256 C52,240 104,250 142,282 C96,276 48,278 0,292 Z" fill="#A7C67B" opacity="0.88" />
+            <!-- Creamy Plumeria & Coral Hibiscus -->
+            <g transform="translate(96,214)">
+              <ellipse cx="0" cy="-10" rx="5.6" ry="9.5" fill="#FFFDF7" /><ellipse cx="9.5" cy="-3" rx="5.6" ry="9.5" transform="rotate(72 9.5 -3)" fill="#FFFDF7" />
+              <ellipse cx="6" cy="8.2" rx="5.6" ry="9.5" transform="rotate(144 6 8.2)" fill="#FFFDF7" /><ellipse cx="-6" cy="8.2" rx="5.6" ry="9.5" transform="rotate(-144 -6 8.2)" fill="#FFFDF7" />
+              <ellipse cx="-9.5" cy="-3" rx="5.6" ry="9.5" transform="rotate(-72 -9.5 -3)" fill="#FFFDF7" /><circle cx="0" cy="0" r="5.2" fill="#F3C65B" />
+            </g>
+            <g transform="translate(76,348) scale(0.88)">
+              <circle cx="0" cy="-8" r="6.8" fill="#EF947D" /><circle cx="7.8" cy="-2.5" r="6.8" fill="#EF947D" />
+              <circle cx="4.8" cy="6.8" r="6.8" fill="#EF947D" /><circle cx="-4.8" cy="6.8" r="6.8" fill="#EF947D" />
+              <circle cx="-7.8" cy="-2.5" r="6.8" fill="#EF947D" /><circle cx="0" cy="0" r="3.4" fill="#FFFDF7" />
+            </g>
+            <circle cx="136" cy="272" r="5" fill="#7ADBD0" opacity="0.85" />
+            <circle cx="116" cy="148" r="4" fill="#F5D991" opacity="0.88" />
+          </g>
+        </svg>
+      `;
+    }
+    if (season === 'autumn') {
+      return `
+        <svg viewBox="0 0 260 520" aria-hidden="true">
+          <g ${flip}>
+            <path d="M0,96 C66,128 118,176 146,244" fill="none" stroke="#6A4D3E" stroke-width="5" stroke-linecap="round" />
+            <path d="M0,396 C62,366 112,324 140,268" fill="none" stroke="#6A4D3E" stroke-width="4.2" stroke-linecap="round" />
+            <!-- Crimson Maple & Golden Ginkgo Canopy Clusters -->
+            <circle cx="62" cy="146" r="38" fill="#963B35" opacity="0.92" />
+            <circle cx="106" cy="182" r="30" fill="#B85D36" opacity="0.9" />
+            <circle cx="132" cy="226" r="24" fill="#E2B65F" opacity="0.92" />
+            <circle cx="72" cy="356" r="34" fill="#B85D36" opacity="0.9" />
+            <circle cx="112" cy="316" r="26" fill="#E2B65F" opacity="0.92" />
+            <!-- Hanging Antique Bronze Lantern -->
+            <g transform="translate(88, 224)">
+              <line x1="0" y1="-20" x2="0" y2="0" stroke="#5A3A28" stroke-width="1.4" />
+              <path d="M-9,0 L9,0 L7,24 L-7,24 Z" fill="#F5D596" stroke="#5A3A28" stroke-width="1.4" />
+              <path d="M-12,0 L0,-8 L12,0 Z" fill="#5A3A28" />
+              <rect x="-8" y="24" width="16" height="4" rx="1.2" fill="#5A3A28" />
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+    // Default — "The Little Peachy World"
+    return `
+      <svg viewBox="0 0 260 520" aria-hidden="true">
+        <g ${flip}>
+          <path d="M0,56 C74,102 126,174 146,260 C126,346 74,418 0,464" fill="none" stroke="#F4B95A" stroke-width="1.4" opacity="0.54" />
+          <path d="M0,126 C58,154 102,196 132,250" fill="none" stroke="#7A8A68" stroke-width="2.6" stroke-linecap="round" opacity="0.82" />
+          <path d="M0,394 C58,366 102,324 132,270" fill="none" stroke="#7A8A68" stroke-width="2.4" stroke-linecap="round" opacity="0.82" />
+          <ellipse cx="64" cy="166" rx="18" ry="7" transform="rotate(24 64 166)" fill="#8B9E74" opacity="0.86" />
+          <ellipse cx="96" cy="206" rx="16" ry="6.5" transform="rotate(34 96 206)" fill="#6C7F58" opacity="0.84" />
+          <ellipse cx="64" cy="354" rx="18" ry="7" transform="rotate(-24 64 354)" fill="#8B9E74" opacity="0.86" />
+          <!-- Warm Peach Blossoms & Golden Sparkles -->
+          <g transform="translate(114,234)">
+            <circle cx="0" cy="-7" r="5.5" fill="#F3B29E" /><circle cx="6.8" cy="-2.2" r="5.5" fill="#F3B29E" />
+            <circle cx="4.2" cy="5.8" r="5.5" fill="#F3B29E" /><circle cx="-4.2" cy="5.8" r="5.5" fill="#F3B29E" />
+            <circle cx="-6.8" cy="-2.2" r="5.5" fill="#F3B29E" /><circle cx="0" cy="0" r="3.2" fill="#F4B95A" />
+          </g>
+          <g transform="translate(86,322) scale(0.84)">
+            <circle cx="0" cy="-7" r="5.5" fill="#FFF3E4" /><circle cx="6.8" cy="-2.2" r="5.5" fill="#FFF3E4" />
+            <circle cx="4.2" cy="5.8" r="5.5" fill="#FFF3E4" /><circle cx="-4.2" cy="5.8" r="5.5" fill="#FFF3E4" />
+            <circle cx="-6.8" cy="-2.2" r="5.5" fill="#FFF3E4" /><circle cx="0" cy="0" r="3.2" fill="#F4B95A" />
+          </g>
+          <circle cx="136" cy="260" r="3.6" fill="#F4B95A" opacity="0.9" />
+          <circle cx="82" cy="128" r="3" fill="#FFE6B3" opacity="0.85" />
+          <circle cx="104" cy="378" r="3" fill="#FFE6B3" opacity="0.85" />
+        </g>
+      </svg>
+    `;
+  }
+
   function runIntroPreloader() {
     const preloader = document.getElementById('intro-preloader');
-    const pctEl = document.getElementById('intro-pct');
-    const fillEl = document.getElementById('intro-progress-fill');
+    const gateLeft = document.getElementById('intro-gate-left');
+    const gateRight = document.getElementById('intro-gate-right');
+    const whisperEl = document.getElementById('intro-season-whisper');
+    const taglineEl = document.getElementById('intro-tagline');
+    const skipBtn = document.getElementById('intro-skip-btn');
+    const skipLabel = document.getElementById('intro-skip-label');
 
+    const params = new URLSearchParams(window.location.search);
+    const forceReplay = params.get('replay_intro') === '1';
     const isContentPreview = Boolean(window.PeachyContentStudio && window.PeachyContentStudio.isPreviewMode());
-    const isIntroDisabled = Boolean(window.__PEACHY_SEASON__ && window.__PEACHY_SEASON__.introEnabled === false);
-    if (!preloader || prefersReducedMotion || isContentPreview || isIntroDisabled) {
+    const seasonCfg = (window.__PEACHY_SEASON__ && typeof window.__PEACHY_SEASON__ === 'object')
+      ? window.__PEACHY_SEASON__
+      : {};
+    const isIntroDisabled = !forceReplay && seasonCfg.introEnabled === false;
+    const hasDirectAnchor = !forceReplay && Boolean(window.location.hash && window.location.hash !== '#top' && window.location.hash !== '#');
+    const freq = seasonCfg.introFrequency || 'session';
+
+    const alreadyPlayed = (() => {
+      if (forceReplay || freq === 'always') return false;
+      try {
+        if (freq === 'first') return localStorage.getItem('peachy-intro-seen-v4') === '1';
+        return sessionStorage.getItem('peachy-intro-seen-v4') === '1';
+      } catch (_) {
+        return false;
+      }
+    })();
+
+    if (!preloader || prefersReducedMotion || isContentPreview || isIntroDisabled || hasDirectAnchor || alreadyPlayed) {
       document.body.classList.remove('is-intro-active');
       if (preloader) preloader.classList.add('is-done');
       if (!isContentPreview) playHeroEntrance();
       return;
     }
 
-    const isReturning = (() => {
-      try { return sessionStorage.getItem('peachy-intro-seen') === '1'; } catch (_) { return false; }
-    })();
+    const activeSeason = root.getAttribute('data-season') || seasonCfg.activeTheme || 'default';
+    const isVi = currentLang === 'vi';
+    const WHISPERS = {
+      default: { en: 'A Little World Made with Love', vi: 'Thế Giới Nhỏ Nặn Bằng Yêu Thương' },
+      christmas: { en: 'The Christmas Magic Awakens', vi: 'Phép Màu Giáng Sinh Thức Giấc' },
+      tet: { en: 'A Little Spring Awakening', vi: 'Xuân Về Trong Thế Giới Nhỏ' },
+      summer: { en: 'A Little Tropical Paradise', vi: 'Thiên Đường Nhỏ Bên Biển Xanh' },
+      autumn: { en: 'The First Golden Leaf', vi: 'Chiếc Lá Thu Vàng Đầu Tiên' },
+    };
+    const wObj = WHISPERS[activeSeason] || WHISPERS.default;
+    if (whisperEl) whisperEl.textContent = isVi ? wObj.vi : wObj.en;
+    if (taglineEl) taglineEl.textContent = isVi ? 'Những Điều Nhỏ Bé, Cảm Xúc Dịu Dàng.' : 'Little Things, Lovely Feelings.';
+    if (skipLabel) skipLabel.textContent = isVi ? 'Bỏ qua' : 'Skip';
 
-    const duration = isReturning ? 1100 : 2100;
-    const start = performance.now();
+    if (gateLeft) gateLeft.innerHTML = buildSeasonalIntroGateSvg(activeSeason, 'left');
+    if (gateRight) gateRight.innerHTML = buildSeasonalIntroGateSvg(activeSeason, 'right');
+
+    const rawSec = Number(seasonCfg.introDuration);
+    const validSec = [0.8, 1.2, 1.5, 1.8].includes(rawSec) ? rawSec : 1.5;
+    const isMobileVp = window.innerWidth <= 768;
+    const totalMs = Math.round((isMobileVp ? Math.min(validSec, 1.1) : validSec) * 1000);
+
     let dismissed = false;
+    const timers = [];
+
+    function markPlayed() {
+      try {
+        sessionStorage.setItem('peachy-intro-seen-v4', '1');
+        localStorage.setItem('peachy-intro-seen-v4', '1');
+      } catch (_) {}
+    }
+
+    function cleanupListeners() {
+      document.removeEventListener('keydown', onIntroKey);
+      window.removeEventListener('wheel', onEarlyInteract);
+      window.removeEventListener('touchmove', onEarlyInteract);
+    }
+
+    function finishIntro(immediate = false) {
+      if (dismissed) return;
+      dismissed = true;
+      while (timers.length) clearTimeout(timers.pop());
+      cleanupListeners();
+      markPlayed();
+
+      document.body.classList.remove('is-intro-active');
+      preloader.classList.add('is-leaving');
+      if (typeof window.ScrollTrigger !== 'undefined') {
+        ScrollTrigger.refresh();
+      }
+      playHeroEntrance();
+      setTimeout(() => {
+        preloader.classList.add('is-done');
+        if (gateLeft) gateLeft.innerHTML = '';
+        if (gateRight) gateRight.innerHTML = '';
+      }, immediate ? 160 : 580);
+    }
 
     function onIntroKey(e) {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
@@ -3002,62 +3207,39 @@
       }
     }
 
-    function finishIntro(immediate = false) {
-      if (dismissed) return;
-      dismissed = true;
-      document.removeEventListener('keydown', onIntroKey);
-      try { sessionStorage.setItem('peachy-intro-seen', '1'); } catch (_) {}
-
-      if (pctEl) pctEl.textContent = '100%';
-      if (fillEl) fillEl.style.width = '100%';
-      preloader.style.setProperty('--intro-spread', '132%');
-      preloader.classList.add('is-lit');
-
-      const leaveDelay = immediate ? 0 : 320;
-      setTimeout(() => {
-        document.body.classList.remove('is-intro-active');
-        preloader.classList.add('is-leaving');
-        if (typeof window.ScrollTrigger !== 'undefined') {
-          ScrollTrigger.refresh();
-        }
-        playHeroEntrance();
-        setTimeout(() => preloader.classList.add('is-done'), 900);
-      }, leaveDelay);
+    function onEarlyInteract() {
+      finishIntro(true);
     }
 
-    // Click / tap anywhere on the intro screen or press Enter/Space/Escape to skip
-    preloader.addEventListener('click', () => finishIntro(true));
+    // Instant skip on click, button, Escape, scroll wheel, or touch swipe
+    preloader.addEventListener('click', () => finishIntro(true), { once: true });
+    if (skipBtn) {
+      skipBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        finishIntro(true);
+      }, { once: true });
+    }
     document.addEventListener('keydown', onIntroKey);
+    window.addEventListener('wheel', onEarlyInteract, { passive: true, once: true });
+    window.addEventListener('touchmove', onEarlyInteract, { passive: true, once: true });
 
-    // Hard failsafe so the intro can never block the page
-    const failsafeTimer = setTimeout(() => finishIntro(true), 4500);
-
-    function tickIntro(now) {
+    // Pure CSS Phase Choreography (Zero RAF loop · Zero artificial waiting)
+    requestAnimationFrame(() => {
       if (dismissed) return;
-      const elapsed = now - start;
-      const raw = Math.min(1, elapsed / duration);
-      // Smooth ease-out curve for the 0 -> 100% logo bloom
-      const eased = 1 - Math.pow(1 - raw, 2.2);
-      const pct = Math.round(eased * 100);
-      const spreadPct = (eased * 132).toFixed(2);
-
-      if (pctEl) pctEl.textContent = `${String(pct).padStart(2, '0')}%`;
-      if (fillEl) fillEl.style.width = `${pct}%`;
-      preloader.style.setProperty('--intro-spread', `${spreadPct}%`);
-
-      if (pct >= 35) {
-        preloader.classList.add('is-lit');
-      }
-
-      if (raw < 1) {
-        requestAnimationFrame(tickIntro);
-      } else {
-        clearTimeout(failsafeTimer);
+      preloader.classList.add('is-awake');
+      timers.push(setTimeout(() => {
+        if (!dismissed) preloader.classList.add('is-lit');
+      }, Math.round(totalMs * 0.14)));
+      timers.push(setTimeout(() => {
+        if (!dismissed) preloader.classList.add('is-signed');
+      }, Math.round(totalMs * 0.34)));
+      timers.push(setTimeout(() => {
         finishIntro(false);
-      }
-    }
+      }, totalMs));
+    });
 
-    requestAnimationFrame(tickIntro);
+    // Hard fail-open guard so the intro can never stay stuck
+    timers.push(setTimeout(() => finishIntro(true), Math.max(2400, totalMs + 900)));
   }
 
   /* ------------------------------------------------------------------------
@@ -4403,11 +4585,15 @@
       if (!active && src.christmasEnabled === true) active = 'christmas';
       const entry = SEASON_REGISTRY[active];
       const validId = entry && entry.available ? active : 'default';
+      const rawDur = String(src.introDuration ?? '1.5').trim();
+      const rawFreq = String(src.introFrequency || 'session').trim().toLowerCase();
       return {
         activeTheme: validId,
         effectsEnabled: src.effectsEnabled !== false,
         snowfallEnabled: src.snowfallEnabled !== false,
         introEnabled: src.introEnabled !== false,
+        introDuration: ['0.8', '1.2', '1.5', '1.8'].includes(rawDur) ? rawDur : '1.5',
+        introFrequency: ['session', 'first', 'always'].includes(rawFreq) ? rawFreq : 'session',
         announcementEnabled: src.announcementEnabled !== false,
         isPreview: Boolean(src.isPreview),
       };

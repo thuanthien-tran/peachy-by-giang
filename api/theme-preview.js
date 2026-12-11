@@ -10,15 +10,22 @@ function safeCompare(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+const VALID_INTRO_DURATIONS = new Set(['0.8', '1.2', '1.5', '1.8']);
+const VALID_INTRO_FREQS = new Set(['session', 'first', 'always']);
+
 function sanitizeThemeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   let active = String(src.activeTheme || '').trim().toLowerCase();
   if (!active && src.christmasEnabled === true) active = 'christmas';
+  const rawDur = String(src.introDuration ?? '1.5').trim();
+  const rawFreq = String(src.introFrequency || 'session').trim().toLowerCase();
   return {
     activeTheme: VALID_SEASONS.has(active) ? active : 'default',
     effectsEnabled: src.effectsEnabled !== false,
     snowfallEnabled: src.snowfallEnabled !== false,
     introEnabled: src.introEnabled !== false,
+    introDuration: VALID_INTRO_DURATIONS.has(rawDur) ? rawDur : '1.5',
+    introFrequency: VALID_INTRO_FREQS.has(rawFreq) ? rawFreq : 'session',
     announcementEnabled: src.announcementEnabled !== false,
   };
 }
