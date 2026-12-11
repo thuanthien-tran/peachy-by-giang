@@ -62,7 +62,7 @@ const MAX_JSON_BYTES = 2 * 1024 * 1024;
 const POSTS_FILE = path.join(DATA_DIR, 'posts.json');
 const CONTENT_FILE = path.join(DATA_DIR, 'site-content.json');
 const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
-const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme', 'contentStudio']);
+const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme', 'contentStudio', 'branding']);
 const VALID_SEASONS = new Set(['default', 'christmas', 'tet', 'summer', 'autumn']);
 
 function sanitizeThemeConfig(raw) {
@@ -78,12 +78,34 @@ function sanitizeThemeConfig(raw) {
   };
 }
 
+function sanitizeBrandingConfig(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const cleanTitle = (v) => String(v || '').replace(/[\r\n\u0000-\u001F\u007F]/g, ' ').trim().slice(0, 120);
+  const rawFav = String(src.faviconUrl || '').trim().slice(0, 500);
+  const safeFav = /^(?:\/uploads\/|\.\/assets\/|https?:\/\/)/i.test(rawFav) ? rawFav : '';
+  return {
+    titleEn: cleanTitle(src.titleEn),
+    titleVi: cleanTitle(src.titleVi),
+    faviconUrl: safeFav,
+  };
+}
+
+function escapeHtmlAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 const UPLOAD_MIME_EXT = {
   'image/jpeg': '.jpg',
   'image/jpg': '.jpg',
   'image/png': '.png',
   'image/webp': '.webp',
   'image/gif': '.gif',
+  'image/x-icon': '.ico',
+  'image/vnd.microsoft.icon': '.ico',
   'video/mp4': '.mp4',
   'video/quicktime': '.mov',
   'video/webm': '.webm',
@@ -525,12 +547,20 @@ async function handleContentApi(req, res, urlObj) {
       }
       next.contentStudio = result.studio;
     } else if (body.section && ALLOWED_SECTIONS.has(body.section)) {
-      next[body.section] = body.section === 'theme' ? sanitizeThemeConfig(body.data) : body.data;
+      next[body.section] = body.section === 'theme'
+        ? sanitizeThemeConfig(body.data)
+        : body.section === 'branding'
+          ? sanitizeBrandingConfig(body.data)
+          : body.data;
     } else if (body.content && typeof body.content === 'object') {
       for (const key of ALLOWED_SECTIONS) {
         if (key === 'contentStudio') continue;
         if (body.content[key] !== undefined) {
-          next[key] = key === 'theme' ? sanitizeThemeConfig(body.content[key]) : body.content[key];
+          next[key] = key === 'theme'
+            ? sanitizeThemeConfig(body.content[key])
+            : key === 'branding'
+              ? sanitizeBrandingConfig(body.content[key])
+              : body.content[key];
         }
       }
     } else {
@@ -998,6 +1028,23 @@ async function serveIndexHtml(req, res, urlObj) {
     html = html.replace(
       /<div\s+class="intro-preloader"\s+id="intro-preloader"/i,
       '<div class="intro-preloader is-done" id="intro-preloader" style="display:none"'
+    );
+  }
+
+  const branding = sanitizeBrandingConfig(data && data.branding);
+  const ssrTitle = branding.titleEn || branding.titleVi;
+  if (ssrTitle) {
+    html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtmlAttr(ssrTitle)}</title>`);
+  }
+  if (branding.faviconUrl) {
+    const safeFavEsc = escapeHtmlAttr(branding.faviconUrl);
+    html = html.replace(
+      /<link\s+rel="icon"[^>]*>/i,
+      `<link rel="icon" href="${safeFavEsc}" />`
+    );
+    html = html.replace(
+      /<link\s+rel="apple-touch-icon"[^>]*>/i,
+      `<link rel="apple-touch-icon" href="${safeFavEsc}" />`
     );
   }
 

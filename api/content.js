@@ -6,8 +6,20 @@ import {
 } from './_content-studio-validator.js';
 
 const CONTENT_PATH = 'cms/site-content.json';
-const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme', 'contentStudio']);
+const ALLOWED_SECTIONS = new Set(['creations', 'nextStory', 'faq', 'maker', 'studio', 'music', 'theme', 'contentStudio', 'branding']);
 const VALID_SEASONS = new Set(['default', 'christmas', 'tet', 'summer', 'autumn']);
+
+function sanitizeBrandingConfig(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const cleanTitle = (v) => String(v || '').replace(/[\r\n\u0000-\u001F\u007F]/g, ' ').trim().slice(0, 120);
+  const rawFav = String(src.faviconUrl || '').trim().slice(0, 500);
+  const safeFav = /^(?:\/uploads\/|\.\/assets\/|https?:\/\/)/i.test(rawFav) ? rawFav : '';
+  return {
+    titleEn: cleanTitle(src.titleEn),
+    titleVi: cleanTitle(src.titleVi),
+    faviconUrl: safeFav,
+  };
+}
 
 function sanitizeThemeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
@@ -119,12 +131,20 @@ export default async function handler(req, res) {
         }
         next.contentStudio = result.studio;
       } else if (body.section && ALLOWED_SECTIONS.has(body.section)) {
-        next[body.section] = body.section === 'theme' ? sanitizeThemeConfig(body.data) : body.data;
+        next[body.section] = body.section === 'theme'
+          ? sanitizeThemeConfig(body.data)
+          : body.section === 'branding'
+            ? sanitizeBrandingConfig(body.data)
+            : body.data;
       } else if (body.content && typeof body.content === 'object') {
         for (const key of ALLOWED_SECTIONS) {
           if (key === 'contentStudio') continue;
           if (body.content[key] !== undefined) {
-            next[key] = key === 'theme' ? sanitizeThemeConfig(body.content[key]) : body.content[key];
+            next[key] = key === 'theme'
+              ? sanitizeThemeConfig(body.content[key])
+              : key === 'branding'
+                ? sanitizeBrandingConfig(body.content[key])
+                : body.content[key];
           }
         }
       } else {

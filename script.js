@@ -3560,6 +3560,25 @@
         }
       }
 
+      // 6C. Browser Tab Title & Favicon Branding (Admin-configured)
+      if (cmsData.branding && typeof cmsData.branding === 'object') {
+        const br = cmsData.branding;
+        const customTitle = isVi ? (br.titleVi || br.titleEn) : (br.titleEn || br.titleVi);
+        if (customTitle && customTitle.trim()) {
+          document.title = customTitle.trim();
+        }
+        const favHref = safeUrl(br.faviconUrl, '');
+        if (favHref) {
+          const iconLink = document.querySelector('link[rel="icon"]');
+          const appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+          if (iconLink) {
+            iconLink.href = favHref;
+            iconLink.removeAttribute('type');
+          }
+          if (appleLink) appleLink.href = favHref;
+        }
+      }
+
       // 7. Seasonal Theme Synchronization (only on CMS hydration/storage sync, never on language toggle)
       if (syncSeason && typeof window.__syncSeasonalTheme === 'function') {
         window.__syncSeasonalTheme(cmsData.theme || null);

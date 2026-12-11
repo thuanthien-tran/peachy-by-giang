@@ -1716,6 +1716,96 @@ function renderAppearanceEditor() {
   if ($('th-snow')) $('th-snow').checked = themeSettings.snowfallEnabled;
   if ($('th-intro')) $('th-intro').checked = themeSettings.introEnabled;
   if ($('th-announcement')) $('th-announcement').checked = themeSettings.announcementEnabled;
+  renderBrandingEditor();
+}
+
+const DEFAULT_BRANDING = {
+  titleVi: 'Peachy By Giang — Mô Hình Đất Sét Thủ Công & Góc Nhỏ Phát Sáng',
+  titleEn: 'Peachy By Giang — Hand-Sculpted Clay Dioramas & Glowing Night Sanctuaries',
+  faviconUrl: './assets/peachy-icon.png',
+};
+
+function syncBrandingPreview() {
+  const titleVi = ($('br-title-vi') && $('br-title-vi').value.trim()) || '';
+  const titleEn = ($('br-title-en') && $('br-title-en').value.trim()) || '';
+  const favUrl = ($('br-favicon-url') && $('br-favicon-url').value.trim()) || DEFAULT_BRANDING.faviconUrl;
+  if ($('br-preview-title')) {
+    $('br-preview-title').textContent = titleVi || titleEn || DEFAULT_BRANDING.titleVi;
+  }
+  if ($('br-preview-icon')) {
+    $('br-preview-icon').src = favUrl;
+  }
+}
+
+function renderBrandingEditor() {
+  const br = (cmsContent && cmsContent.branding && typeof cmsContent.branding === 'object')
+    ? cmsContent.branding
+    : {};
+  if ($('br-title-vi')) $('br-title-vi').value = br.titleVi || '';
+  if ($('br-title-en')) $('br-title-en').value = br.titleEn || '';
+  if ($('br-favicon-url')) $('br-favicon-url').value = br.faviconUrl || '';
+  syncBrandingPreview();
+}
+
+['br-title-vi', 'br-title-en', 'br-favicon-url'].forEach((id) => {
+  if ($(id)) $(id).addEventListener('input', syncBrandingPreview);
+});
+
+if ($('br-favicon-file')) {
+  $('br-favicon-file').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setStatus($('br-status'), 'Đang tải logo Favicon lên máy chủ...');
+    try {
+      const url = await uploadMediaFile(file, 'branding');
+      if ($('br-favicon-url')) $('br-favicon-url').value = url;
+      syncBrandingPreview();
+      setStatus($('br-status'), 'Đã tải ảnh Favicon xong — bấm "Lưu Tiêu đề & Favicon" để áp dụng.');
+    } catch (err) {
+      setStatus($('br-status'), err.message || 'Không thể tải ảnh Favicon.', true);
+    } finally {
+      e.target.value = '';
+    }
+  });
+}
+
+if ($('br-save')) {
+  $('br-save').addEventListener('click', async () => {
+    const btn = $('br-save');
+    btn.disabled = true;
+    setStatus($('br-status'), 'Đang lưu tiêu đề & Favicon...');
+    try {
+      const payload = {
+        titleVi: ($('br-title-vi') && $('br-title-vi').value.trim()) || '',
+        titleEn: ($('br-title-en') && $('br-title-en').value.trim()) || '',
+        faviconUrl: ($('br-favicon-url') && $('br-favicon-url').value.trim()) || '',
+      };
+      await saveCmsSection('branding', payload);
+      cmsContent.branding = payload;
+      syncBrandingPreview();
+      setStatus($('br-status'), 'Đã lưu Tiêu đề & Logo Favicon thành công! Tải lại trang chủ để thấy ngay.');
+    } catch (err) {
+      setStatus($('br-status'), err.message || 'Không thể lưu tiêu đề & Favicon.', true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+if ($('br-reset')) {
+  $('br-reset').addEventListener('click', async () => {
+    if (!confirm('Khôi phục Tiêu đề & Logo Favicon trên thanh tab về mặc định của Peachy By Giang?')) return;
+    setStatus($('br-status'), 'Đang khôi phục mặc định...');
+    try {
+      const payload = { titleVi: '', titleEn: '', faviconUrl: '' };
+      await saveCmsSection('branding', payload);
+      cmsContent.branding = payload;
+      renderBrandingEditor();
+      setStatus($('br-status'), 'Đã khôi phục Tiêu đề & Logo Favicon về mặc định.');
+    } catch (err) {
+      setStatus($('br-status'), err.message || 'Không thể khôi phục mặc định.', true);
+    }
+  });
 }
 
 async function publishSeasonalTheme(targetTheme) {

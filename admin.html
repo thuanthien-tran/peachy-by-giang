@@ -1031,6 +1031,40 @@
       gap: 0.75rem;
       margin-bottom: 1.2rem;
     }
+    .browser-tab-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      max-width: 100%;
+      width: min(360px, 100%);
+      padding: 0.52rem 0.85rem;
+      border-radius: 0.75rem 0.75rem 0 0;
+      background: #23262E;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: none;
+      color: #F4F5F8;
+      font-size: 0.82rem;
+      box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+    }
+    .browser-tab-preview img {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .browser-tab-preview-title {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .browser-tab-preview-x {
+      opacity: 0.55;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
     .theme-future-card {
       display: flex;
       align-items: center;
@@ -2320,6 +2354,44 @@
               <button type="button" class="btn-ghost" id="th-open-content-studio">Chỉnh nội dung mùa trong Content Studio ✎</button>
             </div>
             <p class="status-msg" id="th-status" role="status"></p>
+          </div>
+
+          <!-- Browser Tab Branding: Title (EN/VI) & Favicon Logo -->
+          <div class="sub-block" style="margin-top:1.15rem;">
+            <p class="kicker">TIÊU ĐỀ &amp; LOGO TRÊN THANH TAB TRÌNH DUYỆT (TITLE &amp; FAVICON)</p>
+            <div style="margin:0.55rem 0 0.95rem;">
+              <div class="browser-tab-preview" aria-label="Xem trước thanh tab trình duyệt">
+                <img id="br-preview-icon" src="./assets/peachy-icon.png" alt="" />
+                <span class="browser-tab-preview-title" id="br-preview-title">Peachy By Giang — Mô Hình Đất Sét Thủ Công &amp; Góc Nhỏ Phát Sáng</span>
+                <span class="browser-tab-preview-x" aria-hidden="true">✕</span>
+              </div>
+              <div style="height:2px; background:rgba(255,255,255,0.12); width:min(420px,100%);"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="br-title-vi">Tiêu đề trên thanh tab (Tiếng Việt)</label>
+                <input type="text" id="br-title-vi" maxlength="120" placeholder="Peachy By Giang — Mô Hình Đất Sét Thủ Công & Góc Nhỏ Phát Sáng" />
+              </div>
+              <div class="field">
+                <label for="br-title-en">Tiêu đề trên thanh tab (Tiếng Anh)</label>
+                <input type="text" id="br-title-en" maxlength="120" placeholder="Peachy By Giang — Hand-Sculpted Clay Dioramas & Glowing Night Sanctuaries" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:0.65rem;">
+              <div class="field">
+                <label for="br-favicon-file">Tải lên Logo Favicon mới (PNG / WebP / ICO — khuyến nghị ảnh vuông)</label>
+                <input type="file" id="br-favicon-file" accept="image/png,image/webp,image/jpeg,image/x-icon,.ico" />
+              </div>
+              <div class="field">
+                <label for="br-favicon-url">Đường dẫn Logo Favicon hiện tại</label>
+                <input type="text" id="br-favicon-url" placeholder="./assets/peachy-icon.png" />
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:0.75rem;">
+              <button type="button" class="btn-primary" id="br-save">Lưu Tiêu đề &amp; Favicon</button>
+              <button type="button" class="btn-ghost" id="br-reset">Khôi phục mặc định</button>
+            </div>
+            <p class="status-msg" id="br-status" role="status"></p>
           </div>
         </div>
       </section>
