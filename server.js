@@ -993,6 +993,14 @@ async function serveIndexHtml(req, res, urlObj) {
     (match, attrs) => `<html${attrs} data-season="${effective.activeTheme}">`
   );
 
+  if (effective.introEnabled === false) {
+    html = html.replace(/<body\s+class="is-intro-active">/i, '<body>');
+    html = html.replace(
+      /<div\s+class="intro-preloader"\s+id="intro-preloader"/i,
+      '<div class="intro-preloader is-done" id="intro-preloader" style="display:none"'
+    );
+  }
+
   const headInject = [
     `<script>window.__PEACHY_SEASON__=${seasonPayload};window.__PEACHY_CONTENT_STUDIO__=${publicStudioPayload};</script>`,
     seasonAsset

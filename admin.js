@@ -1821,24 +1821,40 @@ if ($('th-preview-autumn-night')) {
 if ($('th-preview-autumn-day')) {
   $('th-preview-autumn-day').addEventListener('click', () => openSeasonalPreview('autumn', 'day'));
 }
-if ($('th-save-options')) {
-  $('th-save-options').addEventListener('click', async () => {
-    const btn = $('th-save-options');
-    btn.disabled = true;
-    setStatus($('th-status'), 'Đang lưu tùy chọn hiệu ứng...');
-    try {
-      const opts = collectThemeToggleOptions();
-      const payload = normalizeThemeSettings({ ...opts, activeTheme: themeSettings.activeTheme });
-      await saveCmsSection('theme', payload);
-      cmsContent.theme = payload;
-      renderAppearanceEditor();
-      setStatus($('th-status'), 'Đã lưu tùy chọn hiệu ứng theo mùa (trạng thái xuất bản công khai giữ nguyên).');
-    } catch (err) {
-      setStatus($('th-status'), err.message || 'Không thể lưu tùy chọn.', true);
-    } finally {
-      btn.disabled = false;
-    }
+async function saveThemeToggleOptions(customMsg = '') {
+  const btn = $('th-save-options');
+  if (btn) btn.disabled = true;
+  setStatus($('th-status'), 'Đang lưu tùy chọn...');
+  try {
+    const opts = collectThemeToggleOptions();
+    const payload = normalizeThemeSettings({ ...opts, activeTheme: themeSettings.activeTheme });
+    await saveCmsSection('theme', payload);
+    cmsContent.theme = payload;
+    renderAppearanceEditor();
+    setStatus(
+      $('th-status'),
+      customMsg || 'Đã lưu tùy chọn hiệu ứng & intro (trạng thái giao diện công khai giữ nguyên).'
+    );
+  } catch (err) {
+    setStatus($('th-status'), err.message || 'Không thể lưu tùy chọn.', true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+if ($('th-intro')) {
+  $('th-intro').addEventListener('change', () => {
+    const on = $('th-intro').checked;
+    saveThemeToggleOptions(
+      on
+        ? 'Đã BẬT màn hình Intro khi vào web.'
+        : 'Đã TẮT màn hình Intro — khách truy cập sẽ vào thẳng trang chủ ngay lập tức.'
+    );
   });
+}
+
+if ($('th-save-options')) {
+  $('th-save-options').addEventListener('click', () => saveThemeToggleOptions());
 }
 
 /* ==========================================================================

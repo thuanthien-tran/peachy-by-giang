@@ -2979,7 +2979,8 @@
     const fillEl = document.getElementById('intro-progress-fill');
 
     const isContentPreview = Boolean(window.PeachyContentStudio && window.PeachyContentStudio.isPreviewMode());
-    if (!preloader || prefersReducedMotion || isContentPreview) {
+    const isIntroDisabled = Boolean(window.__PEACHY_SEASON__ && window.__PEACHY_SEASON__.introEnabled === false);
+    if (!preloader || prefersReducedMotion || isContentPreview || isIntroDisabled) {
       document.body.classList.remove('is-intro-active');
       if (preloader) preloader.classList.add('is-done');
       if (!isContentPreview) playHeroEntrance();
@@ -4481,6 +4482,12 @@
 
     window.__syncSeasonalTheme = function syncSeasonalTheme(rawCfg) {
       if (isLockedPreview) return;
+      const cfg = normalizeSeason(rawCfg);
+      if (cfg.introEnabled === false) {
+        const preloader = document.getElementById('intro-preloader');
+        document.body.classList.remove('is-intro-active');
+        if (preloader) preloader.classList.add('is-done');
+      }
       applySeason(rawCfg);
     };
 
